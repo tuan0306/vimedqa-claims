@@ -1,0 +1,34 @@
+# Kế hoạch thực nghiệm
+
+Cập nhật file này khi kế hoạch thay đổi, ví dụ sau khi chạy thử.
+
+Hướng chính là **tiếng Việt, miền y khoa**, để được cộng điểm. Tài nguyên: GPU miễn phí của Kaggle/Colab.
+
+**Dữ liệu**
+- Câu hỏi: `tmnam20/ViMedAQA` (HF). Test: lấy mẫu 400 câu, phân tầng 100 câu/chủ đề (body-part, disease, drug, medicine), seed cố định. Validation: 100 câu để chỉnh prompt và ngưỡng.
+- Kho truy xuất: `tmnam20/ViMedAQA-database` (2.665 bài youmed.vn). Chia đoạn, index BM25 + `bge-m3`.
+- Tự xây thêm khoảng 100 câu multi-hop: ghép cặp bài liên quan, LLM sinh câu hỏi cần cả hai bài, nhóm kiểm tra tay. Lý do: mỗi câu ViMedAQA chỉ cần một đoạn, không kiểm được thế mạnh xuyên tài liệu của CLAIMS.
+- Tùy chọn nếu dư quota: PubMedQA 200 câu tiếng Anh, để so với số liệu bài báo.
+- Chưa xong: kiểm tra license của ViMedAQA và trích dẫn đúng bài báo gốc của nó.
+
+**Model và hạ tầng**
+- LLM: Qwen2.5-7B-Instruct AWQ, chạy vLLM, giải mã greedy. Kaggle chạy batch chính, Colab để debug.
+- Embedding / reranker: `bge-m3` + `bge-reranker-v2-m3`.
+- Bắt buộc: batch lời gọi LLM theo từng bước của pipeline (không chạy tuần tự từng câu); cache mọi output LLM ra đĩa để các cấu hình dùng lại claim đã tách.
+- Chạy thử 20 câu trước để đo tốc độ thật, rồi mới chạy toàn bộ.
+
+**Cấu hình so sánh**
+- B0: không RAG. B1: RAG top-k. B2: RAG + rerank.
+- A1: chỉ claim (không dựng đồ thị). A2: có đồ thị, tóm tắt phẳng (không theo tầng). Full: CLAIMS đầy đủ.
+- Không cài lại RAPTOR/KGP/MedRAG; chỉ trích dẫn số liệu của bài báo.
+
+**Đánh giá**
+- ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
+- Recall@k của truy xuất, dựa trên `article_url` gốc.
+- Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
+
+**Cài đặt**
+- Code gốc không truy cập được, nên tự cài lại bằng Python. Lấy prompt từ phụ lục A của bài báo: Prompt 1 (tách claim), Prompt 2 (tách bổ sung), Prompt 3 (HyDE), Prompt 4 (claim of interest), Prompt 5 (tóm tắt theo tầng), Prompt 6 (tách triple), Prompt 7 (sinh câu trả lời).
+- Cần sửa prompt cho dữ liệu này: Prompt 1 viết cho bài báo nghiên cứu (thời gian, cỡ mẫu, p-value), phải đổi sang bài sức khỏe phổ thông tiếng Việt. Prompt 3 và Prompt 7 viết cho câu trắc nghiệm, phải đổi sang câu hỏi mở.
+- Chi tiết cần làm đúng: gộp thực thể trùng bằng clustering UPGMA (ngưỡng cosine 0.8, thực thể có hơn 50% ký tự là số thì không gộp); cạnh vô hướng, cho phép nhiều cạnh giữa hai nút; lấy top-10 claim, loại claim là láng giềng 1-hop của claim xếp hạng cao hơn; nén bằng KMeans khi ngữ cảnh vượt 2k token; khi tách triple lỗi thì thử lại → tách 2 thực thể → spaCy.
+- Bài báo chạy tuần tự mất trung bình 285 giây/câu (Table 8); 400 câu sẽ mất khoảng 32 giờ. Vì vậy bắt buộc batch lời gọi của nhiều câu hỏi cùng lúc bằng vLLM.

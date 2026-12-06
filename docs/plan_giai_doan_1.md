@@ -1,0 +1,195 @@
+# Giai đoạn 1: Hạ tầng, truy xuất và các baseline B0/B1/B2
+
+**Mục tiêu:** khi xong giai đoạn này, nhóm có:
+- pipeline dữ liệu và truy xuất chạy được;
+- bảng kết quả B0/B1/B2 trên 100 câu validation (sau đó 400 câu test);
+- số đo tốc độ LLM thật trên Kaggle, để quyết định số câu cho giai đoạn CLAIMS.
+
+**Thời gian dự kiến:** 7–10 ngày. **Chưa làm ở giai đoạn này:** tách claim, đồ thị, tóm tắt theo tầng (giai đoạn 2); tập multi-hop (có thể làm song song, xem bước 8).
+
+Xem quyết định chung ở `experiment_plan.md`.
+
+---
+
+## Số liệu đã đo (2026-12-06)
+
+| Thông tin | Giá trị | Ảnh hưởng |
+|---|---|---|
+| Kho `ViMedAQA-database` | 2.665 bài, 26,1 MB text, trung vị 8,6k ký tự/bài | Ước tính khoảng 15–25k đoạn sau khi chia. Index nhẹ |
+| Cột `sections`, `abstract` | Chuỗi dạng Python repr (`"[{'title': ..., 'content': [...]}]"`) | Parse bằng `ast.literal_eval`, **không** dùng `json.loads` |
+| `article_url` của 2.217 câu test | 100% có trong kho | Đo được Recall@k ở mức bài viết |
+| Số bài khác nhau trong test | 1.275 | Nhiều câu cùng một bài, nên khi lấy mẫu phải rải đều theo bài |
+| `context` gốc tìm thấy nguyên văn trong kho | 225/300 câu (75%) | 25% lệch do khoảng trắng, định dạng, cần chuẩn hóa trước khi so |
+| Độ dài đáp án mẫu | Trung vị 97 ký tự, p90 192 | Ép mô hình trả lời ngắn (1–3 câu), nếu không ROUGE sẽ thấp |
+| Máy local | Không có GPU NVIDIA, RAM 8 GB, Python 3.12, có `uv` | Local chỉ để viết code, xử lý dữ liệu, BM25. Mọi thứ cần GPU chạy trên Kaggle |
+
+---
+
+## Cấu trúc thư mục
+
+```
+NLP-finalterm/         # gốc repo
+├── docs/              # bài báo, yêu cầu giảng viên, các plan
+├── src/
+│   ├── data.py        # tải ViMedAQA, lấy mẫu, parse và chia đoạn kho tài liệu
+│   ├── retrieval.py   # BM25, dense (bge-m3), RRF, rerank
+│   ├── llm.py         # bọc vLLM + cache SQLite
+│   ├── prompts.py     # toàn bộ prompt, một chỗ duy nhất
+│   ├── baselines.py   # B0, B1, B2
+│   └── evaluate.py    # ROUGE-L, BERTScore, Recall@k, LLM-judge, bootstrap
+├── scripts/           # lệnh chạy: prepare_data, build_index, run_baseline, evaluate
+├── notebooks/         # notebook Kaggle: chỉ cài đặt, kéo code, gọi scripts
+├── tests/             # test nhỏ cho chia đoạn, RRF, ROUGE tiếng Việt, cache
+├── data/              # (gitignore) dữ liệu đã xử lý, index, embedding
+└── outputs/           # (gitignore) output LLM, bảng kết quả
+```
+
+Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau ở local và Kaggle.
+
+---
+
+## Bước 0: Chuẩn bị (0,5 ngày)
+
+- [ ] `git init` trong `NLP-finalterm/` + repo GitHub **private**. Kaggle kéo code qua GitHub token, lưu bằng Kaggle Secrets. Commit cả `docs/` để cả nhóm dùng chung.
+- [ ] `.gitignore`: `data/`, `outputs/`, `.venv/`, `*.npy`, `*.sqlite`.
+- [ ] Tạo lại venv: `uv venv .venv --clear` trong `NLP-finalterm/`. Venv hiện tại chỉ có `pip`, và được tạo ở `CK/.venv` rồi mới dời vào đây, nên các script trong `.venv/Scripts` trỏ sai đường dẫn.
+- [ ] `requirements.txt` cho local: `datasets`, `bm25s`, `numpy`, `rouge-score`, `pytest`. Thư viện cần GPU (`vllm`, `sentence-transformers`, `FlagEmbedding`, `bert-score`) chỉ cài trên Kaggle.
+- [ ] Mỗi thành viên có tài khoản Kaggle **đã xác minh số điện thoại**. Chưa xác minh thì không bật được GPU và Internet.
+
+**Xong khi:** mọi thành viên clone repo và chạy được `pytest` (rỗng) ở local.
+
+## Bước 1: Chạy thử GPU trên Kaggle (0,5–1 ngày). LÀM ĐẦU TIÊN vì rủi ro cao nhất
+
+- [ ] Notebook `notebooks/00_smoke_test.ipynb`: cài vLLM, tải `Qwen/Qwen2.5-7B-Instruct-AWQ`, chạy trên **T4**.
+- [ ] Sinh 64 prompt tiếng Việt cùng lúc (ví dụ "Tóm tắt đoạn sau thành các ý chính" + một đoạn trong kho, `max_tokens=512`). Ghi lại:
+  - thời gian tải model, VRAM dùng;
+  - **token/giây tổng**, khi batch 64 và khi chạy từng prompt;
+  - chất lượng tiếng Việt: đọc 5 output.
+- [ ] Đo `bge-m3` mã hóa 1.000 đoạn (thời gian, VRAM).
+- [ ] Ghi kết quả vào `experiment_plan.md`, mục "Số đo tốc độ".
+
+**Xong khi:** có số token/giây thật. **Nếu vLLM không chạy được trên T4**, thử lần lượt:
+1. Ghim phiên bản vLLM cũ hơn có hỗ trợ T4;
+2. Dùng `transformers` với `generate` theo batch (chậm hơn, phải giảm số câu);
+3. Đổi sang `Qwen2.5-3B-Instruct`.
+
+## Bước 2: Dữ liệu (1 ngày)
+
+**Câu hỏi:**
+- [ ] Tải `tmnam20/ViMedAQA` (config `all`).
+- [ ] Lấy mẫu với seed 42, phân tầng theo `topic`:
+  - **test:** 400 câu = 100 câu × 4 chủ đề, **mỗi bài viết tối đa 1 câu** (kiểm tra lại số bài khác nhau theo từng chủ đề; nếu thiếu thì cho tối đa 2 câu/bài);
+  - **val:** 100 câu = 25 × 4, cùng quy tắc.
+- [ ] Lưu `data/test_400.jsonl`, `data/val_100.jsonl`, giữ nguyên `question_idx` để tra ngược.
+
+**Kho tài liệu:**
+- [ ] Tải `tmnam20/ViMedAQA-database`, parse `abstract` và `sections` bằng `ast.literal_eval`.
+- [ ] Chia đoạn **theo section trước**, section dài thì cắt tiếp khoảng 1.200 ký tự, chồng lấn 200 ký tự, cắt ở ranh giới câu.
+- [ ] Đầu mỗi đoạn ghi `heading` của bài và tiêu đề section, giúp cả BM25 lẫn LLM biết đoạn nói về gì.
+- [ ] Mỗi đoạn có các trường: `chunk_id, doc_id, url, topic, section_title, text`. Lưu `data/chunks.jsonl`.
+- [ ] Chuẩn hóa Unicode NFC cho cả câu hỏi lẫn kho. Văn bản tiếng Việt hay lẫn NFC và NFD, làm BM25 khớp sai.
+
+**Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
+- [ ] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
+- [ ] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
+- [ ] Đọc tay 20 câu: câu hỏi có tự hiểu được không, đáp án có đúng với context không.
+
+**Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
+
+## Bước 3: Truy xuất (1–1,5 ngày)
+
+- [ ] **BM25** (`bm25s`), chạy được ở local. Tách token tiếng Việt theo **âm tiết, chữ thường**. Chỉ thêm tách từ (`pyvi`) nếu recall kém.
+- [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (khoảng 20k × 1024 số float, không cần FAISS).
+- [ ] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
+- [ ] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
+- [ ] Query cho giai đoạn này: chỉ dùng câu hỏi. HyDE và viết lại câu hỏi để sang giai đoạn CLAIMS.
+
+**Đánh giá trên val 100:**
+
+| Cách truy xuất | Recall@1 / @5 / @10 (bài) | MRR | Hit@5 (đoạn chứa context gốc) |
+|---|---|---|---|
+| BM25 | | | |
+| Dense | | | |
+| Hybrid RRF | | | |
+| Hybrid + rerank | | | |
+
+Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình truy xuất cho B1/B2 và CLAIMS.
+
+**Test:** RRF trên ví dụ nhỏ tính tay ra đúng; Recall@k bằng 1 khi tài liệu đúng đứng đầu.
+
+## Bước 4: Bọc LLM và cache (0,5 ngày)
+
+- [ ] `llm.generate(prompts: list[str], max_tokens, temperature=0) -> list[str]`: nhận **cả danh sách**, gửi vLLM một lần.
+- [ ] Áp chat template của Qwen. System prompt chung: "Bạn là trợ lý y khoa, trả lời bằng tiếng Việt."
+- [ ] Cache SQLite với key = sha256(tên model + tham số + prompt). Lời gọi trùng thì lấy từ cache, không sinh lại.
+- [ ] Chế độ `cache_only` cho local: thiếu cache thì báo lỗi, không gọi model. Nhờ vậy code phân tích chạy được ở local với cache tải về từ Kaggle.
+- [ ] Ghi số token vào/ra của mỗi lời gọi để tính chi phí cho báo cáo.
+
+**Test:** gọi 2 lần cùng prompt thì lần 2 không gọi backend (dùng backend giả).
+
+## Bước 5: Các baseline (1 ngày)
+
+| Mã | Ngữ cảnh đưa vào LLM |
+|---|---|
+| B0 | Không có ngữ cảnh |
+| B1 | Top-5 đoạn từ cách truy xuất tốt nhất **chưa rerank** |
+| B2 | Hybrid top-20, rerank, lấy top-5 |
+
+- [ ] Prompt trả lời **dùng chung cho mọi cấu hình**, kể cả CLAIMS sau này, chỉ khác phần ngữ cảnh. Yêu cầu trả lời **1–3 câu**, ngắn gọn, đúng trọng tâm. Ngữ cảnh không đủ thì vẫn trả lời bằng hiểu biết của mô hình.
+- [ ] Chạy val 100, sửa prompt nếu cần, **chốt prompt rồi mới** chạy test 400. Không chỉnh prompt dựa trên kết quả test.
+- [ ] Lưu `outputs/<config>_<split>.jsonl` gồm câu hỏi, ngữ cảnh, câu trả lời, ID các đoạn đã dùng.
+
+## Bước 6: Đánh giá (1–1,5 ngày)
+
+- [ ] **ROUGE-L:** dùng `rouge-score` **kèm tokenizer riêng**, tách theo âm tiết, chữ thường, giữ dấu. Tokenizer mặc định của thư viện xóa ký tự ngoài a–z0–9, sẽ làm hỏng tiếng Việt có dấu. Thêm 1 test cho trường hợp này.
+- [ ] **BERTScore:** `bert-score` với `xlm-roberta-large`, báo cáo F1 thô (không rescale, vì không có baseline cho tiếng Việt).
+- [ ] **LLM-as-a-judge:** chấm ĐÚNG / SAI / ĐÚNG MỘT PHẦN so với đáp án mẫu, kèm lý do ngắn.
+  - Tiêu chí ghi rõ trong `prompts.py`: đúng nội dung y khoa chính, không mâu thuẫn với đáp án mẫu, không chấm văn phong.
+  - **Rủi ro tự chấm:** nếu dùng chính Qwen để chấm thì phải nêu trong báo cáo. Cần quyết định: dùng Qwen chấm, hay một model khác họ (ví dụ API miễn phí, chỉ dùng cho phần chấm).
+- [ ] **Chấm tay 50 câu** (2 người chấm độc lập): tính Cohen's kappa giữa hai người và giữa người với LLM chấm.
+- [ ] **Bootstrap 1.000 lần** để lấy khoảng tin cậy 95%. McNemar cho các cặp B0–B1, B1–B2 (dựa trên nhãn đúng/sai của LLM chấm).
+- [ ] Script `evaluate.py` sinh bảng Markdown/LaTeX dán thẳng vào báo cáo.
+
+## Bước 7: Chạy test và chốt giai đoạn (0,5 ngày)
+
+- [ ] Chạy B0/B1/B2 trên test 400, đánh giá, lưu bảng.
+- [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
+- [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
+
+## Bước 8 (song song, 1–2 người): Tập multi-hop
+
+Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2).
+- [ ] Chọn cặp bài có liên kết: thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể (dùng `keyword` và đoạn trùng thực thể).
+- [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng.
+- [ ] Viết hướng dẫn kiểm tra tay: câu hỏi có thật sự cần cả hai bài không, đáp án có đúng không. Mỗi câu 2 người kiểm tra.
+- [ ] Mục tiêu: khoảng 100 câu đạt yêu cầu. Ghi lại tỉ lệ bị loại, đây là số liệu cho báo cáo.
+
+---
+
+## Phân công gợi ý (sửa theo số người trong nhóm)
+
+| Người | Phụ trách |
+|---|---|
+| A | Bước 0, 1, 4: hạ tầng, Kaggle, vLLM, cache |
+| B | Bước 2, 3: dữ liệu, truy xuất |
+| C | Bước 5, 6: baseline, đánh giá |
+| D (hoặc B + C) | Bước 8: tập multi-hop |
+
+Thứ tự phụ thuộc: 0 → (1, 2 song song) → 3 → 4 → 5 → 6 → 7. Bước 8 bắt đầu sau bước 2.
+
+## Kết quả giao nộp khi xong giai đoạn 1
+
+1. `data/test_400.jsonl`, `data/val_100.jsonl`, `data/chunks.jsonl` kèm bảng thống kê.
+2. Bảng so sánh các cách truy xuất trên val.
+3. Bảng B0/B1/B2 trên test 400 (ROUGE-L, BERTScore, LLM-judge, kèm khoảng tin cậy 95%).
+4. Số token/giây thật và ngân sách GPU đã tính lại cho giai đoạn 2.
+5. Prompt trả lời đã chốt, dùng lại cho CLAIMS.
+
+## Rủi ro
+
+| Rủi ro | Dấu hiệu | Xử lý |
+|---|---|---|
+| vLLM không chạy trên T4 | Lỗi CUDA/kernel ở bước 1 | Theo các phương án dự phòng ở bước 1 |
+| Recall truy xuất quá cao (mỗi câu chỉ cần một đoạn) | Recall@5 > 95%, B2 gần bằng mức tối đa | Đây là lý do cần tập multi-hop. Nêu rõ trong báo cáo |
+| LLM trả lời dài, ROUGE thấp | Độ dài trung vị > 300 ký tự | Siết prompt, đặt `max_tokens` khoảng 150 |
+| Hết quota Kaggle | Dùng > 15 giờ/tuần chỉ cho giai đoạn 1 | Cache kỹ, chỉ chạy test 400 sau khi chốt mọi thứ trên val |
