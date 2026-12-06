@@ -52,3 +52,28 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
 - Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, PubMedQA, rồi A2.
+
+**Số đo tốc độ** (bước 1, chạy thử trên Kaggle ngày 06/12/2026, notebook `notebooks/00_smoke_test.ipynb`)
+
+| Chỉ số | Giá trị |
+|---|---|
+| Môi trường | Kaggle, 2× Tesla T4, Python 3.13, vLLM 0.34.0, torch 2.14.0+cu130 |
+| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho khoảng 15k đoạn mất khoảng 3 phút) |
+| Qwen2.5-7B-Instruct-AWQ: nạp model | 85 giây |
+| Sinh, batch 64 prompt | **358 token/giây** (một GPU) |
+| Sinh, từng prompt | 39 token/giây (batch nhanh gấp khoảng 9 lần) |
+| Tách claim (đoạn 1.200 ký tự, 456 token vào) | 334 token ra, 14,5 claim mỗi đoạn; 1/64 output bị cắt ở 512 token |
+
+- **Lưu ý cài đặt:** phải cài kèm `nvidia-cutlass-dsl==4.8.0`, và kernel phải nạp lại `.pth` (hoặc restart) thì vLLM 0.34.0 mới chạy được. Notebook đã xử lý việc này.
+- **Ước tính:** CLAIMS khoảng 12k token ra mỗi câu, tức khoảng 33 giây/câu trên một T4. 600 câu mất khoảng 5,5 giờ (khoảng 3 giờ nếu dùng cả 2 GPU, mỗi GPU một tiến trình). Cả đồ án ước khoảng 15–25 giờ GPU, nằm trong quota.
+
+**Chất lượng tách claim** (đọc 3 output, prompt sơ sài chưa có ví dụ)
+- Tách nguyên tử tốt (ví dụ mỗi tác dụng phụ một claim, có tên thuốc).
+- **Lỗi chính: claim chưa độc lập ngữ cảnh** ("Mẫu tế bào được gửi đến phòng thí nghiệm", "Thận trọng khi dùng thuốc cho…" không có tên thuốc). Sẽ tạo nút chung chung nối nhầm các bài.
+- Chuyển sang tiếng Anh: 1/64 output.
+- Nghi bịa hoặc dịch sai nội dung (1 claim về u insulin), chưa đối chiếu với đoạn gốc.
+- **Sửa ở giai đoạn 2:** đưa tiêu đề bài vào prompt và bắt buộc nêu thực thể chính; thêm ví dụ tốt và xấu bằng tiếng Việt (như Prompt 1 của bài báo); phát hiện output không phải tiếng Việt thì gọi lại; `max_tokens` khoảng 768.
+
+**Mốc quyết định**
+- **08/12 (đã chốt 06/12):** tiếp tục. Giữ Qwen2.5-7B-Instruct-AWQ, giữ 400 câu test, dùng cả 2 GPU.
+- **15/12:** sau khi sửa prompt, thử CLAIMS trên khoảng 20 câu val. Nếu claim vẫn kém (chấm tay) hoặc CLAIMS thua B2 rõ rệt thì cắt A2 và HyDE, dồn thời gian vào prompt tách claim và tập multi-hop; chỉ đo thêm model khác nếu lỗi ngôn ngữ hoặc lỗi bịa vẫn còn nhiều.
