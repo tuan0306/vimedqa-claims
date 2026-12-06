@@ -17,11 +17,11 @@ pytest                          # phải chạy được
 - Tài khoản Kaggle **xác minh số điện thoại** (chưa xác minh thì không bật được GPU).
 - Tuấn mời mọi người vào repo GitHub và thư mục Google Drive chung.
 
-## 2. Mỗi việc là một Issue
+## 2. Giao việc
 
-- Tuấn tạo **một GitHub Issue cho mỗi mã việc** trong `phan_cong.md` (P1, Đ3, N2…). Tiêu đề: `[P1] data.py: tải, lấy mẫu, chia đoạn`. Gán người làm và hạn.
-- Có câu hỏi về việc nào thì **hỏi ngay trong Issue đó**, để mọi trao đổi nằm một chỗ.
-- Xong việc thì Issue được đóng (tự động khi PR được merge, xem mục 3).
+- Danh sách việc, hạn và tiêu chí đạt: `phan_cong.md`. Đây là nguồn duy nhất, Tuấn cập nhật khi có thay đổi.
+- Hỏi về việc nào thì nhắn nhóm chat, **mở đầu bằng mã việc** (ví dụ `[P1] mỗi bài tối đa 1 câu, nhưng chủ đề drug không đủ bài thì sao?`) để dễ tìm lại.
+- Một việc được tính là xong khi Tuấn merge PR (việc trong repo) hoặc xác nhận trong nhóm chat (việc ngoài repo).
 
 ## 3. Code và báo cáo LaTeX: nhánh + Pull Request
 
@@ -39,7 +39,7 @@ git push -u origin p1-data
 ```
 
 Sau đó mở **Pull Request** vào `main` trên GitHub:
-- Mô tả: làm gì, chạy thử thế nào, còn gì chưa xong. Ghi `Closes #<số issue>`.
+- Tiêu đề PR bắt đầu bằng mã việc, ví dụ `P1: lấy mẫu và chia đoạn`. Mô tả: làm gì, chạy thử thế nào, còn gì chưa xong.
 - **Mở PR sớm**, kể cả khi chưa xong (đánh dấu Draft), để Tuấn xem hướng làm từ đầu.
 - Tuấn review: góp ý ngay trong PR, người làm sửa rồi push tiếp lên cùng nhánh.
 - **Chỉ Tuấn merge.** Không ai push thẳng lên `main`.
@@ -62,13 +62,13 @@ Sau đó mở **Pull Request** vào `main` trên GitHub:
 
 1. Tuấn gửi Sheet mẫu + hướng dẫn chấm, **mỗi người một Sheet riêng**.
 2. Chấm độc lập: không bàn với người cùng cặp, không mở Sheet của người kia.
-3. Xong thì báo trong Issue. Tuấn tính kappa và chỉ hỏi lại những dòng hai người lệch nhau.
+3. Xong thì nhắn nhóm chat. Tuấn tính kappa và chỉ hỏi lại những dòng hai người lệch nhau.
 
 ## 6. Chạy hộ trên Kaggle (Đ6)
 
 1. Tuấn gửi link notebook và Kaggle Dataset cần gắn vào.
 2. Mở notebook → **Copy & Edit** → bật GPU T4 và Internet → **không sửa code** → **Save Version, chọn Save & Run All**.
-3. Chạy xong: tải file trong `/kaggle/working/`, đưa lên Drive `outputs/`, chụp màn hình phần log cuối, báo trong Issue.
+3. Chạy xong: tải file trong `/kaggle/working/`, đưa lên Drive `outputs/`, chụp màn hình phần log cuối, gửi trong nhóm chat.
 4. Lỗi giữa chừng thì chụp lỗi gửi Tuấn, **không tự sửa**.
 
 ## 7. Slide

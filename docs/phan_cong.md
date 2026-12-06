@@ -15,7 +15,7 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 - Việc chấm tay theo cặp phải **chấm độc lập**: không bàn với nhau, không xem kết quả của người kia trước khi nộp.
 - Mọi file chấm tay dùng Google Sheets theo mẫu Tuấn gửi. Không đổi tên cột.
 - **Báo cáo viết bằng tiếng Anh**, template ACL Short Paper, **tối đa 4 trang** nội dung chính (không tính References). Slide và tài liệu nội bộ viết tiếng Việt.
-- **Trễ hạn:** biết sẽ trễ thì báo trong Issue **trước hạn ít nhất 1 ngày**, ghi rõ đã xong đến đâu.
+- **Trễ hạn:** biết sẽ trễ thì báo trong nhóm chat **trước hạn ít nhất 1 ngày**, ghi rõ đã xong đến đâu.
 
 ---
 
@@ -39,7 +39,7 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
 | P1 | 06/12 – 09/12 | **Bước 2: `src/data.py`** theo đặc tả trong `plan_giai_doan_1.md`: tải ViMedAQA, lấy mẫu test 400 / val 100 (seed 42, phân tầng, mỗi bài tối đa 1 câu), parse kho bằng `ast.literal_eval`, chuẩn hóa NFC, chia đoạn | PR gồm `src/data.py`, `scripts/prepare_data.py`, test trong `tests/`. File `data/*.jsonl` (tên và trường theo bước 2 của plan) **không đưa vào git**: tải lên Drive `data/` sau khi PR được merge | Test qua: chia đoạn không mất chữ, ID không trùng, cùng seed ra cùng mẫu. Tuấn duyệt PR |
-| P2 | 09/12 – 10/12 | Bảng thống kê dữ liệu cho báo cáo (**tiếng Anh**): số bài, số đoạn, độ dài, phân bố theo chủ đề; % context gốc tìm thấy trong kho | PR gồm `scripts/data_stats.py`; bảng in ra dán vào Issue P2 để Điền dùng | Số liệu sinh lại được bằng script |
+| P2 | 09/12 – 10/12 | Bảng thống kê dữ liệu cho báo cáo (**tiếng Anh**): số bài, số đoạn, độ dài, phân bố theo chủ đề; % context gốc tìm thấy trong kho | PR gồm `scripts/data_stats.py`; bảng in ra dán vào mô tả PR để Điền dùng | Số liệu sinh lại được bằng script |
 | P3 | 10/12 – 13/12 | **Bước 6, phần độ đo tự động: `src/evaluate.py`**, đúng các hàm ở mục "Giao diện `evaluate.py`" bên dưới. **Không gồm LLM-judge** (Tuấn làm) | PR gồm `src/evaluate.py` + test | Có test cho câu tiếng Việt có dấu (ROUGE không về 0); test kappa và McNemar trên ví dụ tính tay. Tuấn duyệt PR |
 | P4 | 12/12 – 13/12 | Chấm tay 20 câu trả lời baseline trên val (cặp với Nật), để chọn model chấm. **Phụ thuộc:** Tuấn gửi câu trả lời B0/B1/B2 trước sáng 12/12 | Sheet: `question_idx`, nhãn ĐÚNG / MỘT PHẦN / SAI, lý do 1 câu | Đủ 20 nhãn, có lý do cho mọi nhãn khác ĐÚNG |
 | P5 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop thô (cặp với Nật) theo 3 tiêu chí trong hướng dẫn | Sheet: ID, đạt/loại theo từng tiêu chí, lý do loại | Đủ mọi dòng, mọi câu loại có lý do |
@@ -78,13 +78,13 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 
 | Việc | Nộp vào | Cách nộp |
 |---|---|---|
-| Đ1 | Comment trong Issue Đ1 (ghi chú + link nguồn); BibTeX gộp vào `report/references.bib` | Comment trên GitHub |
+| Đ1 | Ghi chú + link nguồn ghi trong mô tả PR của Đ2; BibTeX gộp vào `report/references.bib` | Pull Request (chung với Đ2) |
 | Đ2 | Repo: `report/references.bib` | Pull Request |
 | Đ3 | Repo: `report/figures/` (PNG/PDF + file nguồn `.drawio`) | Pull Request |
-| Đ4 | Drive: `vimedqa-claims/slides/` (Google Slides) | Chia sẻ link trong Issue Đ4 |
+| Đ4 | Drive: `vimedqa-claims/slides/` (Google Slides) | Gửi link trong nhóm chat |
 | Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
 | Đ9 | Drive: `vimedqa-claims/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
-| Đ6 | Drive: `vimedqa-claims/outputs/`; ảnh log cuối đăng trong Issue Đ6 | Tải lên Drive + comment |
+| Đ6 | Drive: `vimedqa-claims/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |
 | Đ7 | Drive: `vimedqa-claims/cham_tay/` | Sheet theo mẫu |
 
 Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` → **Add file → Upload files** (hoặc sửa file bằng nút bút chì) → chọn **Create a new branch and start a pull request**.
