@@ -49,7 +49,7 @@ Sau đó mở **Pull Request** vào `main` trên GitHub:
 ## 4. Dữ liệu và kết quả: Google Drive + Kaggle Dataset
 
 - Dữ liệu và kết quả **không nằm trong git**.
-- **Google Drive chung**, thư mục `vimedqa-claims/`:
+- **Google Drive chung**, thư mục `NLP-final/`:
   - `data/`: file do `scripts/prepare_data.py` sinh ra (Phong đưa lên sau khi PR P1 được merge);
   - `outputs/`: output của các lần chạy, đặt tên `<cấu hình>_<split>_<ngày>.jsonl`;
   - `cham_tay/`: các Google Sheets chấm tay;
