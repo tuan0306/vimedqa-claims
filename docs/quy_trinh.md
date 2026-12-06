@@ -52,7 +52,9 @@ Sau đó mở **Pull Request** vào `main` trên GitHub:
 - **Google Drive chung**, thư mục `vimedqa-claims/`:
   - `data/`: file do `scripts/prepare_data.py` sinh ra (Phong đưa lên sau khi PR P1 được merge);
   - `outputs/`: output của các lần chạy, đặt tên `<cấu hình>_<split>_<ngày>.jsonl`;
-  - `cham_tay/`: các Google Sheets chấm tay.
+  - `cham_tay/`: các Google Sheets chấm tay;
+  - `slides/`: slide seminar;
+  - `nop_bai/`: file zip nộp cuối kỳ (code, dữ liệu, notebook).
 - **Kaggle Dataset chung** (Tuấn quản lý): `data/`, embedding, cache LLM, để các notebook Kaggle đọc trực tiếp.
 - File dữ liệu phải sinh lại được bằng script trong repo. Không sửa tay file dữ liệu.
 

@@ -1,0 +1,47 @@
+% Mẫu ACL chính thức: https://github.com/acl-org/acl-style-files (acl.sty, acl_natbib.bst lấy nguyên bản, không sửa).
+% Yêu cầu giảng viên: ACL Short Paper, tiếng Anh, tối đa 4 trang nội dung chính (không tính References),
+% không đổi font, cỡ chữ, lề, khoảng cách.
+\documentclass[11pt]{article}
+
+% "final": hiện tên tác giả, không đánh số dòng (báo cáo môn học, không nộp bản ẩn danh).
+\usepackage[final]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+% T5 cho chữ tiếng Việt trong ví dụ; T1 (nạp sau cùng) là mặc định cho phần tiếng Anh.
+\usepackage[T5,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+% Dùng cho mọi đoạn tiếng Việt: \vi{Thuốc này điều trị bệnh gì?}
+\newcommand{\vi}[1]{{\fontencoding{T5}\selectfont #1}}
+
+\title{Vietnamese Medical Question Answering with Multi-Level Summarization on Local Knowledge Graphs}
+
+% TODO: điền họ tên đầy đủ, MSSV, trường.
+\author{\vi{Tuấn} \And \vi{Phong} \And \vi{Nật} \And \vi{Điền} \\
+  Affiliation / Address line}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+TODO (Tuấn).
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_problem}
+\input{sections/03_related_work}
+\input{sections/04_method}
+\input{sections/05_experimental_setup}
+\input{sections/06_results}
+\input{sections/07_conclusion}
+\input{sections/08_proposed_method}
+\input{sections/09_resources}
+
+\bibliography{references}
+
+\end{document}

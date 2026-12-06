@@ -14,6 +14,8 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 - Nộp đúng định dạng và đúng hạn. Chưa chắc thì hỏi trước khi làm, đừng đoán.
 - Việc chấm tay theo cặp phải **chấm độc lập**: không bàn với nhau, không xem kết quả của người kia trước khi nộp.
 - Mọi file chấm tay dùng Google Sheets theo mẫu Tuấn gửi. Không đổi tên cột.
+- **Báo cáo viết bằng tiếng Anh**, template ACL Short Paper, **tối đa 4 trang** nội dung chính (không tính References). Slide và tài liệu nội bộ viết tiếng Việt.
+- **Trễ hạn:** biết sẽ trễ thì báo trong Issue **trước hạn ít nhất 1 ngày**, ghi rõ đã xong đến đâu.
 
 ---
 
@@ -27,7 +29,8 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 | 12/12 – 14/12 | Script sinh khoảng 200 câu multi-hop thô (bước 8) |
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full) |
 | 14/12 – 23/12 | Chạy toàn bộ cấu hình |
-| 22/12 – 30/12 | Phân tích, viết phần Method / Experiments / Results. **Duyệt mọi PR và bản nháp** |
+| trước 07/12 | Tạo thư mục `report/` từ template ACL (để Điền nộp Đ2) |
+| 22/12 – 30/12 | Phân tích, viết báo cáo (tiếng Anh): Abstract, **mục 4** Method, **mục 5** Experimental Setup (trừ phần Data), **mục 6** Results and Analysis, **mục 7** Conclusion and Future Work, **mục 8** Summarization of the proposed method (những thay đổi của nhóm so với bài báo). **Duyệt mọi PR và bản nháp** |
 
 ---
 
@@ -35,31 +38,62 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
-| P1 | 06/12 – 09/12 | **Bước 2: `src/data.py`** theo đặc tả trong `plan_giai_doan_1.md`: tải ViMedAQA, lấy mẫu test 400 / val 100 (seed 42, phân tầng, mỗi bài tối đa 1 câu), parse kho bằng `ast.literal_eval`, chuẩn hóa NFC, chia đoạn | PR gồm `src/data.py`, `scripts/prepare_data.py`, test trong `tests/`; các file `data/*.jsonl` | Test qua: chia đoạn không mất chữ, ID không trùng, cùng seed ra cùng mẫu. Tuấn duyệt PR |
-| P2 | 09/12 – 10/12 | Bảng thống kê dữ liệu cho báo cáo: số bài, số đoạn, độ dài, phân bố theo chủ đề; % context gốc tìm thấy trong kho | Bảng Markdown + script sinh ra bảng đó | Số liệu sinh lại được bằng script |
-| P3 | 10/12 – 13/12 | **Bước 6, phần độ đo tự động: `src/evaluate.py`**: ROUGE-L với tokenizer tiếng Việt, BERTScore, Recall@k / MRR, bootstrap CI 95%, McNemar, Cohen's kappa. **Không gồm LLM-judge** (Tuấn làm) | PR gồm `src/evaluate.py` + test | Có test cho câu tiếng Việt có dấu (ROUGE không về 0); test kappa và McNemar trên ví dụ tính tay. Tuấn duyệt PR |
-| P4 | 12/12 – 13/12 | Chấm tay 20 câu trả lời baseline (cặp với Nật), để chọn model chấm | Sheet: `question_idx`, nhãn ĐÚNG / MỘT PHẦN / SAI, lý do 1 câu | Đủ 20 nhãn, có lý do cho mọi nhãn khác ĐÚNG |
+| P1 | 06/12 – 09/12 | **Bước 2: `src/data.py`** theo đặc tả trong `plan_giai_doan_1.md`: tải ViMedAQA, lấy mẫu test 400 / val 100 (seed 42, phân tầng, mỗi bài tối đa 1 câu), parse kho bằng `ast.literal_eval`, chuẩn hóa NFC, chia đoạn | PR gồm `src/data.py`, `scripts/prepare_data.py`, test trong `tests/`. File `data/*.jsonl` (tên và trường theo bước 2 của plan) **không đưa vào git**: tải lên Drive `data/` sau khi PR được merge | Test qua: chia đoạn không mất chữ, ID không trùng, cùng seed ra cùng mẫu. Tuấn duyệt PR |
+| P2 | 09/12 – 10/12 | Bảng thống kê dữ liệu cho báo cáo (**tiếng Anh**): số bài, số đoạn, độ dài, phân bố theo chủ đề; % context gốc tìm thấy trong kho | PR gồm `scripts/data_stats.py`; bảng in ra dán vào Issue P2 để Điền dùng | Số liệu sinh lại được bằng script |
+| P3 | 10/12 – 13/12 | **Bước 6, phần độ đo tự động: `src/evaluate.py`**, đúng các hàm ở mục "Giao diện `evaluate.py`" bên dưới. **Không gồm LLM-judge** (Tuấn làm) | PR gồm `src/evaluate.py` + test | Có test cho câu tiếng Việt có dấu (ROUGE không về 0); test kappa và McNemar trên ví dụ tính tay. Tuấn duyệt PR |
+| P4 | 12/12 – 13/12 | Chấm tay 20 câu trả lời baseline trên val (cặp với Nật), để chọn model chấm. **Phụ thuộc:** Tuấn gửi câu trả lời B0/B1/B2 trước sáng 12/12 | Sheet: `question_idx`, nhãn ĐÚNG / MỘT PHẦN / SAI, lý do 1 câu | Đủ 20 nhãn, có lý do cho mọi nhãn khác ĐÚNG |
 | P5 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop thô (cặp với Nật) theo 3 tiêu chí trong hướng dẫn | Sheet: ID, đạt/loại theo từng tiêu chí, lý do loại | Đủ mọi dòng, mọi câu loại có lý do |
-| P6 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Nật) | Sheet như P4 | Đủ 50 nhãn |
+| P6 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Nật). Tuấn chọn ngẫu nhiên 50 câu test, mỗi câu kèm câu trả lời của một cấu hình (trộn B0–Full, **không ghi tên cấu hình** để người chấm không bị ảnh hưởng). Dùng để đo độ khớp giữa người chấm và LLM chấm | Sheet như P4 | Đủ 50 nhãn |
+
+**Giao diện `evaluate.py`** (P3). Giữ đúng tên hàm và kiểu dữ liệu để code của Tuấn gọi được:
+
+```python
+rouge_l(preds: list[str], refs: list[str]) -> list[float]            # tokenizer âm tiết, chữ thường, giữ dấu
+bertscore_f1(preds: list[str], refs: list[str]) -> list[float]       # xlm-roberta-large; import bert_score bên trong hàm
+recall_at_k(retrieved: list[list[str]], gold: list[str], k: int) -> float   # ID là article_url
+mrr(retrieved: list[list[str]], gold: list[str]) -> float
+bootstrap_ci(scores: list[float], n: int = 1000, seed: int = 42) -> tuple[float, float, float]  # (trung bình, cận dưới, cận trên) 95%
+mcnemar(a: list[bool], b: list[bool]) -> float                        # p-value, bản exact (binomial)
+cohen_kappa(l1: list[str], l2: list[str]) -> float
+```
+
+- `bert-score` cần tải model khoảng 1,4 GB nên không có trong `requirements.txt`. Test của `bertscore_f1` dùng `pytest.importorskip("bert_score")`.
+- Được thêm `scipy` vào `requirements.txt` nếu cần.
 
 ## Điền
 
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
 | Đ1 | 07/12 – 10/12 | Tra license và bài báo gốc của ViMedAQA và ViMedAQA-database | Ghi chú + BibTeX | Có link nguồn chính thức |
-| Đ2 | 07/12 – 12/12 | `references.bib` cho mọi tài nguyên: CLAIMS, ViMedAQA, Qwen2.5, bge-m3, bge-reranker-v2-m3, vLLM, BM25, RRF, HyDE, ROUGE, BERTScore, Cohen's kappa, và các bài trong phần Related Work | `references.bib` | Mỗi mục lấy từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay |
-| Đ3 | 08/12 – 14/12 | **Vẽ hình:** (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời) | File hình (PNG/PDF) + file nguồn (draw.io) | Đúng pipeline trong `experiment_plan.md`; Tuấn duyệt |
-| Đ4 | Theo ngày seminar | **Slide seminar** (≤ 20 slide) theo dàn ý trong `LM-code_requirements.md`, phần II | File slide | Đủ các mục bắt buộc; mỗi slide có hình hoặc bảng; Tuấn duyệt |
-| Đ5 | 14/12 – 20/12 | **Bản nháp báo cáo, các phần không phụ thuộc kết quả**: Introduction, Problem Description (phát biểu, phạm vi, đầu vào/đầu ra, ví dụ, hình), Related Work, Data (dùng bảng của Phong) | Các phần trong template LaTeX ACL | Đúng yêu cầu ở `LM-code_requirements.md`; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
-| Đ6 | 14/12 – 23/12 | Chạy hộ notebook Kaggle bằng quota của mình khi Tuấn gửi: **không sửa code**, chỉ chạy và tải output | Output + ảnh chụp log cuối | Output đủ file, log không lỗi |
+| Đ2 | 07/12 – 12/12 | `references.bib` cho mọi tài nguyên: CLAIMS, ViMedAQA, ViHealthQA, Qwen2.5, bge-m3, bge-reranker-v2-m3, vLLM, BM25, RRF, HyDE, ROUGE, BERTScore, Cohen's kappa. Related Work: RAG (Lewis et al. 2020), RAPTOR, GraphRAG (Edge et al. 2024), MedGraphRAG, KGP, SiReRAG, MedRAG, propositions / Dense X Retrieval (Chen et al. 2024). Các bài này đều có trong mục References của bài báo CLAIMS | `references.bib` | Mỗi mục lấy từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay |
+| Đ3 | 08/12 – 14/12 | **Vẽ hình (chữ trong hình bằng tiếng Anh):** (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời; giữ nguyên câu tiếng Việt, kèm bản dịch tiếng Anh) | File hình (PDF ưu tiên, hoặc PNG) + file nguồn `.drawio` | Đúng pipeline trong `experiment_plan.md`; đọc rõ khi in ở cỡ một cột ACL; Tuấn duyệt |
+| Đ4 | Theo ngày seminar | **Slide seminar** (≤ 20 slide) theo dàn ý trong `LM-code_requirements.md`, phần II. Theo yêu cầu, seminar **không bắt buộc có kết quả thực nghiệm**. Hạn nộp bản nháp: 3 ngày trước seminar. Người thuyết trình: chốt khi có ngày seminar | Google Slides | Đủ các mục bắt buộc; mỗi slide có hình hoặc bảng; Tuấn duyệt |
+| Đ5 | 14/12 – 20/12 | **Bản nháp báo cáo bằng tiếng Anh**, các phần không phụ thuộc kết quả: **mục 1** Introduction (khoảng 0,5 trang), **mục 2** Problem Description (khoảng 0,5 trang, gồm hình ví dụ ở Đ3), **mục 3** Related Work (khoảng 0,4 trang), **phần Data trong mục 5** Experimental Setup (khoảng 0,3 trang, dùng bảng P2). Cả báo cáo chỉ có **4 trang** nội dung chính, nên phải viết ngắn | Các file `.tex` trong `report/` | Đúng yêu cầu ở `LM-code_requirements.md`; không vượt số trang ước tính; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
+| Đ6 | 14/12 – 23/12 | Chạy hộ notebook Kaggle bằng quota của mình khi Tuấn gửi: **không sửa code**, chỉ chạy và tải output. Tuấn chia sẻ một Kaggle Dataset riêng tư (code + dữ liệu) cho Điền, nên **không cần token GitHub** | Output + ảnh chụp log cuối | Output đủ file, log không lỗi |
 | Đ7 | 22/12 – 25/12 | Chấm 30 đồ thị CLAIMS (cặp với Nật) | Sheet theo mẫu | Đủ 30 đồ thị |
-| Đ8 | 26/12 – 29/12 | Ghép báo cáo: dán bảng kết quả, đánh số hình/bảng, kiểm tra giới hạn trang | File `.tex` biên dịch được | Biên dịch không lỗi |
+| Đ8 | 26/12 – 29/12 | Ghép báo cáo: dán bảng kết quả, đánh số hình/bảng, kiểm tra giới hạn **4 trang** (không tính References) | File `.tex` biên dịch được + PDF | Biên dịch không lỗi; nội dung chính ≤ 4 trang |
+| Đ9 | 29/12 – 30/12 | **Mục 9 của báo cáo:** nén code, dữ liệu, notebook, đưa lên Google Drive, chia sẻ "Anyone with the link", ghi link vào báo cáo | File zip trên Drive + link trong `.tex` | Mở link bằng trình duyệt ẩn danh vẫn tải được; Tuấn kiểm tra |
+
+**Điền nộp ở đâu:**
+
+| Việc | Nộp vào | Cách nộp |
+|---|---|---|
+| Đ1 | Comment trong Issue Đ1 (ghi chú + link nguồn); BibTeX gộp vào `report/references.bib` | Comment trên GitHub |
+| Đ2 | Repo: `report/references.bib` | Pull Request |
+| Đ3 | Repo: `report/figures/` (PNG/PDF + file nguồn `.drawio`) | Pull Request |
+| Đ4 | Drive: `vimedqa-claims/slides/` (Google Slides) | Chia sẻ link trong Issue Đ4 |
+| Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
+| Đ9 | Drive: `vimedqa-claims/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
+| Đ6 | Drive: `vimedqa-claims/outputs/`; ảnh log cuối đăng trong Issue Đ6 | Tải lên Drive + comment |
+| Đ7 | Drive: `vimedqa-claims/cham_tay/` | Sheet theo mẫu |
+
+Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` → **Add file → Upload files** (hoặc sửa file bằng nút bút chì) → chọn **Create a new branch and start a pull request**.
 
 ## Nật
 
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
-| N1 | 09/12 – 11/12 | Đọc 20 câu val + 20 câu test, ghi lỗi dữ liệu (câu hỏi khó hiểu, đáp án sai so với context, context lệch câu hỏi); kiểm tra chéo số đếm theo chủ đề trong file của Phong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú + số đếm | Đủ 40 dòng; số đếm khớp |
+| N1 | 09/12 – 11/12 | Đọc 20 dòng đầu của `val_100.jsonl` + 20 dòng đầu của `test_400.jsonl` (lấy trên Drive `data/`), ghi lỗi dữ liệu (câu hỏi khó hiểu, đáp án sai so với context, context lệch câu hỏi); kiểm tra chéo số đếm theo chủ đề trong file của Phong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú + số đếm | Đủ 40 dòng; số đếm khớp |
 | N2 | 12/12 – 13/12 | Chấm tay 20 câu (cặp với Phong), như P4 | Như P4 | Như P4 |
 | N3 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop (cặp với Phong), như P5 | Như P5 | Như P5 |
 | N4 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Phong), như P6 | Như P6 | Như P6 |
