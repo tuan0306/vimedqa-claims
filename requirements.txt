@@ -1,0 +1,6 @@
+# Thư viện chạy local (CPU). Thư viện cần GPU (vllm, sentence-transformers, FlagEmbedding, bert-score) cài trong notebook Kaggle.
+datasets
+bm25s
+numpy
+rouge-score
+pytest

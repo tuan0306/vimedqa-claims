@@ -5,7 +5,7 @@
 - bảng kết quả B0/B1/B2 trên 100 câu validation (sau đó 400 câu test);
 - số đo tốc độ LLM thật trên Kaggle, để quyết định số câu cho giai đoạn CLAIMS.
 
-**Thời gian dự kiến:** 7–10 ngày. **Chưa làm ở giai đoạn này:** tách claim, đồ thị, tóm tắt theo tầng (giai đoạn 2); tập multi-hop (có thể làm song song, xem bước 8).
+**Thời gian:** 06/12 – 13/12/2026 (xem lịch tổng ở `experiment_plan.md`). **Chưa làm ở giai đoạn này:** tách claim, đồ thị, tóm tắt theo tầng (giai đoạn 2); tập multi-hop (có thể làm song song, xem bước 8).
 
 Xem quyết định chung ở `experiment_plan.md`.
 
@@ -102,7 +102,8 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 - [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (khoảng 20k × 1024 số float, không cần FAISS).
 - [ ] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
 - [ ] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
-- [ ] Query cho giai đoạn này: chỉ dùng câu hỏi. HyDE và viết lại câu hỏi để sang giai đoạn CLAIMS.
+- [ ] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
+- [ ] **Lưu kết quả truy xuất của B2** ra `data/retrieved_<split>.jsonl` (ID câu hỏi → top-k ID đoạn, đã rerank). A1, A2, Full ở giai đoạn 2 **bắt buộc đọc từ file này**, không truy xuất lại. Nhờ vậy so sánh công bằng.
 
 **Đánh giá trên val 100:**
 
@@ -145,7 +146,7 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 - [ ] **BERTScore:** `bert-score` với `xlm-roberta-large`, báo cáo F1 thô (không rescale, vì không có baseline cho tiếng Việt).
 - [ ] **LLM-as-a-judge:** chấm ĐÚNG / SAI / ĐÚNG MỘT PHẦN so với đáp án mẫu, kèm lý do ngắn.
   - Tiêu chí ghi rõ trong `prompts.py`: đúng nội dung y khoa chính, không mâu thuẫn với đáp án mẫu, không chấm văn phong.
-  - **Rủi ro tự chấm:** nếu dùng chính Qwen để chấm thì phải nêu trong báo cáo. Cần quyết định: dùng Qwen chấm, hay một model khác họ (ví dụ API miễn phí, chỉ dùng cho phần chấm).
+  - **Model chấm phải khác họ với Qwen.** Chọn một model mở khác họ vừa với T4 và hiểu tiếng Việt, hoặc một API miễn phí chỉ dùng cho phần chấm. Thử 20 câu, so với chấm tay rồi chốt. Ghi lựa chọn và lý do vào `experiment_plan.md`.
 - [ ] **Chấm tay 50 câu** (2 người chấm độc lập): tính Cohen's kappa giữa hai người và giữa người với LLM chấm.
 - [ ] **Bootstrap 1.000 lần** để lấy khoảng tin cậy 95%. McNemar cho các cặp B0–B1, B1–B2 (dựa trên nhãn đúng/sai của LLM chấm).
 - [ ] Script `evaluate.py` sinh bảng Markdown/LaTeX dán thẳng vào báo cáo.
@@ -156,31 +157,36 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 - [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
 - [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
 
-## Bước 8 (song song, 1–2 người): Tập multi-hop
+## Bước 8 (song song): Tập multi-hop. Tuấn sinh câu; Phong và Nật kiểm tra (P3, N3 trong `phan_cong.md`)
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2).
 - [ ] Chọn cặp bài có liên kết: thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể (dùng `keyword` và đoạn trùng thực thể).
-- [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng.
-- [ ] Viết hướng dẫn kiểm tra tay: câu hỏi có thật sự cần cả hai bài không, đáp án có đúng không. Mỗi câu 2 người kiểm tra.
-- [ ] Mục tiêu: khoảng 100 câu đạt yêu cầu. Ghi lại tỉ lệ bị loại, đây là số liệu cho báo cáo.
+- [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
+- [ ] Sinh khoảng 200 câu thô để sau khi lọc còn khoảng 100 câu.
+- [ ] Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:
+  1. Câu hỏi có thật sự cần **cả hai** bài không (một bài là trả lời được thì loại);
+  2. Đáp án có đúng và có trong bằng chứng không;
+  3. Câu hỏi có tự hiểu được, tiếng Việt tự nhiên không.
+  Chỉ giữ câu **cả hai người cùng đạt**.
+- [ ] Ghi tỉ lệ bị loại theo từng lý do và Cohen's kappa giữa 2 người. Đây là số liệu cho báo cáo.
 
 ---
 
-## Phân công gợi ý (sửa theo số người trong nhóm)
+## Phân công
 
-| Người | Phụ trách |
-|---|---|
-| A | Bước 0, 1, 4: hạ tầng, Kaggle, vLLM, cache |
-| B | Bước 2, 3: dữ liệu, truy xuất |
-| C | Bước 5, 6: baseline, đánh giá |
-| D (hoặc B + C) | Bước 8: tập multi-hop |
+Xem `phan_cong.md`.
+- **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, phần sinh câu của bước 8. Duyệt mọi PR.
+- **Phong:** bước 2 (`data.py`), phần độ đo tự động của bước 6 (`evaluate.py`).
+- **Nật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
+
+Mốc: bước 1 xong **trước 08/12** (Tuấn); `data/*.jsonl` xong **trước 09/12** (Phong), vì bước 3 cần; `evaluate.py` trước 13/12 (Phong); bảng B0/B1/B2 trên val trước 13/12 (Tuấn).
 
 Thứ tự phụ thuộc: 0 → (1, 2 song song) → 3 → 4 → 5 → 6 → 7. Bước 8 bắt đầu sau bước 2.
 
 ## Kết quả giao nộp khi xong giai đoạn 1
 
 1. `data/test_400.jsonl`, `data/val_100.jsonl`, `data/chunks.jsonl` kèm bảng thống kê.
-2. Bảng so sánh các cách truy xuất trên val.
+2. Bảng so sánh các cách truy xuất trên val, và `data/retrieved_val.jsonl`, `data/retrieved_test.jsonl` dùng chung cho mọi cấu hình.
 3. Bảng B0/B1/B2 trên test 400 (ROUGE-L, BERTScore, LLM-judge, kèm khoảng tin cậy 95%).
 4. Số token/giây thật và ngân sách GPU đã tính lại cho giai đoạn 2.
 5. Prompt trả lời đã chốt, dùng lại cho CLAIMS.

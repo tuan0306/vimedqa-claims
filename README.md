@@ -1,0 +1,16 @@
+# vimedqa-claims
+
+Hỏi đáp y khoa tiếng Việt bằng CLAIMS: đồ thị tri thức cục bộ + tóm tắt theo tầng. Đồ án cuối kỳ NLP (LM03).
+
+- Kế hoạch: `docs/experiment_plan.md`, `docs/plan_giai_doan_1.md`
+- Phân công: `docs/phan_cong.md`
+- Quy trình làm việc (cài đặt, git, Pull Request): `docs/quy_trinh.md`
+
+## Cài đặt
+
+```bash
+uv venv .venv
+.venv\Scripts\activate          # Windows; Linux/macOS: source .venv/bin/activate
+uv pip install -r requirements.txt
+pytest
+```

@@ -8,6 +8,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - Câu hỏi: `tmnam20/ViMedAQA` (HF). Test: lấy mẫu 400 câu, phân tầng 100 câu/chủ đề (body-part, disease, drug, medicine), seed cố định. Validation: 100 câu để chỉnh prompt và ngưỡng.
 - Kho truy xuất: `tmnam20/ViMedAQA-database` (2.665 bài youmed.vn). Chia đoạn, index BM25 + `bge-m3`.
 - Tự xây thêm khoảng 100 câu multi-hop: ghép cặp bài liên quan, LLM sinh câu hỏi cần cả hai bài, nhóm kiểm tra tay. Lý do: mỗi câu ViMedAQA chỉ cần một đoạn, không kiểm được thế mạnh xuyên tài liệu của CLAIMS.
+  - **Tránh vòng tròn:** model sinh câu hỏi **phải khác họ** với Qwen (model trả lời). Kiểm tra tay là **bắt buộc**: mỗi câu 2 người, chỉ giữ câu cả hai cùng đạt. Ghi tỉ lệ loại và độ đồng thuận (Cohen's kappa) vào báo cáo.
 - Tùy chọn nếu dư quota: PubMedQA 200 câu tiếng Anh, để so với số liệu bài báo.
 - Chưa xong: kiểm tra license của ViMedAQA và trích dẫn đúng bài báo gốc của nó.
 
@@ -21,9 +22,12 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - B0: không RAG. B1: RAG top-k. B2: RAG + rerank.
 - A1: chỉ claim (không dựng đồ thị). A2: có đồ thị, tóm tắt phẳng (không theo tầng). Full: CLAIMS đầy đủ.
 - Không cài lại RAPTOR/KGP/MedRAG; chỉ trích dẫn số liệu của bài báo.
+- **So sánh công bằng ở khâu truy xuất:** B2, A1, A2 và Full dùng **cùng một tập đoạn** cho mỗi câu hỏi (cùng query, cùng top-k sau rerank, lưu ra file và dùng lại). Các cấu hình chỉ khác nhau ở cách biến các đoạn đó thành ngữ cảnh. Nhờ vậy, chênh lệch giữa B2 và Full là do đồ thị và tóm tắt, không phải do truy xuất.
+- Viết lại câu hỏi + HyDE (bài báo dùng cho CLAIMS) là **ablation riêng**, áp cho cả B2 và Full (B2+HyDE, Full+HyDE). Tùy chọn, làm nếu còn quota.
 
 **Đánh giá**
 - ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
+- Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
 - Recall@k của truy xuất, dựa trên `article_url` gốc.
 - Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
 
@@ -32,3 +36,19 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - Cần sửa prompt cho dữ liệu này: Prompt 1 viết cho bài báo nghiên cứu (thời gian, cỡ mẫu, p-value), phải đổi sang bài sức khỏe phổ thông tiếng Việt. Prompt 3 và Prompt 7 viết cho câu trắc nghiệm, phải đổi sang câu hỏi mở.
 - Chi tiết cần làm đúng: gộp thực thể trùng bằng clustering UPGMA (ngưỡng cosine 0.8, thực thể có hơn 50% ký tự là số thì không gộp); cạnh vô hướng, cho phép nhiều cạnh giữa hai nút; lấy top-10 claim, loại claim là láng giềng 1-hop của claim xếp hạng cao hơn; nén bằng KMeans khi ngữ cảnh vượt 2k token; khi tách triple lỗi thì thử lại → tách 2 thực thể → spaCy.
 - Bài báo chạy tuần tự mất trung bình 285 giây/câu (Table 8); 400 câu sẽ mất khoảng 32 giờ. Vì vậy bắt buộc batch lời gọi của nhiều câu hỏi cùng lúc bằng vLLM.
+
+**Lịch tổng** (nhóm 4 người, hạn nộp 31/12/2026)
+
+| Thời gian | Giai đoạn | Xong khi |
+|---|---|---|
+| 06/12 – 13/12 | GĐ1: hạ tầng, dữ liệu, truy xuất, B0/B1/B2 (`plan_giai_doan_1.md`) | Có bảng B0/B1/B2 trên val, số token/giây thật |
+| 09/12 – 20/12 | Tập multi-hop (song song) | Khoảng 100 câu đã qua kiểm tra tay |
+| 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val | Full chạy được trên val 100 |
+| 14/12 – 23/12 | Chạy toàn bộ trên test 400 + multi-hop | Đủ output mọi cấu hình |
+| 22/12 – 27/12 | GĐ3: đánh giá, chấm tay, phân tích lỗi | Đủ bảng và ví dụ cho báo cáo |
+| 24/12 – 30/12 | Viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive | Bản báo cáo hoàn chỉnh |
+| 31/12 | Dự phòng, nộp | |
+
+- **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
+- **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
+- Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, PubMedQA, rồi A2.

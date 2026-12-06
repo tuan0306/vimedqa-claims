@@ -1,0 +1,23 @@
+# Môi trường Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dữ liệu, index, cache LLM, kết quả chạy: lớn hoặc sinh lại được; nộp qua Google Drive
+data/
+outputs/
+*.npy
+*.sqlite
+*.parquet
+
+# Bí mật (token HF, GitHub, API)
+.env
+kaggle.json
+
+# Hệ điều hành và editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
