@@ -81,11 +81,11 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ1 | Ghi chú + link nguồn ghi trong mô tả PR của Đ2; BibTeX gộp vào `report/references.bib` | Pull Request (chung với Đ2) |
 | Đ2 | Repo: `report/references.bib` | Pull Request |
 | Đ3 | Repo: `report/figures/` (PNG/PDF + file nguồn `.drawio`) | Pull Request |
-| Đ4 | Drive: `vimedqa-claims/slides/` (Google Slides) | Gửi link trong nhóm chat |
+| Đ4 | Drive: `NLP-final/slides/` (Google Slides) | Gửi link trong nhóm chat |
 | Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
-| Đ9 | Drive: `vimedqa-claims/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
-| Đ6 | Drive: `vimedqa-claims/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |
-| Đ7 | Drive: `vimedqa-claims/cham_tay/` | Sheet theo mẫu |
+| Đ9 | Drive: `NLP-final/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
+| Đ6 | Drive: `NLP-final/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |
+| Đ7 | Drive: `NLP-final/cham_tay/` | Sheet theo mẫu |
 
 Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` → **Add file → Upload files** (hoặc sửa file bằng nút bút chì) → chọn **Create a new branch and start a pull request**.
 
