@@ -25,6 +25,19 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - **So sánh công bằng ở khâu truy xuất:** B2, A1, A2 và Full dùng **cùng một tập đoạn** cho mỗi câu hỏi (cùng query, cùng top-k sau rerank, lưu ra file và dùng lại). Các cấu hình chỉ khác nhau ở cách biến các đoạn đó thành ngữ cảnh. Nhờ vậy, chênh lệch giữa B2 và Full là do đồ thị và tóm tắt, không phải do truy xuất.
 - Viết lại câu hỏi + HyDE (bài báo dùng cho CLAIMS) là **ablation riêng**, áp cho cả B2 và Full (B2+HyDE, Full+HyDE). Tùy chọn, làm nếu còn quota.
 
+**Đề xuất cải tiến của nhóm** (viết vào mục 8 của báo cáo, kèm kết quả thật, kể cả khi không cải thiện)
+
+| Mã | Đề xuất | Vấn đề nó giải quyết | So với | Chi phí thêm |
+|---|---|---|---|---|
+| **H** (Full+Hybrid) | Ngữ cảnh trả lời = tóm tắt theo tầng của CLAIMS **+ đoạn top-1 sau rerank** (lấy từ file truy xuất dùng chung) | Tóm tắt có thể làm mất chi tiết chính xác (liều lượng, tên thuốc); câu ViMedAQA thường chỉ cần một đoạn | Full và B2 | Chỉ sinh lại câu trả lời cuối (khoảng 100 token/câu) |
+| **T** (neo tiêu đề) | Prompt tách claim nhận thêm `heading` + `keyword` của bài; mỗi claim **bắt buộc nêu thực thể chính** | Claim thiếu thực thể chính tạo nút chung chung ("bác sĩ", "tế bào") nối nhầm các bài (thấy ở lần chạy thử 06/12) | Tách claim không có tiêu đề (prompt kiểu bài báo, đã dịch sang tiếng Việt) | Tách claim thêm một lần trên val (khoảng 20–30 phút GPU) |
+
+- **T là mặc định** cho Full, A1, A2 nếu thắng ở mốc 15/12; cấu hình "không tiêu đề" giữ lại làm ablation chỉ trên val.
+- **Đo T bằng 2 thứ:** (1) chấm tay chất lượng claim trên cùng khoảng 20 đoạn (tỉ lệ claim thiếu thực thể chính, tỉ lệ claim sai so với đoạn gốc); (2) điểm câu trả lời của Full trên val 100. Kỳ vọng chắc chắn hơn ở (1); (2) có thể chênh không đáng kể.
+- **Đo H** trên test 400 và tập multi-hop, cùng bootstrap CI + McNemar như các cấu hình khác. Nếu H chỉ ngang B2 thì kết luận đúng là "đồ thị không giúp thêm trên câu đơn bài"; so sánh trên tập multi-hop mới là chỗ thấy giá trị của đồ thị.
+- Không viết "tốt hơn" khi chênh lệch không có ý nghĩa thống kê.
+- Ý chưa làm (chỉ làm nếu dư thời gian sau 21/12): tách claim và triple trong một lần gọi để giảm khoảng 70 lời gọi tách triple mỗi câu (bước tốn thời gian nhất theo Table 7 của bài báo).
+
 **Đánh giá**
 - ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
 - Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
@@ -52,3 +65,28 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
 - Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, PubMedQA, rồi A2.
+
+**Số đo tốc độ** (bước 1, chạy thử trên Kaggle ngày 06/12/2026, notebook `notebooks/00_smoke_test.ipynb`)
+
+| Chỉ số | Giá trị |
+|---|---|
+| Môi trường | Kaggle, 2× Tesla T4, Python 3.13, vLLM 0.34.0, torch 2.14.0+cu130 |
+| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho khoảng 15k đoạn mất khoảng 3 phút) |
+| Qwen2.5-7B-Instruct-AWQ: nạp model | 85 giây |
+| Sinh, batch 64 prompt | **358 token/giây** (một GPU) |
+| Sinh, từng prompt | 39 token/giây (batch nhanh gấp khoảng 9 lần) |
+| Tách claim (đoạn 1.200 ký tự, 456 token vào) | 334 token ra, 14,5 claim mỗi đoạn; 1/64 output bị cắt ở 512 token |
+
+- **Lưu ý cài đặt:** phải cài kèm `nvidia-cutlass-dsl==4.8.0`, và kernel phải nạp lại `.pth` (hoặc restart) thì vLLM 0.34.0 mới chạy được. Notebook đã xử lý việc này.
+- **Ước tính:** CLAIMS khoảng 12k token ra mỗi câu, tức khoảng 33 giây/câu trên một T4. 600 câu mất khoảng 5,5 giờ (khoảng 3 giờ nếu dùng cả 2 GPU, mỗi GPU một tiến trình). Cả đồ án ước khoảng 15–25 giờ GPU, nằm trong quota.
+
+**Chất lượng tách claim** (đọc 3 output, prompt sơ sài chưa có ví dụ)
+- Tách nguyên tử tốt (ví dụ mỗi tác dụng phụ một claim, có tên thuốc).
+- **Lỗi chính: claim chưa độc lập ngữ cảnh** ("Mẫu tế bào được gửi đến phòng thí nghiệm", "Thận trọng khi dùng thuốc cho…" không có tên thuốc). Sẽ tạo nút chung chung nối nhầm các bài.
+- Chuyển sang tiếng Anh: 1/64 output.
+- Nghi bịa hoặc dịch sai nội dung (1 claim về u insulin), chưa đối chiếu với đoạn gốc.
+- **Sửa ở giai đoạn 2:** đưa tiêu đề bài vào prompt và bắt buộc nêu thực thể chính; thêm ví dụ tốt và xấu bằng tiếng Việt (như Prompt 1 của bài báo); phát hiện output không phải tiếng Việt thì gọi lại; `max_tokens` khoảng 768.
+
+**Mốc quyết định**
+- **08/12 (đã chốt 06/12):** tiếp tục. Giữ Qwen2.5-7B-Instruct-AWQ, giữ 400 câu test, dùng cả 2 GPU.
+- **15/12:** sau khi sửa prompt, thử CLAIMS trên khoảng 20 câu val. **Đồng thời so T và không-T** (chấm tay claim trên khoảng 20 đoạn) và **chạy thử H** trên val: chọn T hay không-T làm mặc định; H luôn được giữ làm một cấu hình vì gần như không tốn thêm. Nếu claim vẫn kém (chấm tay) hoặc CLAIMS thua B2 rõ rệt thì cắt A2 và HyDE, dồn thời gian vào prompt tách claim và tập multi-hop; chỉ đo thêm model khác nếu lỗi ngôn ngữ hoặc lỗi bịa vẫn còn nhiều.
