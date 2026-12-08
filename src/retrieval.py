@@ -35,7 +35,9 @@ class BM25:
             if not toks:
                 out.append([])
                 continue
-            ids, scores = self.model.retrieve([toks], k=min(k, self.n), show_progress=False)
+            # numpy: "auto" dùng JAX nếu có (Kaggle), JAX chiếm sẵn 75% VRAM làm reranker hết bộ nhớ
+            ids, scores = self.model.retrieve([toks], k=min(k, self.n), show_progress=False,
+                                              backend_selection="numpy")
             out.append([(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if s > 0])
         return out
 
