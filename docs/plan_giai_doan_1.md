@@ -113,7 +113,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 ## Bước 3: Truy xuất (1–1,5 ngày)
 
 - [x] **BM25** (`bm25s`), chạy được ở local. Tách token tiếng Việt theo **âm tiết, chữ thường**. Chỉ thêm tách từ (`pyvi`) nếu recall kém.
-- [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (29.322 đoạn × 1024 số float, khoảng 120 MB, không cần FAISS).
+- [x] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (29.322 đoạn × 1024 số float, khoảng 120 MB, không cần FAISS).
 - [x] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
 - [x] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
 - [x] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
@@ -124,9 +124,13 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 | Cách truy xuất | Recall@1 / @5 / @10 (bài) | MRR | Hit@5 (đoạn chứa context gốc) |
 |---|---|---|---|
 | BM25 | 90,0 / 96,0 / 96,0 | 0,928 | 92,0 |
-| Dense | | | |
-| Hybrid RRF | | | |
-| Hybrid + rerank | | | |
+| Dense (bge-m3) | 85,0 / 89,0 / 92,0 | 0,866 | 85,0 |
+| Hybrid RRF | 89,0 / 95,0 / 97,0 | 0,916 | 93,0 |
+| Hybrid + rerank | 94,0 / 96,0 / 97,0 | 0,948 | 96,0 |
+
+Test 400 (cùng cột): BM25 83,2 / 96,2 / 96,5, 0,887, 87,8; Dense 86,0 / 93,8 / 95,5, 0,894, 88,0; RRF 88,8 / 97,2 / 98,2, 0,923, 91,8; **RRF + rerank 92,2 / 97,2 / 98,2, 0,944, 94,8**. Chạy 08/12 trên Kaggle (`notebooks/02_retrieval.ipynb`); dòng BM25 khớp từng số với bản chạy ở local.
+
+**Chốt (theo val, test xác nhận):** B2 = RRF + rerank top-5 (cao nhất mọi cột; rerank tăng Hit@1 thêm 13 điểm trên val, 9,7 điểm trên test). B1 = **RRF top-5** (Hit@5 cao nhất trong các cách chưa rerank: 93 so với BM25 92 trên val, 91,8 so với 87,8 trên test). Nhận xét cho báo cáo: BM25 rất mạnh vì câu hỏi ViMedAQA thường nêu thẳng tên thuốc/bệnh; dense một mình kém BM25 trên val nhưng hai cách bổ sung cho nhau (RRF tăng R@10 và Hit@10). Trần cho bước sinh câu trả lời: 94,8% câu test có đoạn đúng trong 5 đoạn đưa vào LLM.
 
 Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình truy xuất cho B1/B2 và CLAIMS.
 
@@ -147,7 +151,7 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 | Mã | Ngữ cảnh đưa vào LLM |
 |---|---|
 | B0 | Không có ngữ cảnh |
-| B1 | Top-5 đoạn từ cách truy xuất tốt nhất **chưa rerank** |
+| B1 | Top-5 đoạn từ cách truy xuất tốt nhất **chưa rerank**: Hybrid RRF (chốt 08/12, `data/runs/rrf_<split>.jsonl`) |
 | B2 | Hybrid top-20, rerank, lấy top-5 |
 
 - [ ] Prompt trả lời **dùng chung cho mọi cấu hình**, kể cả CLAIMS sau này, chỉ khác phần ngữ cảnh. Yêu cầu trả lời **1–3 câu**, ngắn gọn, đúng trọng tâm. Ngữ cảnh không đủ thì vẫn trả lời bằng hiểu biết của mô hình.
