@@ -43,7 +43,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 **Đánh giá**
 - ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
 - Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
-- Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Mức đoạn là số phụ, trần khoảng 85% vì 61/400 đoạn văn gốc vắt qua hai đoạn.
+- Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Đây là cận dưới: bài khác cùng chủ đề cũng có thể chứa câu trả lời (thấy ở các câu BM25 trượt trên val). Mức đoạn (Hit@k) là số phụ; "đoạn đúng" là đoạn chứa trọn context gốc, hoặc chứa 60 ký tự đầu/cuối của context khi context vắt qua hai đoạn (khoảng 15% câu). Nhờ vậy cả 500/500 câu đều có đoạn đúng, không còn trần 85% (`src/retrieval.py::gold_chunk_ids`).
 - Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
 
 **Cài đặt**
@@ -73,7 +73,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 | Chỉ số | Giá trị |
 |---|---|
 | Môi trường | Kaggle, 2× Tesla T4, Python 3.13, vLLM 0.34.0, torch 2.14.0+cu130 |
-| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho khoảng 15k đoạn mất khoảng 3 phút) |
+| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho 29.322 đoạn mất khoảng 6 phút) |
 | Qwen2.5-7B-Instruct-AWQ: nạp model | 85 giây |
 | Sinh, batch 64 prompt | **358 token/giây** (một GPU) |
 | Sinh, từng prompt | 39 token/giây (batch nhanh gấp khoảng 9 lần) |

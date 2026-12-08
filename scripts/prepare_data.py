@@ -1,8 +1,8 @@
 """Sinh các file dữ liệu chuẩn cho Giai đoạn 1 (P1).
 
 Chạy:
-    python scripts/prepare_data.py
-    python scripts/prepare_data.py --out-dir data --seed 42
+    python -m scripts.prepare_data
+    python -m scripts.prepare_data --out-dir data --seed 42
 """
 
 from __future__ import annotations

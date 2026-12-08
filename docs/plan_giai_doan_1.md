@@ -16,7 +16,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
 | 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại) |
-| 3. Truy xuất | Chưa bắt đầu | Việc tiếp theo, đã có dữ liệu |
+| 3. Truy xuất | Đang làm | Code xong (nhánh `b3-retrieval`), BM25 đã chạy ở local. Chờ chạy `notebooks/02_retrieval.ipynb` trên Kaggle (dense, RRF, rerank) |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Chưa bắt đầu | Cần bước 3 |
 | 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
@@ -112,18 +112,18 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 
 ## Bước 3: Truy xuất (1–1,5 ngày)
 
-- [ ] **BM25** (`bm25s`), chạy được ở local. Tách token tiếng Việt theo **âm tiết, chữ thường**. Chỉ thêm tách từ (`pyvi`) nếu recall kém.
+- [x] **BM25** (`bm25s`), chạy được ở local. Tách token tiếng Việt theo **âm tiết, chữ thường**. Chỉ thêm tách từ (`pyvi`) nếu recall kém.
 - [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (29.322 đoạn × 1024 số float, khoảng 120 MB, không cần FAISS).
-- [ ] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
-- [ ] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
-- [ ] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
+- [x] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
+- [x] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
+- [x] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
 - [ ] **Lưu kết quả truy xuất của B2** ra `data/retrieved_<split>.jsonl` (ID câu hỏi → top-k ID đoạn, đã rerank). A1, A2, Full ở giai đoạn 2 **bắt buộc đọc từ file này**, không truy xuất lại. Nhờ vậy so sánh công bằng.
 
 **Đánh giá trên val 100:**
 
 | Cách truy xuất | Recall@1 / @5 / @10 (bài) | MRR | Hit@5 (đoạn chứa context gốc) |
 |---|---|---|---|
-| BM25 | | | |
+| BM25 | 90,0 / 96,0 / 96,0 | 0,928 | 92,0 |
 | Dense | | | |
 | Hybrid RRF | | | |
 | Hybrid + rerank | | | |
