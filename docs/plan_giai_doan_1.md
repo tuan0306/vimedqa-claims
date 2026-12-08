@@ -15,7 +15,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 |---|---|---|
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
-| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: đọc tay 20 câu |
+| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 31/500 câu có lỗi) |
 | 3. Truy xuất | Chưa bắt đầu | Việc tiếp theo, đã có dữ liệu |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Chưa bắt đầu | Cần bước 3 |
@@ -106,7 +106,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
 - [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
 - [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
-- [ ] Đọc tay 20 câu: câu hỏi có tự hiểu được không, đáp án có đúng với context không.
+- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 (test 25/400, val 6/100 có lỗi); chờ N1 chấm độc lập để tính kappa.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
 
