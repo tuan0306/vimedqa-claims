@@ -9,6 +9,20 @@
 
 Xem quyết định chung ở `experiment_plan.md`.
 
+**Tiến độ** (cập nhật 08/12/2026):
+
+| Bước | Trạng thái | Ghi chú |
+|---|---|---|
+| 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
+| 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
+| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: đọc tay 20 câu |
+| 3. Truy xuất | Chưa bắt đầu | Việc tiếp theo, đã có dữ liệu |
+| 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
+| 5. Baseline | Chưa bắt đầu | Cần bước 3 |
+| 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
+| 7. Chạy test | Chưa bắt đầu | Cần bước 5, 6 |
+| 8. Multi-hop | Chưa bắt đầu | |
+
 ---
 
 ## Số liệu đã đo (2026-12-06)
@@ -50,23 +64,23 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 
 ## Bước 0: Chuẩn bị (0,5 ngày)
 
-- [ ] `git init` trong `NLP-finalterm/` + repo GitHub **private**. Kaggle kéo code qua GitHub token, lưu bằng Kaggle Secrets. Commit cả `docs/` để cả nhóm dùng chung.
-- [ ] `.gitignore`: `data/`, `outputs/`, `.venv/`, `*.npy`, `*.sqlite`.
-- [ ] Tạo lại venv: `uv venv .venv --clear` trong `NLP-finalterm/`. Venv hiện tại chỉ có `pip`, và được tạo ở `CK/.venv` rồi mới dời vào đây, nên các script trong `.venv/Scripts` trỏ sai đường dẫn.
-- [ ] `requirements.txt` cho local: `datasets`, `bm25s`, `numpy`, `rouge-score`, `pytest`. Thư viện cần GPU (`vllm`, `sentence-transformers`, `FlagEmbedding`, `bert-score`) chỉ cài trên Kaggle.
+- [x] `git init` trong `NLP-finalterm/` + repo GitHub **private**. Kaggle kéo code qua GitHub token, lưu bằng Kaggle Secrets. Commit cả `docs/` để cả nhóm dùng chung.
+- [x] `.gitignore`: `data/`, `outputs/`, `.venv/`, `*.npy`, `*.sqlite`.
+- [x] Tạo lại venv: `uv venv .venv --clear` trong `NLP-finalterm/`. Venv hiện tại chỉ có `pip`, và được tạo ở `CK/.venv` rồi mới dời vào đây, nên các script trong `.venv/Scripts` trỏ sai đường dẫn.
+- [x] `requirements.txt` cho local: `datasets`, `bm25s`, `numpy`, `rouge-score`, `pytest`. Thư viện cần GPU (`vllm`, `sentence-transformers`, `FlagEmbedding`, `bert-score`) chỉ cài trên Kaggle.
 - [ ] Mỗi thành viên có tài khoản Kaggle **đã xác minh số điện thoại**. Chưa xác minh thì không bật được GPU và Internet.
 
 **Xong khi:** mọi thành viên clone repo và chạy được `pytest` (rỗng) ở local.
 
 ## Bước 1: Chạy thử GPU trên Kaggle (0,5–1 ngày). LÀM ĐẦU TIÊN vì rủi ro cao nhất
 
-- [ ] Notebook `notebooks/00_smoke_test.ipynb`: cài vLLM, tải `Qwen/Qwen2.5-7B-Instruct-AWQ`, chạy trên **T4**.
-- [ ] Sinh 64 prompt tiếng Việt cùng lúc (ví dụ "Tóm tắt đoạn sau thành các ý chính" + một đoạn trong kho, `max_tokens=512`). Ghi lại:
+- [x] Notebook `notebooks/00_smoke_test.ipynb`: cài vLLM, tải `Qwen/Qwen2.5-7B-Instruct-AWQ`, chạy trên **T4**.
+- [x] Sinh 64 prompt tiếng Việt cùng lúc (ví dụ "Tóm tắt đoạn sau thành các ý chính" + một đoạn trong kho, `max_tokens=512`). Ghi lại:
   - thời gian tải model, VRAM dùng;
   - **token/giây tổng**, khi batch 64 và khi chạy từng prompt;
   - chất lượng tiếng Việt: đọc 5 output.
-- [ ] Đo `bge-m3` mã hóa 1.000 đoạn (thời gian, VRAM).
-- [ ] Ghi kết quả vào `experiment_plan.md`, mục "Số đo tốc độ".
+- [x] Đo `bge-m3` mã hóa 1.000 đoạn (thời gian, VRAM).
+- [x] Ghi kết quả vào `experiment_plan.md`, mục "Số đo tốc độ".
 
 **Xong khi:** có số token/giây thật. **Nếu vLLM không chạy được trên T4**, thử lần lượt:
 1. Ghim phiên bản vLLM cũ hơn có hỗ trợ T4;
@@ -76,22 +90,22 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 ## Bước 2: Dữ liệu (1 ngày)
 
 **Câu hỏi:**
-- [ ] Tải `tmnam20/ViMedAQA` (config `all`).
-- [ ] Lấy mẫu với seed 42, phân tầng theo `topic`:
+- [x] Tải `tmnam20/ViMedAQA` (config `all`).
+- [x] Lấy mẫu với seed 42, phân tầng theo `topic`:
   - **test:** 400 câu = 100 câu × 4 chủ đề, **mỗi bài viết tối đa 1 câu** (kiểm tra lại số bài khác nhau theo từng chủ đề; nếu thiếu thì cho tối đa 2 câu/bài);
   - **val:** 100 câu = 25 × 4, cùng quy tắc.
-- [ ] Lưu `data/test_400.jsonl`, `data/val_100.jsonl`, giữ nguyên `question_idx` để tra ngược.
+- [x] Lưu `data/test_400.jsonl`, `data/val_100.jsonl`, giữ nguyên `question_idx` để tra ngược.
 
 **Kho tài liệu:**
-- [ ] Tải `tmnam20/ViMedAQA-database`, parse `abstract` và `sections` bằng `ast.literal_eval`.
-- [ ] Chia đoạn **theo section trước**, section dài thì cắt tiếp khoảng 1.200 ký tự, chồng lấn 200 ký tự, cắt ở ranh giới câu.
-- [ ] Đầu mỗi đoạn ghi `heading` của bài và tiêu đề section, giúp cả BM25 lẫn LLM biết đoạn nói về gì.
-- [ ] Mỗi đoạn có các trường: `chunk_id, doc_id, url, topic, section_title, text`. Lưu `data/chunks.jsonl`.
-- [ ] Chuẩn hóa Unicode NFC cho cả câu hỏi lẫn kho. Văn bản tiếng Việt hay lẫn NFC và NFD, làm BM25 khớp sai.
+- [x] Tải `tmnam20/ViMedAQA-database`, parse `abstract` và `sections` bằng `ast.literal_eval`.
+- [x] Chia đoạn **theo section trước**, section dài thì cắt tiếp khoảng 1.200 ký tự, chồng lấn 200 ký tự, cắt ở ranh giới câu.
+- [x] Đầu mỗi đoạn ghi `heading` của bài và tiêu đề section, giúp cả BM25 lẫn LLM biết đoạn nói về gì.
+- [x] Mỗi đoạn có các trường: `chunk_id, doc_id, url, topic, section_title, text`. Lưu `data/chunks.jsonl`.
+- [x] Chuẩn hóa Unicode NFC cho cả câu hỏi lẫn kho. Văn bản tiếng Việt hay lẫn NFC và NFD, làm BM25 khớp sai.
 
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
-- [ ] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
-- [ ] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
+- [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
+- [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
 - [ ] Đọc tay 20 câu: câu hỏi có tự hiểu được không, đáp án có đúng với context không.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
@@ -99,7 +113,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 ## Bước 3: Truy xuất (1–1,5 ngày)
 
 - [ ] **BM25** (`bm25s`), chạy được ở local. Tách token tiếng Việt theo **âm tiết, chữ thường**. Chỉ thêm tách từ (`pyvi`) nếu recall kém.
-- [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (khoảng 20k × 1024 số float, không cần FAISS).
+- [ ] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (29.322 đoạn × 1024 số float, khoảng 120 MB, không cần FAISS).
 - [ ] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
 - [ ] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
 - [ ] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
@@ -120,11 +134,11 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 
 ## Bước 4: Bọc LLM và cache (0,5 ngày)
 
-- [ ] `llm.generate(prompts: list[str], max_tokens, temperature=0) -> list[str]`: nhận **cả danh sách**, gửi vLLM một lần.
-- [ ] Áp chat template của Qwen. System prompt chung: "Bạn là trợ lý y khoa, trả lời bằng tiếng Việt."
-- [ ] Cache SQLite với key = sha256(tên model + tham số + prompt). Lời gọi trùng thì lấy từ cache, không sinh lại.
-- [ ] Chế độ `cache_only` cho local: thiếu cache thì báo lỗi, không gọi model. Nhờ vậy code phân tích chạy được ở local với cache tải về từ Kaggle.
-- [ ] Ghi số token vào/ra của mỗi lời gọi để tính chi phí cho báo cáo.
+- [x] `llm.generate(prompts: list[str], max_tokens, temperature=0) -> list[str]`: nhận **cả danh sách**, gửi vLLM một lần.
+- [x] Áp chat template của Qwen. System prompt chung: "Bạn là trợ lý y khoa, trả lời bằng tiếng Việt."
+- [x] Cache SQLite với key = sha256(tên model + tham số + prompt). Lời gọi trùng thì lấy từ cache, không sinh lại.
+- [x] Chế độ `cache_only` cho local: thiếu cache thì báo lỗi, không gọi model. Nhờ vậy code phân tích chạy được ở local với cache tải về từ Kaggle.
+- [x] Ghi số token vào/ra của mỗi lời gọi để tính chi phí cho báo cáo.
 
 **Test:** gọi 2 lần cùng prompt thì lần 2 không gọi backend (dùng backend giả).
 
