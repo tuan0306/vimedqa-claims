@@ -28,7 +28,11 @@ class BM25:
         self.vocab = self.model.vocab_dict
 
     def search(self, queries_tokens: list[list[str]], k: int) -> list[list[tuple[int, float]]]:
-        """Trả về, cho mỗi truy vấn, tối đa k cặp (chỉ số đoạn, điểm) với điểm > 0, điểm giảm dần."""
+        """Trả về, cho mỗi truy vấn, tối đa k cặp (chỉ số đoạn, điểm) với điểm > 0, điểm giảm dần.
+
+        shortcut: hòa điểm đúng ở ranh giới top-k thì đoạn nào được chọn vẫn tùy bm25s; chưa gặp (Kaggle và local
+        cho cùng tập đoạn ở cả 500 câu), sửa nếu sau này thấy tập khác nhau.
+        """
         out: list[list[tuple[int, float]]] = []
         for toks in queries_tokens:
             toks = [t for t in toks if t in self.vocab]  # từ lạ làm bm25s báo lỗi
@@ -38,7 +42,8 @@ class BM25:
             # numpy: "auto" dùng JAX nếu có (Kaggle), JAX chiếm sẵn 75% VRAM làm reranker hết bộ nhớ
             ids, scores = self.model.retrieve([toks], k=min(k, self.n), show_progress=False,
                                               backend_selection="numpy")
-            out.append([(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if s > 0])
+            hits = [(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if s > 0]
+            out.append(sorted(hits, key=lambda x: (-x[1], x[0])))  # hòa điểm: theo chỉ số đoạn, để mọi máy cho cùng thứ tự
         return out
 
 
@@ -49,7 +54,7 @@ def dense_search(query_emb: np.ndarray, chunk_emb: np.ndarray, k: int) -> list[l
     top = np.argpartition(-scores, k - 1, axis=1)[:, :k]
     out = []
     for row, idx in zip(scores, top):
-        idx = idx[np.argsort(-row[idx], kind="stable")]
+        idx = idx[np.lexsort((idx, -row[idx]))]  # điểm giảm dần, hòa điểm theo chỉ số đoạn
         out.append([(int(i), float(row[i])) for i in idx])
     return out
 

@@ -70,3 +70,11 @@ def test_dense_search_orders_by_dot_product():
     c = np.array([[1, 0], [0, 1], [0.6, 0.8]], dtype=np.float32)
     q = np.array([[0, 1]], dtype=np.float32)
     assert [i for i, _ in dense_search(q, c, k=2)[0]] == [1, 2]
+
+
+def test_ties_broken_by_chunk_index():
+    import numpy as np
+    c = np.array([[0, 1], [1, 0], [0, 1], [0, 1]], dtype=np.float32)
+    assert [i for i, _ in dense_search(np.array([[0, 1]], dtype=np.float32), c, k=3)[0]] == [0, 2, 3]
+    index = BM25([["x"], ["y"], ["x"], ["x"]])
+    assert [i for i, _ in index.search([["x"]], k=3)[0]] == [0, 2, 3]
