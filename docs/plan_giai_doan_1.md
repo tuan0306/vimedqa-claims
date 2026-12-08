@@ -16,7 +16,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
 | 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại) |
-| 3. Truy xuất | Đang làm | Code xong (nhánh `b3-retrieval`), BM25 đã chạy ở local. Chờ chạy `notebooks/02_retrieval.ipynb` trên Kaggle (dense, RRF, rerank) |
+| 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/b3_outputs.zip` (`retrieved_*.jsonl`, `runs/`, `index/`); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Chưa bắt đầu | Cần bước 3 |
 | 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
@@ -117,7 +117,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 - [x] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
 - [x] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
 - [x] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
-- [ ] **Lưu kết quả truy xuất của B2** ra `data/retrieved_<split>.jsonl` (ID câu hỏi → top-k ID đoạn, đã rerank). A1, A2, Full ở giai đoạn 2 **bắt buộc đọc từ file này**, không truy xuất lại. Nhờ vậy so sánh công bằng.
+- [x] **Lưu kết quả truy xuất của B2** ra `data/retrieved_<split>.jsonl` (ID câu hỏi → top-k ID đoạn, đã rerank). A1, A2, Full ở giai đoạn 2 **bắt buộc đọc từ file này**, không truy xuất lại. Nhờ vậy so sánh công bằng.
 
 **Đánh giá trên val 100:**
 
@@ -131,6 +131,8 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 Test 400 (cùng cột): BM25 83,2 / 96,2 / 96,5, 0,887, 87,8; Dense 86,0 / 93,8 / 95,5, 0,894, 88,0; RRF 88,8 / 97,2 / 98,2, 0,923, 91,8; **RRF + rerank 92,2 / 97,2 / 98,2, 0,944, 94,8**. Chạy 08/12 trên Kaggle (`notebooks/02_retrieval.ipynb`); dòng BM25 khớp từng số với bản chạy ở local.
 
 **Chốt (theo val, test xác nhận):** B2 = RRF + rerank top-5 (cao nhất mọi cột; rerank tăng Hit@1 thêm 13 điểm trên val, 9,7 điểm trên test). B1 = **RRF top-5** (Hit@5 cao nhất trong các cách chưa rerank: 93 so với BM25 92 trên val, 91,8 so với 87,8 trên test). Nhận xét cho báo cáo: BM25 rất mạnh vì câu hỏi ViMedAQA thường nêu thẳng tên thuốc/bệnh; dense một mình kém BM25 trên val nhưng hai cách bổ sung cho nhau (RRF tăng R@10 và Hit@10). Trần cho bước sinh câu trả lời: 94,8% câu test có đoạn đúng trong 5 đoạn đưa vào LLM.
+
+**Kiểm định McNemar chính xác trên test 400** (số câu chỉ cách thứ nhất đúng / chỉ cách thứ hai đúng): rerank so với RRF: Hit@1 58/19, p < 0,0001; Hit@5 13/1, p = 0,002. RRF so với BM25: Hit@1 47/22, p = 0,004; Hit@5 25/9, p = 0,009. RRF so với dense: Hit@5 22/7, p = 0,008. Trên val 100 chỉ rerank so với RRF ở Hit@1 có ý nghĩa (15/2, p = 0,002), vì val nhỏ.
 
 Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình truy xuất cho B1/B2 và CLAIMS.
 
