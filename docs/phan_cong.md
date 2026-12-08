@@ -93,7 +93,7 @@ Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` 
 
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
-| N1 | 09/12 – 11/12 | Đọc 20 dòng đầu của `val_100.jsonl` + 20 dòng đầu của `test_400.jsonl` (lấy trên Drive `data/`), ghi lỗi dữ liệu (câu hỏi khó hiểu, đáp án sai so với context, context lệch câu hỏi); kiểm tra chéo số đếm theo chủ đề trong file của Phong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú + số đếm | Đủ 40 dòng; số đếm khớp |
+| N1 | 09/12 – 11/12 | Đọc **toàn bộ 500 câu** (`test_400.jsonl` + `val_100.jsonl`, Sheet mẫu trong Drive `cham_tay/`), ghi lỗi dữ liệu theo 3 loại: (1) câu hỏi phụ thuộc ngữ cảnh, đọc riêng không hiểu; (2) câu hỏi sai dạng (tiếng Anh, kiểu trắc nghiệm không có lựa chọn, sai chính tả nặng); (3) đáp án không có trong context. **Chấm độc lập**, không xem kết quả của người khác. Khoảng 170 câu/ngày | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ 500 dòng. Tuấn so với bản chấm của Tuấn, tính kappa và chỉ hỏi lại các câu lệch |
 | N2 | 12/12 – 13/12 | Chấm tay 20 câu (cặp với Phong), như P4 | Như P4 | Như P4 |
 | N3 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop (cặp với Phong), như P5 | Như P5 | Như P5 |
 | N4 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Phong), như P6 | Như P6 | Như P6 |
