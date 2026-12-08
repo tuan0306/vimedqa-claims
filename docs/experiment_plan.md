@@ -4,12 +4,14 @@ Cập nhật file này khi kế hoạch thay đổi, ví dụ sau khi chạy th�
 
 Hướng chính là **tiếng Việt, miền y khoa**, để được cộng điểm. Tài nguyên: GPU miễn phí của Kaggle/Colab.
 
+**Câu chuyện chính của báo cáo** (chốt 08/12): trả lời câu hỏi **"CLAIMS giúp khi nào?"**, không đặt mục tiêu "CLAIMS tốt hơn". Lý do: đoạn văn gốc của 85% câu test ViMedAQA nằm trọn trong một đoạn của kho (đo 08/12), tức phần lớn là câu hỏi một bước, trong khi thế mạnh của CLAIMS là gom thông tin từ nhiều nguồn. Kết quả nào cũng viết được: so câu một bước (ViMedAQA) với câu nhiều bước (tập multi-hop), và H có khắc phục được việc mất chi tiết khi tóm tắt hay không. Introduction và Conclusion viết theo khung này ngay từ đầu.
+
 **Dữ liệu**
 - Câu hỏi: `tmnam20/ViMedAQA` (HF). Test: lấy mẫu 400 câu, phân tầng 100 câu/chủ đề (body-part, disease, drug, medicine), seed cố định. Validation: 100 câu để chỉnh prompt và ngưỡng.
 - Kho truy xuất: `tmnam20/ViMedAQA-database` (2.665 bài youmed.vn). Chia đoạn, index BM25 + `bge-m3`.
 - Tự xây thêm khoảng 100 câu multi-hop: ghép cặp bài liên quan, LLM sinh câu hỏi cần cả hai bài, nhóm kiểm tra tay. Lý do: mỗi câu ViMedAQA chỉ cần một đoạn, không kiểm được thế mạnh xuyên tài liệu của CLAIMS.
   - **Tránh vòng tròn:** model sinh câu hỏi **phải khác họ** với Qwen (model trả lời). Kiểm tra tay là **bắt buộc**: mỗi câu 2 người, chỉ giữ câu cả hai cùng đạt. Ghi tỉ lệ loại và độ đồng thuận (Cohen's kappa) vào báo cáo.
-- Tùy chọn nếu dư quota: PubMedQA 200 câu tiếng Anh, để so với số liệu bài báo.
+- **Bỏ PubMedQA** (chốt 08/12): báo cáo chỉ 4 trang, ViMedAQA + multi-hop đã đủ bảng; PubMedQA là tiếng Anh nên không góp vào điểm cộng. Số liệu của bài báo chỉ trích dẫn.
 - Chưa xong: kiểm tra license của ViMedAQA và trích dẫn đúng bài báo gốc của nó.
 
 **Model và hạ tầng**
@@ -41,7 +43,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 **Đánh giá**
 - ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
 - Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
-- Recall@k của truy xuất, dựa trên `article_url` gốc.
+- Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Mức đoạn là số phụ, trần khoảng 85% vì 61/400 đoạn văn gốc vắt qua hai đoạn.
 - Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
 
 **Cài đặt**
@@ -64,7 +66,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 
 - **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
-- Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, PubMedQA, rồi A2.
+- Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, rồi A2.
 
 **Số đo tốc độ** (bước 1, chạy thử trên Kaggle ngày 06/12/2026, notebook `notebooks/00_smoke_test.ipynb`)
 
