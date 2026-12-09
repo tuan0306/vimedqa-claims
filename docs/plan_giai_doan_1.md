@@ -185,9 +185,9 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
 - [ ] Chọn model sinh câu hỏi khác họ với Qwen, chạy được trên Kaggle T4 (trước 11/12).
-- [ ] Chọn cặp bài có liên kết: thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM.
-- [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
-- [ ] Sinh khoảng **250** câu thô để sau khi lọc còn khoảng 100–150 câu (100 câu cho khoảng tin cậy cỡ ±10 điểm, chỉ chênh lệch lớn mới kết luận được). Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
+- [ ] Chọn **khoảng 350 cặp** bài có liên kết: thuốc–bệnh, bệnh–bộ phận cơ thể, dược liệu–bệnh, mỗi loại khoảng 1/3 (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM. Mỗi bài tối đa 3 cặp; so khớp `keyword` theo ranh giới từ, giữ dấu, từ 2 âm tiết trở lên; mỗi cặp ghi **thực thể cầu nối** và loại liên kết (chi tiết ở P7 trong `phan_cong.md`).
+- [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. Câu hỏi **chỉ nêu tên một thực thể**, đi qua thực thể cầu nối mới tới bài thứ hai; nêu cả hai thì BM25 lấy được cả hai bài ngay (như test 400, R@10 98%) và tập multi-hop mất tác dụng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
+- [ ] Sinh khoảng **300** câu thô để sau khi lọc còn khoảng **150** câu (sửa 09/12, trước là 250 → 100–150). Cỡ này chỉ phát hiện được chênh lệch accuracy khoảng 10 điểm trở lên, nên lấy mức trên; P5/N3 kiểm tra toàn bộ câu thô. Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
 - [ ] Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:
   1. Câu hỏi có thật sự cần **cả hai** bài không (một bài là trả lời được thì loại);
   2. Đáp án có đúng và có trong bằng chứng không;
