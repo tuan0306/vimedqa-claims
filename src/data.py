@@ -358,7 +358,7 @@ def write_jsonl(records: Iterable[Mapping[str, Any]], path: str | Path) -> int:
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with out_path.open("w", encoding="utf-8") as f:
+    with out_path.open("w", encoding="utf-8", newline="\n") as f:  # LF trên mọi hệ điều hành, file giống hệt từng byte
         for rec in records:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             count += 1

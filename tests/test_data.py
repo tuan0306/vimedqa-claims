@@ -194,3 +194,10 @@ def test_build_chunks_same_document_id_across_topics_unique():
     chunks = build_chunks([a1, a2])
     assert [c["doc_id"] for c in chunks] == ["body-part_0", "disease_0"]
     assert [c["chunk_id"] for c in chunks] == ["body-part_0_s00_c00", "disease_0_s00_c00"]
+
+
+def test_write_jsonl_uses_lf_on_every_os(tmp_path):
+    from src.data import write_jsonl
+    p = tmp_path / "x.jsonl"
+    write_jsonl([{"a": "Việt"}, {"b": 2}], p)
+    assert p.read_bytes() == '{"a": "Việt"}\n{"b": 2}\n'.encode("utf-8")

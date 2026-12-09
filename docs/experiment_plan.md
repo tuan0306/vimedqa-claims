@@ -6,13 +6,52 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 
 **Câu chuyện chính của báo cáo** (chốt 08/12): trả lời câu hỏi **"CLAIMS giúp khi nào?"**, không đặt mục tiêu "CLAIMS tốt hơn". Lý do: đoạn văn gốc của 85% câu test ViMedAQA nằm trọn trong một đoạn của kho (đo 08/12), tức phần lớn là câu hỏi một bước, trong khi thế mạnh của CLAIMS là gom thông tin từ nhiều nguồn. Kết quả nào cũng viết được: so câu một bước (ViMedAQA) với câu nhiều bước (tập multi-hop), và H có khắc phục được việc mất chi tiết khi tóm tắt hay không. Introduction và Conclusion viết theo khung này ngay từ đầu.
 
+**Ba câu hỏi nghiên cứu** (chốt 09/12). Trọng tâm là **cơ chế** của đề tài (đồ thị tri thức cục bộ + tóm tắt theo tầng), không phải truy xuất. Truy xuất đã gần bão hòa trên ViMedAQA (R@10 mức bài 98,2% trên test, xem mục "Kết quả truy xuất") nên giữ cố định làm nền chung cho mọi cấu hình.
+- **RQ1. Mỗi tầng của cơ chế đóng góp gì?** Chuỗi B2 (đoạn gốc) → A1 (chỉ claim) → A2 (đồ thị, tóm tắt phẳng) → Full (tóm tắt theo tầng) → H (Full + đoạn top-1) trên test 400. Cùng 5 đoạn đầu vào nên chênh lệch chỉ do cơ chế. Dự đoán trên câu một bước: tóm tắt làm mất chi tiết, H lấy lại được.
+- **RQ2. Cơ chế giúp khi nào?** (quan trọng nhất)
+  - Tập multi-hop: nơi đồ thị có thể nối bằng chứng giữa các bài. **Đường găng từ 09/12.**
+  - **Thiết lập oracle trên tập multi-hop:** ngữ cảnh = các đoạn bằng chứng của cả hai bài, bù đủ 5 đoạn bằng đoạn truy xuất được. Tách lỗi do truy xuất (không lấy được bài thứ hai) khỏi lỗi do cơ chế.
+  - Phân tích theo số bài khác nhau trong 5 đoạn đưa vào LLM (test 400: 1 bài 127 câu, 2 bài 114, 3 bài 78, 4 bài 52, 5 bài 29; gộp thành 1 / 2 / ≥3 bài vì nhóm 5 bài chỉ 29 câu): so Full với B2 ở từng nhóm. Không tốn thêm GPU. Lưu ý khi viết: nhóm do truy xuất quyết định, không chia ngẫu nhiên, nên chỉ cho thấy tương quan, không chứng minh nhân quả.
+  - **Ngữ cảnh rộng (top-10):** so B2-10 với Full-10 (xem "Cấu hình so sánh"). Đây là điều kiện gần với thiết kế của CLAIMS: ngữ cảnh vượt ngưỡng nén 2k token, nhiều đoạn nhiễu hơn.
+  - Phân tích theo **số đoạn có điểm rerank > 0,5** trong top-5 (test 400: 0 đoạn 8 câu, 1 đoạn 63, 2 đoạn 65, 3 đoạn 48, 4 đoạn 36, 5 đoạn 180). Điểm có sẵn trong `retrieved_*.jsonl`, không tốn GPU, ít phụ thuộc cách cắt đoạn hơn "số bài". Gộp thành 3 nhóm (≤1, 2–4, 5) để mỗi nhóm đủ lớn.
+  - Phân tích theo việc câu hỏi có nêu `keyword` của bài hay không (319/81 câu test). Câu không nêu tên khó truy xuất hơn (R@1 71,6% so với 97,5%), có thể là nơi việc nối thông tin giúp nhiều hơn. Đây là bản rẻ thay cho thí nghiệm entity masking của bài báo.
+  - **Đề xuất R** (xem bảng đề xuất): biến kết quả RQ2 thành phương pháp chọn ngữ cảnh cho từng câu.
+- **RQ3. Bên trong cơ chế diễn ra thế nào?**
+  - Thống kê đồ thị mỗi câu: số nút, số cạnh, **số cạnh nối giữa hai bài khác nhau**, số thành phần liên thông; xem CLAIMS có thua khi đồ thị rời rạc không. So với phụ lục C của bài báo (cấu trúc đồ thị dự đoán kém, chỉ số thành phần liên thông có ý nghĩa yếu).
+  - **Độ đa dạng nguồn** (như "source diversity" ở mục 4.6 của bài báo): tỉ lệ trong 5 đoạn đầu vào có claim đi vào bản tóm tắt cuối. Tính từ đồ thị, không cần LLM.
+  - Chấm tay 30–50 đồ thị (claim đúng/sai, thiếu thực thể chính), đồng thời là phép đo cho T.
+  - Độ nén ngữ cảnh (token tóm tắt so với 5 đoạn gốc) và chi phí GPU mỗi câu.
+  - Phân tích lỗi theo chủ đề, tập trung `disease` và `body-part` (truy xuất trượt nhiều nhất).
+  - **Phân loại lỗi theo tầng pipeline** (phân tích định tính chính): với mỗi câu sai trong mẫu khoảng 50 câu, truy xem lỗi bắt đầu ở đâu: (1) truy xuất trượt; (2) claim làm mất hoặc sai thông tin; (3) đồ thị thiếu liên kết cần thiết; (4) tóm tắt làm rơi chi tiết; (5) bước sinh câu trả lời bịa hoặc lạc đề; (6) LLM chấm sai; (7) lỗi dữ liệu (câu đã bị gắn cờ). Đủ file trung gian để truy vì mọi bước đều được cache.
+- **Câu kết luận nhắm tới:** đồ thị cục bộ + tóm tắt theo tầng giúp khi bằng chứng rải ở nhiều tài liệu, có thể mất chi tiết khi câu trả lời nằm trong một đoạn; kết hợp tóm tắt với đoạn gốc (H) giữ được cả hai. Viết theo kết quả thật, kể cả khi không đúng dự đoán.
+
+**Định vị so với bài báo tham khảo** (chốt 09/12). CLAIMS (ACL 2026) là điểm xuất phát, không phải đặc tả bắt buộc (`LM-code_requirements.md`, mục I.7). Nhóm giữ **lõi phương pháp** (claim nguyên tử → triple → đồ thị cục bộ → claim of interest → tóm tắt theo tầng) và đổi thiết lập để trả lời đúng những hạn chế chính bài báo nêu ở mục Limitations:
+- *"Free-form reasoning … extending to free-form reasoning would require adapting our summarization approach for open-ended answer generation and developing appropriate evaluation metrics"* → nhóm đánh giá CLAIMS trên **câu hỏi mở**, kèm độ đo phù hợp (LLM-judge có kiểm chứng bằng chấm tay).
+- *"We currently only test on Mistral-7B-Instruct-v0.1 … plan on testing … a more diverse set of retrieval datasets"* → model mới hơn (Qwen2.5-7B), **ngôn ngữ và kho mới** (tiếng Việt, youmed.vn).
+- Bài báo chỉ báo "CLAIMS tốt hơn" trên trung bình; nhóm hỏi **khi nào** nó giúp (RQ2) và **vì sao** (RQ3). Phụ lục C của bài báo thấy cấu trúc đồ thị dự đoán đúng/sai kém, nội dung tóm tắt (điểm reranker) dự đoán tốt hơn; nhóm kiểm tra lại phát hiện này trên dữ liệu mới và dùng nó cho đề xuất R.
+
+| Thành phần | Bài báo CLAIMS | Nhóm | Lý do |
+|---|---|---|---|
+| Dạng câu hỏi | Trắc nghiệm (PubMedQA, MedQA, MMLU) | Câu hỏi mở (ViMedAQA) + tập multi-hop tự xây | Điểm cộng tiếng Việt; đúng hạn chế "free-form" bài báo nêu |
+| Độ đo | Accuracy, 5 lần xáo đáp án | LLM-judge (tỉ lệ đúng, tương tự accuracy) + ROUGE-L, BLEU, BERTScore (bộ độ đo của bài ViMedAQA) | Câu hỏi mở không có đáp án để xáo; giữ độ đo của bài gốc dữ liệu để so được |
+| LLM | Mistral-7B-Instruct-v0.1 | Qwen2.5-7B-Instruct AWQ (vLLM, T4) | Hỗ trợ tiếng Việt; vừa GPU miễn phí |
+| Kho truy xuất | 4 nguồn (Simple Wikipedia, sách MedQA, StatPearls, PubMed) | 1 kho: ViMedAQA-database (2.665 bài) | Kho đi kèm bộ câu hỏi, biết bài gốc nên đo được Recall@k |
+| Truy xuất | Viết lại câu hỏi + HyDE, BM25/dense + RRF, 3 tài liệu mỗi nguồn | Chỉ câu hỏi, BM25 + bge-m3 + RRF + rerank, top-5 | HyDE cắt vì truy xuất đã bão hòa (R@10 98,2%) |
+| Lượng ngữ cảnh mỗi câu | 12 tài liệu (3 × 4 nguồn, có full-text), chia đoạn tới 1.024 token; nén KMeans khi vượt 2k token | top-5: trung vị 4.481 ký tự (~1,5k token), **dưới ngưỡng nén**; thêm top-10: 8.773 ký tự (~3k token) | top-5 là cấu hình chính cho so sánh công bằng với B2; top-10 kiểm CLAIMS ở điều kiện gần thiết kế gốc |
+| Tách claim | Prompt 1–2 (bài nghiên cứu tiếng Anh) | Prompt viết lại cho bài sức khỏe tiếng Việt + **T** (neo tiêu đề) | Claim thiếu thực thể chính khi chạy thử |
+| Đồ thị, claim of interest, tóm tắt theo tầng | UPGMA 0,8; top-10; tóm tắt từ ngoài vào trong | **Giữ nguyên** | Lõi của đề tài |
+| Ngữ cảnh trả lời | Chỉ bản tóm tắt | Thêm **H** (tóm tắt + đoạn top-1) và **R** (chọn ngữ cảnh cho từng câu) | Giữ chi tiết; dùng đồ thị khi nó có ích |
+| So sánh | RAPTOR, KGP, SiReRAG, MedRAG (cài lại) | B0/B1/B2, B* (ngữ cảnh vàng), ablation A1/A2 | Không đủ quota cài lại 4 hệ; ablation trả lời đúng câu hỏi về cơ chế |
+| Phân tích | Component analysis, entity masking, chấm tay 123 đồ thị | Phân tích theo nhóm câu, thống kê đồ thị, độ đa dạng nguồn, phân loại lỗi theo tầng, chấm tay 30–50 đồ thị | Entity masking cần model 70B; thay bằng tách nhóm câu có/không nêu tên chủ thể |
+
 **Dữ liệu**
 - Câu hỏi: `tmnam20/ViMedAQA` (HF). Test: lấy mẫu 400 câu, phân tầng 100 câu/chủ đề (body-part, disease, drug, medicine), seed cố định. Validation: 100 câu để chỉnh prompt và ngưỡng.
 - Kho truy xuất: `tmnam20/ViMedAQA-database` (2.665 bài youmed.vn). Chia đoạn, index BM25 + `bge-m3`.
-- Tự xây thêm khoảng 100 câu multi-hop: ghép cặp bài liên quan, LLM sinh câu hỏi cần cả hai bài, nhóm kiểm tra tay. Lý do: mỗi câu ViMedAQA chỉ cần một đoạn, không kiểm được thế mạnh xuyên tài liệu của CLAIMS.
+- Tự xây thêm khoảng 100 câu multi-hop: ghép cặp bài liên quan, LLM sinh câu hỏi cần cả hai bài, nhóm kiểm tra tay. Lý do: mỗi câu ViMedAQA chỉ cần một đoạn, không kiểm được thế mạnh xuyên tài liệu của CLAIMS. **Đường găng từ 09/12** (RQ2). Đo truy xuất riêng cho tập này: tỉ lệ lấy được **cả hai** bài trong top-5, không dùng lại con số của ViMedAQA.
   - **Tránh vòng tròn:** model sinh câu hỏi **phải khác họ** với Qwen (model trả lời). Kiểm tra tay là **bắt buộc**: mỗi câu 2 người, chỉ giữ câu cả hai cùng đạt. Ghi tỉ lệ loại và độ đồng thuận (Cohen's kappa) vào báo cáo.
 - **Bỏ PubMedQA** (chốt 08/12): báo cáo chỉ 4 trang, ViMedAQA + multi-hop đã đủ bảng; PubMedQA là tiếng Anh nên không góp vào điểm cộng. Số liệu của bài báo chỉ trích dẫn.
-- Chưa xong: kiểm tra license của ViMedAQA và trích dẫn đúng bài báo gốc của nó.
+- **ViMedAQA** (Tran et al., 2024, ACL SRW, `2024.acl-srw.31`): 44.313 câu, test 2.217, val 2.215; license **CC BY-NC 4.0** (chỉ dùng phi thương mại, phù hợp đồ án). Câu hỏi do **Gemini 1.0 sinh từ chính đoạn văn** rồi người kiểm tra; điều này giải thích vì sao câu hỏi trùng từ với bài gốc và truy xuất dễ (mục "Kết quả truy xuất"). Bài ViMedAQA đánh giá với **đoạn văn vàng** (open-book), không có bước truy xuất, nên số của họ không so trực tiếp được với B1/B2; so được với **B\***.
+- **Lỗi dữ liệu:** bản của Tuấn gắn cờ 74/500 câu. N1 (Nật, đo 09/12 trên 170/500 câu đã chấm): đồng ý 83,5%, **Cohen's kappa 0,46** (trung bình); Nật gắn cờ 21,8%, Tuấn 15,9% (19 câu chỉ Nật, 9 câu chỉ Tuấn). Con số 74 sẽ đổi, chưa đưa vào slide. Sau hạn N1 (11/12): người thứ ba (Điền) phân xử các câu lệch, không xem nhãn của ai. **Quy tắc chốt trước khi có kết quả chính:** tập "sạch" bỏ câu cả hai cùng gắn cờ và câu lệch mà người thứ ba xác nhận có lỗi. Báo kappa trước phân xử trong báo cáo. Mọi bảng chính báo trên **hai tập**: đủ 400 câu và tập đã loại câu lỗi (theo bản thống nhất). Nếu thứ hạng các cấu hình không đổi giữa hai tập thì kết luận chắc hơn.
 
 **Model và hạ tầng**
 - LLM: Qwen2.5-7B-Instruct AWQ, chạy vLLM, giải mã greedy. Kaggle chạy batch chính, Colab để debug.
@@ -21,34 +60,43 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - Chạy thử 20 câu trước để đo tốc độ thật, rồi mới chạy toàn bộ.
 
 **Cấu hình so sánh**
-- B0: không RAG. B1: RAG top-k. B2: RAG + rerank.
-- A1: chỉ claim (không dựng đồ thị). A2: có đồ thị, tóm tắt phẳng (không theo tầng). Full: CLAIMS đầy đủ.
+- B0: không RAG. B1: RAG top-k. B2: RAG + rerank. **B\***: ngữ cảnh vàng (đoạn context gốc của câu hỏi), là cận trên của bước trả lời và tương ứng thiết lập open-book không nhiễu của bài ViMedAQA. Chỉ một lời gọi mỗi câu.
+- A1: chỉ claim (không dựng đồ thị). Thứ tự ưu tiên khi trễ: xem mục "Lịch tổng" (giữ A2, cắt R → A1 trước). A2: có đồ thị, tóm tắt phẳng (không theo tầng). Full: CLAIMS đầy đủ.
+- **Ngữ cảnh rộng: B2-10, Full-10** (thêm 09/12). Lấy 10 đoạn đầu của `data/runs/rerank_<split>.jsonl` (đã có 20 đoạn mỗi câu, không truy xuất lại). Chạy trên val 100, multi-hop, và 200 câu test (50 câu mỗi chủ đề, seed 42). Lý do: với top-5 ngữ cảnh chỉ khoảng 1,5k token, dưới ngưỡng nén 2k của bài báo, B2 đọc hết được nên CLAIMS không có nhiễu để lọc. Top-10 (p90 10.757 ký tự, ~3,5k token) vừa `max_model_len` 4096 của `src/llm.py`; **top-20 không vừa** (p90 ~7k token), muốn dùng phải tăng `max_model_len` lên 8192 và đo lại VRAM. Thay cho ý "độ bền với đoạn nhiễu" ở dưới.
 - Không cài lại RAPTOR/KGP/MedRAG; chỉ trích dẫn số liệu của bài báo.
 - **So sánh công bằng ở khâu truy xuất:** B2, A1, A2 và Full dùng **cùng một tập đoạn** cho mỗi câu hỏi (cùng query, cùng top-k sau rerank, lưu ra file và dùng lại). Các cấu hình chỉ khác nhau ở cách biến các đoạn đó thành ngữ cảnh. Nhờ vậy, chênh lệch giữa B2 và Full là do đồ thị và tóm tắt, không phải do truy xuất.
-- Viết lại câu hỏi + HyDE (bài báo dùng cho CLAIMS) là **ablation riêng**, áp cho cả B2 và Full (B2+HyDE, Full+HyDE). Tùy chọn, làm nếu còn quota.
+- ~~Viết lại câu hỏi + HyDE làm ablation riêng.~~ **Đã cắt (09/12):** truy xuất chỉ bằng câu hỏi đã đạt R@10 98,2% trên test, HyDE gần như không còn chỗ để cải thiện. Thời gian dồn cho tập multi-hop. Nêu trong báo cáo là khác biệt so với bài báo, kèm lý do.
 
 **Đề xuất cải tiến của nhóm** (viết vào mục 8 của báo cáo, kèm kết quả thật, kể cả khi không cải thiện)
 
 | Mã | Đề xuất | Vấn đề nó giải quyết | So với | Chi phí thêm |
 |---|---|---|---|---|
 | **H** (Full+Hybrid) | Ngữ cảnh trả lời = tóm tắt theo tầng của CLAIMS **+ đoạn top-1 sau rerank** (lấy từ file truy xuất dùng chung) | Tóm tắt có thể làm mất chi tiết chính xác (liều lượng, tên thuốc); câu ViMedAQA thường chỉ cần một đoạn | Full và B2 | Chỉ sinh lại câu trả lời cuối (khoảng 100 token/câu) |
+| **R** (chọn ngữ cảnh) | Với mỗi câu, chọn giữa đoạn gốc (B2) và tóm tắt CLAIMS (Full hoặc H) theo tín hiệu có sẵn. **Tín hiệu chính: nội dung** (điểm reranker của bản tóm tắt so với của đoạn top-1, theo phụ lục C của bài báo). **Ablation: tín hiệu cấu trúc** (có cạnh nối giữa hai bài hay không) và **số đoạn có điểm rerank > 0,5** (có sẵn, xem RQ2). Ngưỡng chỉnh trên val 100 nên dễ khớp nhiễu: R là thử nghiệm phụ, viết như vậy trong báo cáo | Tóm tắt giúp ở câu cần nối nhiều nguồn nhưng làm mất chi tiết ở câu một đoạn (giả thuyết RQ2) | B2, Full, H | Gần như 0: câu trả lời đã có trong cache; chỉ cần chấm reranker cho bản tóm tắt. **Chốt quy tắc và ngưỡng trên val, áp nguyên lên test** |
 | **T** (neo tiêu đề) | Prompt tách claim nhận thêm `heading` + `keyword` của bài; mỗi claim **bắt buộc nêu thực thể chính** | Claim thiếu thực thể chính tạo nút chung chung ("bác sĩ", "tế bào") nối nhầm các bài (thấy ở lần chạy thử 06/12) | Tách claim không có tiêu đề (prompt kiểu bài báo, đã dịch sang tiếng Việt) | Tách claim thêm một lần trên val (khoảng 20–30 phút GPU) |
 
-- **T là mặc định** cho Full, A1, A2 nếu thắng ở mốc 15/12; cấu hình "không tiêu đề" giữ lại làm ablation chỉ trên val.
+- **T là mặc định** cho Full, A1, A2 nếu thắng ở mốc 17/12; cấu hình "không tiêu đề" giữ lại làm ablation chỉ trên val.
 - **Đo T bằng 2 thứ:** (1) chấm tay chất lượng claim trên cùng khoảng 20 đoạn (tỉ lệ claim thiếu thực thể chính, tỉ lệ claim sai so với đoạn gốc); (2) điểm câu trả lời của Full trên val 100. Kỳ vọng chắc chắn hơn ở (1); (2) có thể chênh không đáng kể.
+- **Đo R** như H. Rủi ro: nếu Full không hơn B2 ở nhóm câu nào thì R không có gì để chọn; khi đó vẫn báo, đó là bằng chứng phản bác giả thuyết RQ2.
 - **Đo H** trên test 400 và tập multi-hop, cùng bootstrap CI + McNemar như các cấu hình khác. Nếu H chỉ ngang B2 thì kết luận đúng là "đồ thị không giúp thêm trên câu đơn bài"; so sánh trên tập multi-hop mới là chỗ thấy giá trị của đồ thị.
 - Không viết "tốt hơn" khi chênh lệch không có ý nghĩa thống kê.
+- ~~Ý chưa làm: độ bền với đoạn nhiễu (đoạn vàng + m đoạn nhiễu).~~ **Thay bằng thiết lập top-10 (09/12)**: cùng kiểm mục tiêu "lọc nhiễu" của CLAIMS nhưng dùng nhiễu thật từ truy xuất, không cần dựng dữ liệu nhân tạo.
 - Ý chưa làm (chỉ làm nếu dư thời gian sau 21/12): tách claim và triple trong một lần gọi để giảm khoảng 70 lời gọi tách triple mỗi câu (bước tốn thời gian nhất theo Table 7 của bài báo).
 
 **Đánh giá**
-- ROUGE-L, BERTScore đa ngôn ngữ, LLM-as-a-judge (đúng/sai so với đáp án mẫu); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
+- **Độ đo chính: LLM-as-a-judge** (ĐÚNG / MỘT PHẦN / SAI so với đáp án mẫu; báo tỉ lệ đúng, tương tự accuracy của bài báo); kiểm tra tay khoảng 50 câu để đo độ đồng thuận với LLM chấm.
+  - **Chốt trước khi chạy (09/12):** số chính = tỉ lệ ĐÚNG (MỘT PHẦN tính 0), dùng cho McNemar. Số phụ = điểm mềm (ĐÚNG 1, MỘT PHẦN 0,5, SAI 0), dùng cho bootstrap CI. Không đổi quy tắc sau khi thấy kết quả.
+- **ROUGE-L/BLEU thiên vị cấu hình dùng đoạn gốc:** đáp án mẫu gần như chép từ context (bản chấm của Tuấn: 382/500 đáp án có ≥ 80% âm tiết nằm trong context), nên B2/B\* được lợi về trùng từ, còn tóm tắt của CLAIMS diễn đạt lại nên bị thiệt một cách có hệ thống. Ghi rõ trong báo cáo; kết luận chính dựa trên LLM-judge.
+- **Độ đo tự động: ROUGE-L, BLEU, BERTScore**, đúng bộ độ đo bài ViMedAQA dùng (trừ METEOR: khớp đồng nghĩa và từ gốc của METEOR dựa trên WordNet tiếng Anh, không có tác dụng với tiếng Việt). Tách token theo âm tiết, chữ thường, giữ dấu.
 - Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
-- Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Mức đoạn là số phụ, trần khoảng 85% vì 61/400 đoạn văn gốc vắt qua hai đoạn.
+- Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Đây là cận dưới: bài khác cùng chủ đề cũng có thể chứa câu trả lời (thấy ở các câu BM25 trượt trên val). Mức đoạn (Hit@k) là số phụ; "đoạn đúng" là đoạn chứa trọn context gốc, hoặc chứa 60 ký tự đầu/cuối của context khi context vắt qua hai đoạn (khoảng 15% câu). Nhờ vậy cả 500/500 câu đều có đoạn đúng, không còn trần 85% (`src/retrieval.py::gold_chunk_ids`).
 - Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
+- Phân tích cho RQ2, RQ3 (theo số bài trong top-5, thống kê đồ thị, độ nén, lỗi theo chủ đề): xem mục "Ba câu hỏi nghiên cứu" ở đầu file.
 
 **Cài đặt**
-- Code gốc không truy cập được, nên tự cài lại bằng Python. Lấy prompt từ phụ lục A của bài báo: Prompt 1 (tách claim), Prompt 2 (tách bổ sung), Prompt 3 (HyDE), Prompt 4 (claim of interest), Prompt 5 (tóm tắt theo tầng), Prompt 6 (tách triple), Prompt 7 (sinh câu trả lời).
-- Cần sửa prompt cho dữ liệu này: Prompt 1 viết cho bài báo nghiên cứu (thời gian, cỡ mẫu, p-value), phải đổi sang bài sức khỏe phổ thông tiếng Việt. Prompt 3 và Prompt 7 viết cho câu trắc nghiệm, phải đổi sang câu hỏi mở.
+- Code gốc không truy cập được, nên tự cài lại bằng Python. Lấy prompt từ phụ lục A của bài báo: Prompt 1 (tách claim), Prompt 2 (tách bổ sung), Prompt 3 (HyDE, không dùng vì đã cắt), Prompt 4 (claim of interest), Prompt 5 (tóm tắt theo tầng), Prompt 6 (tách triple), Prompt 7 (sinh câu trả lời).
+- Cần sửa prompt cho dữ liệu này: Prompt 1 viết cho bài báo nghiên cứu (thời gian, cỡ mẫu, p-value), phải đổi sang bài sức khỏe phổ thông tiếng Việt. Prompt 7 viết cho câu trắc nghiệm, phải đổi sang câu hỏi mở.
+- **Khử claim trùng trước khi dựng đồ thị** (khác bài báo): 194/400 câu test có 2 đoạn liền nhau cùng section trong top-5, chồng lấn 200 ký tự (`src/data.py`, `overlap=200`), nên sinh claim trùng, làm phồng đồ thị và thống kê RQ3. Gộp claim giống hệt sau chuẩn hóa (NFC, chữ thường, bỏ khoảng trắng thừa) hoặc cosine bge-m3 > 0,95; giữ danh sách đoạn nguồn của claim đã gộp (cần cho độ đa dạng nguồn).
 - Chi tiết cần làm đúng: gộp thực thể trùng bằng clustering UPGMA (ngưỡng cosine 0.8, thực thể có hơn 50% ký tự là số thì không gộp); cạnh vô hướng, cho phép nhiều cạnh giữa hai nút; lấy top-10 claim, loại claim là láng giềng 1-hop của claim xếp hạng cao hơn; nén bằng KMeans khi ngữ cảnh vượt 2k token; khi tách triple lỗi thì thử lại → tách 2 thực thể → spaCy.
 - Bài báo chạy tuần tự mất trung bình 285 giây/câu (Table 8); 400 câu sẽ mất khoảng 32 giờ. Vì vậy bắt buộc batch lời gọi của nhiều câu hỏi cùng lúc bằng vLLM.
 
@@ -57,7 +105,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 | Thời gian | Giai đoạn | Xong khi |
 |---|---|---|
 | 06/12 – 13/12 | GĐ1: hạ tầng, dữ liệu, truy xuất, B0/B1/B2 (`plan_giai_doan_1.md`) | Có bảng B0/B1/B2 trên val, số token/giây thật |
-| 09/12 – 20/12 | Tập multi-hop (song song) | Khoảng 100 câu đã qua kiểm tra tay |
+| 09/12 – 20/12 | Tập multi-hop (song song, **đường găng**; Tuấn viết prompt, Phong chạy sinh câu) | Khoảng 100 câu đã qua kiểm tra tay, có số đo truy xuất cả hai bài |
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val | Full chạy được trên val 100 |
 | 14/12 – 23/12 | Chạy toàn bộ trên test 400 + multi-hop | Đủ output mọi cấu hình |
 | 22/12 – 27/12 | GĐ3: đánh giá, chấm tay, phân tích lỗi | Đủ bảng và ví dụ cho báo cáo |
@@ -66,21 +114,21 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 
 - **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
-- Lịch dồn khá sát. Nếu 13/12 chưa xong GĐ1 thì cắt trước: ablation HyDE, rồi A2.
+- Lịch dồn khá sát. HyDE đã cắt 09/12. Nếu trễ, cắt theo thứ tự: **R → A1 → ablation T** (giữ cấu hình T mặc định). **Không cắt A2**: A2 (tóm tắt phẳng) so với Full là ablation duy nhất kiểm phần *multi-level* trong tên đề tài.
 
 **Số đo tốc độ** (bước 1, chạy thử trên Kaggle ngày 06/12/2026, notebook `notebooks/00_smoke_test.ipynb`)
 
 | Chỉ số | Giá trị |
 |---|---|
 | Môi trường | Kaggle, 2× Tesla T4, Python 3.13, vLLM 0.34.0, torch 2.14.0+cu130 |
-| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho khoảng 15k đoạn mất khoảng 3 phút) |
+| `bge-m3` | 79 đoạn/giây, 1,5 GB VRAM (toàn kho 29.322 đoạn mất khoảng 6 phút) |
 | Qwen2.5-7B-Instruct-AWQ: nạp model | 85 giây |
 | Sinh, batch 64 prompt | **358 token/giây** (một GPU) |
 | Sinh, từng prompt | 39 token/giây (batch nhanh gấp khoảng 9 lần) |
 | Tách claim (đoạn 1.200 ký tự, 456 token vào) | 334 token ra, 14,5 claim mỗi đoạn; 1/64 output bị cắt ở 512 token |
 
 - **Lưu ý cài đặt:** phải cài kèm `nvidia-cutlass-dsl==4.8.0`, và kernel phải nạp lại `.pth` (hoặc restart) thì vLLM 0.34.0 mới chạy được. Notebook đã xử lý việc này.
-- **Ước tính:** CLAIMS khoảng 12k token ra mỗi câu, tức khoảng 33 giây/câu trên một T4. 600 câu mất khoảng 5,5 giờ (khoảng 3 giờ nếu dùng cả 2 GPU, mỗi GPU một tiến trình). Cả đồ án ước khoảng 15–25 giờ GPU, nằm trong quota.
+- **Ước tính (sửa 09/12 theo độ dài ngữ cảnh thật):** đoạn trung vị chỉ 597 ký tự, top-5 trung vị 4.481 ký tự, nên khoảng 40–50 claim mỗi câu. CLAIMS top-5 khoảng **5–6k token ra mỗi câu** (claim ~1,3k + triple ~50 × 40 = 2k + tóm tắt ~2k), tức khoảng 15 giây/câu trên một T4; top-10 khoảng 10–12k token/câu. Tổng: top-5 cho val + test + multi-hop × 2 (khoảng 700 lượt) ≈ 4M token ≈ 3 giờ; top-10 cho khoảng 400 câu ≈ 4,5M token ≈ 3,5 giờ (chia đôi nếu dùng 2 GPU). Cả đồ án vẫn ước 15–25 giờ GPU, nằm trong quota. Số ký tự/token (~3) suy từ lần chạy thử; đo lại bằng tokenizer Qwen ở lần chạy 20 câu đầu tiên.
 
 **Chất lượng tách claim** (đọc 3 output, prompt sơ sài chưa có ví dụ)
 - Tách nguyên tử tốt (ví dụ mỗi tác dụng phụ một claim, có tên thuốc).
@@ -89,6 +137,11 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - Nghi bịa hoặc dịch sai nội dung (1 claim về u insulin), chưa đối chiếu với đoạn gốc.
 - **Sửa ở giai đoạn 2:** đưa tiêu đề bài vào prompt và bắt buộc nêu thực thể chính; thêm ví dụ tốt và xấu bằng tiếng Việt (như Prompt 1 của bài báo); phát hiện output không phải tiếng Việt thì gọi lại; `max_tokens` khoảng 768.
 
+**Kết quả truy xuất** (bước 3, đo 08–09/12 trên test 400; bảng đầy đủ ở `plan_giai_doan_1.md`)
+- RRF + rerank: R@1 92,2%, R@10 98,2% (mức bài); 94,8% câu có đoạn đúng trong 5 đoạn đưa vào LLM.
+- **Vì sao cao:** 319/400 câu (80%) chứa nguyên văn `keyword` của bài gốc (tên thuốc, cây, bệnh), tên này cũng nằm trong tiêu đề mỗi đoạn. R@1 sau rerank: 97,5% khi câu có keyword, 71,6% khi không. Theo chủ đề: drug 100/100, medicine 99/100, disease 86/100, body-part 84/100. Kho nhỏ (mỗi chủ thể thường một bài) là yếu tố phụ. Đây là đặc điểm do cách ViMedAQA được tạo (câu hỏi đặt từ chính bài viết), cần nêu rõ trong báo cáo.
+- **Hệ quả:** truy xuất không còn là chỗ thắt nút, chênh lệch giữa các cấu hình phản ánh cách dùng ngữ cảnh; B2 là baseline mạnh và B1 gần B2 (Hit@5 91,8 so với 94,8); 32% câu có cả 5 đoạn từ cùng một bài nên đồ thị không có cạnh giữa các bài để khai thác.
+
 **Mốc quyết định**
 - **08/12 (đã chốt 06/12):** tiếp tục. Giữ Qwen2.5-7B-Instruct-AWQ, giữ 400 câu test, dùng cả 2 GPU.
-- **15/12:** sau khi sửa prompt, thử CLAIMS trên khoảng 20 câu val. **Đồng thời so T và không-T** (chấm tay claim trên khoảng 20 đoạn) và **chạy thử H** trên val: chọn T hay không-T làm mặc định; H luôn được giữ làm một cấu hình vì gần như không tốn thêm. Nếu claim vẫn kém (chấm tay) hoặc CLAIMS thua B2 rõ rệt thì cắt A2 và HyDE, dồn thời gian vào prompt tách claim và tập multi-hop; chỉ đo thêm model khác nếu lỗi ngôn ngữ hoặc lỗi bịa vẫn còn nhiều.
+- **17/12** (dời từ 15/12 ngày 09/12, vì bước 5–6 chưa bắt đầu và Tuấn đang ôm cả baseline lẫn CLAIMS): sau khi sửa prompt, thử CLAIMS trên khoảng 20 câu val, cả top-5 và top-10. **Đồng thời so T và không-T** (chấm tay claim trên khoảng 20 đoạn) và **chạy thử H** trên val: chọn T hay không-T làm mặc định; H luôn được giữ làm một cấu hình vì gần như không tốn thêm. Nếu claim vẫn kém (chấm tay) hoặc CLAIMS thua B2 rõ rệt thì cắt theo thứ tự R → A1 → ablation T (giữ A2), dồn thời gian vào prompt tách claim và tập multi-hop; chỉ đo thêm model khác nếu lỗi ngôn ngữ hoặc lỗi bịa vẫn còn nhiều.

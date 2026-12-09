@@ -1,8 +1,8 @@
 """P2: bảng thống kê dữ liệu cho báo cáo (tiếng Anh), in ra dạng Markdown.
 
 Chạy (sau scripts/prepare_data.py):
-    python scripts/data_stats.py
-    python scripts/data_stats.py --data-dir data
+    python -m scripts.data_stats
+    python -m scripts.data_stats --data-dir data
 """
 
 import argparse
