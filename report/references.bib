@@ -1,1 +1,372 @@
-% Phụ trách: Điền (Đ2). Lấy BibTeX từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay.
+% Phụ trách: Điền (Đ1, Đ2). Lấy BibTeX từ nguồn chính thức (ACL Anthology, CrossRef/DOI, arXiv, Proceedings/Model Card gốc), không tự gõ tay.
+% Mọi link nguồn kiểm chứng và ghi chú license ViMedAQA (Đ1) được đính kèm trong mô tả Pull Request d1-d2-references.
+
+% ==============================================================================
+% 1. Core Paper & Vietnamese Medical QA Datasets
+% ==============================================================================
+
+% CLAIMS (ACL 2026 Long Papers) — Source: https://aclanthology.org/2026.acl-long.743.bib
+@inproceedings{guan-etal-2026-biomedical,
+    title = "Biomedical Question Answering via Multi-Level Summarization on a Local Knowledge Graph",
+    author = "Guan, Lingxiao  and
+      Huang, Yuanhao  and
+      Liu, Jie",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.acl-long.743/",
+    doi = "10.18653/v1/2026.acl-long.743",
+    pages = "16338--16364",
+    ISBN = "979-8-89176-390-6"
+}
+
+% ViMedAQA & companion corpus ViMedAQA-database (ACL 2024 SRW) — Source: https://aclanthology.org/2024.acl-srw.31.bib
+@inproceedings{tran-etal-2024-vimedaqa,
+    title = "{V}i{M}ed{AQA}: A {V}ietnamese Medical Abstractive Question-Answering Dataset and Findings of Large Language Model",
+    author = "Tran, Minh-Nam  and
+      Nguyen, Phu-Vinh  and
+      Nguyen, Long  and
+      Dinh, Dien",
+    editor = "Fu, Xiyan  and
+      Fleisig, Eve",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 4: Student Research Workshop)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-srw.31/",
+    doi = "10.18653/v1/2024.acl-srw.31",
+    pages = "252--260",
+    ISBN = "979-8-89176-097-4"
+}
+
+% ViHealthQA (KSEM 2022, Springer LNCS) — Source: SpringerLink Citation API & CrossRef DOI 10.1007/978-3-031-10986-7_30
+@inproceedings{nguyen-etal-2022-spbertqa,
+    title = "{SPBERTQA}: A Two-Stage Question Answering System Based on Sentence Transformers for Medical Texts",
+    author = "Nguyen, Nhung Thi-Hong  and
+      Ha, Phuong Phan-Dieu  and
+      Nguyen, Luan Thanh  and
+      Van Nguyen, Kiet  and
+      Nguyen, Ngan Luu-Thuy",
+    editor = "Memmi, Gerard  and
+      Yang, Baijian  and
+      Kong, Linghe  and
+      Zhang, Tianwei  and
+      Qiu, Meikang",
+    booktitle = "Knowledge Science, Engineering and Management",
+    year = "2022",
+    publisher = "Springer International Publishing",
+    address = "Cham",
+    pages = "371--382",
+    url = "https://doi.org/10.1007/978-3-031-10986-7_30",
+    doi = "10.1007/978-3-031-10986-7_30",
+    isbn = "978-3-031-10986-7"
+}
+
+% ==============================================================================
+% 2. Models & Serving Infrastructure
+% ==============================================================================
+
+% Qwen2.5 Technical Report — Source: https://arxiv.org/bibtex/2412.15115
+@misc{qwen-2025-qwen25,
+    title = "{Qwen2.5} Technical Report",
+    author = "{Qwen} and Yang, An and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and Zheng, Bo and Yu, Bowen and Li, Chengyuan and Liu, Dayiheng and Huang, Fei and Wei, Haoran and Lin, Huan and Yang, Jian and Tu, Jianhong and Zhang, Jianwei and Yang, Jianxin and Yang, Jiaxi and Zhou, Jingren and Lin, Junyang and Dang, Kai and Lu, Keming and Bao, Keqin and Yang, Kexin and Yu, Le and Li, Mei and Xue, Mingfeng and Zhang, Pei and Zhu, Qin and Men, Rui and Lin, Runji and Li, Tianhao and Tang, Tianyi and Xia, Tingyu and Ren, Xingzhang and Ren, Xuancheng and Fan, Yang and Su, Yang and Zhang, Yichang and Wan, Yu and Liu, Yuqiong and Cui, Zeyu and Zhang, Zhenru and Qiu, Zihan",
+    year = "2025",
+    eprint = "2412.15115",
+    archivePrefix = "arXiv",
+    primaryClass = "cs.CL",
+    url = "https://arxiv.org/abs/2412.15115"
+}
+
+% BGE-M3 (also base model cited by BAAI/bge-reranker-v2-m3) — Source: https://aclanthology.org/2024.findings-acl.137.bib
+@inproceedings{chen-etal-2024-m3,
+    title = "{M}3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation",
+    author = "Chen, Jianlyu  and
+      Xiao, Shitao  and
+      Zhang, Peitian  and
+      Luo, Kun  and
+      Lian, Defu  and
+      Liu, Zheng",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2024",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.findings-acl.137/",
+    doi = "10.18653/v1/2024.findings-acl.137",
+    pages = "2318--2335"
+}
+
+% BGE-Reranker-v2 companion paper (cited on BAAI/bge-reranker-v2-m3 HF model card; arXiv:2312.15503 published at ACL 2024) — Source: https://aclanthology.org/2024.acl-long.191.bib
+@inproceedings{li-etal-2024-llama2vec,
+    title = "{L}lama2{V}ec: Unsupervised Adaptation of Large Language Models for Dense Retrieval",
+    author = "Liu, Zheng  and
+      Li, Chaofan  and
+      Xiao, Shitao  and
+      Shao, Yingxia  and
+      Lian, Defu",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.191/",
+    doi = "10.18653/v1/2024.acl-long.191",
+    pages = "3490--3500"
+}
+
+% vLLM (SOSP 2023) — Source: CrossRef ACM DOI 10.1145/3600006.3613165
+@inproceedings{kwon-etal-2023-vllm,
+    series = "SOSP '23",
+    title = "Efficient Memory Management for Large Language Model Serving with {PagedAttention}",
+    author = "Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph and Zhang, Hao and Stoica, Ion",
+    booktitle = "Proceedings of the 29th Symposium on Operating Systems Principles",
+    publisher = "ACM",
+    year = "2023",
+    month = oct,
+    pages = "611--626",
+    url = "https://doi.org/10.1145/3600006.3613165",
+    doi = "10.1145/3600006.3613165"
+}
+
+% ==============================================================================
+% 3. Retrieval & Evaluation Metrics
+% ==============================================================================
+
+% BM25 (Foundations and Trends in IR, 2009) — Source: CrossRef DOI 10.1561/1500000019 (original Now Publishers pagination 3(4):333--389)
+@article{robertson-zaragoza-2009-bm25,
+    title = "The Probabilistic Relevance Framework: {BM25} and Beyond",
+    author = "Robertson, Stephen and Zaragoza, Hugo",
+    journal = "Foundations and Trends in Information Retrieval",
+    volume = "3",
+    number = "4",
+    pages = "333--389",
+    year = "2009",
+    publisher = "Now Publishers",
+    issn = "1554-0677",
+    url = "https://doi.org/10.1561/1500000019",
+    doi = "10.1561/1500000019"
+}
+
+% RRF (SIGIR 2009) — Source: CrossRef ACM DOI 10.1145/1571941.1572114
+@inproceedings{cormack-etal-2009-rrf,
+    series = "SIGIR '09",
+    title = "Reciprocal Rank Fusion Outperforms {Condorcet} and Individual Rank Learning Methods",
+    author = "Cormack, Gordon V. and Clarke, Charles L. A. and Buettcher, Stefan",
+    booktitle = "Proceedings of the 32nd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval",
+    publisher = "ACM",
+    year = "2009",
+    month = jul,
+    pages = "758--759",
+    url = "https://doi.org/10.1145/1571941.1572114",
+    doi = "10.1145/1571941.1572114"
+}
+
+% HyDE (ACL 2023) — Source: https://aclanthology.org/2023.acl-long.99.bib
+@inproceedings{gao-etal-2023-precise,
+    title = "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+    author = "Gao, Luyu  and
+      Ma, Xueguang  and
+      Lin, Jimmy  and
+      Callan, Jamie",
+    editor = "Rogers, Anna  and
+      Boyd-Graber, Jordan  and
+      Okazaki, Naoaki",
+    booktitle = "Proceedings of the 61st Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2023",
+    address = "Toronto, Canada",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2023.acl-long.99/",
+    doi = "10.18653/v1/2023.acl-long.99",
+    pages = "1762--1777"
+}
+
+% ROUGE (ACL 2004 Workshop) — Source: https://aclanthology.org/W04-1013.bib
+@inproceedings{lin-2004-rouge,
+    title = "{ROUGE}: A Package for Automatic Evaluation of Summaries",
+    author = "Lin, Chin-Yew",
+    booktitle = "Text Summarization Branches Out",
+    month = jul,
+    year = "2004",
+    address = "Barcelona, Spain",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/W04-1013/",
+    pages = "74--81"
+}
+
+% BERTScore (ICLR 2020) — Source: Official repo README (OpenReview SkeHuCVFDr) & arXiv:1904.09675
+@inproceedings{zhang-etal-2020-bertscore,
+    title = "{BERTScore}: Evaluating Text Generation with {BERT}",
+    author = "Zhang, Tianyi and Kishore, Varsha and Wu, Felix and Weinberger, Kilian Q. and Artzi, Yoav",
+    booktitle = "International Conference on Learning Representations",
+    year = "2020",
+    url = "https://openreview.net/forum?id=SkeHuCVFDr"
+}
+
+% Cohen's kappa (1960) — Source: CrossRef SAGE DOI 10.1177/001316446002000104
+@article{cohen-1960-kappa,
+    title = "A Coefficient of Agreement for Nominal Scales",
+    author = "Cohen, Jacob",
+    journal = "Educational and Psychological Measurement",
+    volume = "20",
+    number = "1",
+    pages = "37--46",
+    year = "1960",
+    month = apr,
+    publisher = "SAGE Publications",
+    issn = "1552-3888",
+    url = "https://doi.org/10.1177/001316446002000104",
+    doi = "10.1177/001316446002000104"
+}
+
+% ==============================================================================
+% 4. Related Work (RAG, Hierarchical Summarization, Graph RAG, Propositions)
+% ==============================================================================
+
+% RAG (NeurIPS 2020) — Source: https://proceedings.neurips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Bibtex.bib
+@inproceedings{lewis-etal-2020-rag,
+    author = "Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe",
+    booktitle = "Advances in Neural Information Processing Systems",
+    editor = "H. Larochelle and M. Ranzato and R. Hadsell and M.F. Balcan and H. Lin",
+    pages = "9459--9474",
+    publisher = "Curran Associates, Inc.",
+    title = "Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks",
+    url = "https://proceedings.neurips.cc/paper_files/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf",
+    volume = "33",
+    year = "2020"
+}
+
+% RAPTOR (ICLR 2024) — Source: https://proceedings.iclr.cc/paper_files/paper/2024/file/8a2acd174940dbca361a6398a4f9df91-Bibtex-Conference.bib
+@inproceedings{sarthi-etal-2024-raptor,
+    author = "Sarthi, Parth and Abdullah, Salman and Tuli, Aditi and Khanna, Shubh and Goldie, Anna and Manning, Christopher",
+    booktitle = "International Conference on Learning Representations",
+    editor = "B. Kim and Y. Yue and S. Chaudhuri and K. Fragkiadaki and M. Khan and Y. Sun",
+    pages = "32628--32649",
+    title = "{RAPTOR}: Recursive Abstractive Processing for Tree-Organized Retrieval",
+    url = "https://proceedings.iclr.cc/paper_files/paper/2024/file/8a2acd174940dbca361a6398a4f9df91-Paper-Conference.pdf",
+    volume = "2024",
+    year = "2024"
+}
+
+% GraphRAG (arXiv:2404.16130, v1 Apr 2024 / v2 Feb 2025) — Source: DataCite DOI 10.48550/arXiv.2404.16130 & https://arxiv.org/bibtex/2404.16130
+@misc{edge-etal-2024-graphrag,
+    title = "From Local to Global: A Graph {RAG} Approach to Query-Focused Summarization",
+    author = "Edge, Darren and Trinh, Ha and Cheng, Newman and Bradley, Joshua and Chao, Alex and Mody, Apurva and Truitt, Steven and Metropolitansky, Dasha and Ness, Robert Osazuwa and Larson, Jonathan",
+    year = "2024",
+    eprint = "2404.16130",
+    archivePrefix = "arXiv",
+    primaryClass = "cs.CL",
+    doi = "10.48550/arXiv.2404.16130",
+    url = "https://arxiv.org/abs/2404.16130"
+}
+
+% MedGraphRAG (ACL 2025 Long Papers) — Source: https://aclanthology.org/2025.acl-long.1381.bib
+@inproceedings{wu-etal-2025-medical,
+    title = "Medical Graph {RAG}: Evidence-based Medical Large Language Model via Graph Retrieval-Augmented Generation",
+    author = "Wu, Junde  and
+      Zhu, Jiayuan  and
+      Qi, Yunli  and
+      Chen, Jingkun  and
+      Xu, Min  and
+      Menolascina, Filippo  and
+      Jin, Yueming  and
+      Grau, Vicente",
+    editor = "Che, Wanxiang  and
+      Nabende, Joyce  and
+      Shutova, Ekaterina  and
+      Pilehvar, Mohammad Taher",
+    booktitle = "Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2025",
+    address = "Vienna, Austria",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.acl-long.1381/",
+    doi = "10.18653/v1/2025.acl-long.1381",
+    pages = "28443--28467",
+    ISBN = "979-8-89176-251-0"
+}
+
+% KGP (AAAI 2024) — Source: CrossRef AAAI DOI 10.1609/aaai.v38i17.29889
+@article{wang-etal-2024-kgp,
+    title = "Knowledge Graph Prompting for Multi-Document Question Answering",
+    author = "Wang, Yu and Lipka, Nedim and Rossi, Ryan A. and Siu, Alexa and Zhang, Ruiyi and Derr, Tyler",
+    journal = "Proceedings of the {AAAI} Conference on Artificial Intelligence",
+    volume = "38",
+    number = "17",
+    pages = "19206--19214",
+    year = "2024",
+    month = mar,
+    publisher = "Association for the Advancement of Artificial Intelligence (AAAI)",
+    issn = "2159-5399",
+    url = "https://doi.org/10.1609/aaai.v38i17.29889",
+    doi = "10.1609/aaai.v38i17.29889"
+}
+
+% SiReRAG (ICLR 2025) — Source: https://proceedings.iclr.cc/paper_files/paper/2025/file/f9668d223e713943634dce9c66e8f2c1-Bibtex-Conference.bib
+@inproceedings{zhang-etal-2025-sirerag,
+    author = "Zhang, Nan and Choubey, Prafulla Kumar and Fabbri, Alexander and Bernadett-Shapiro, Gabriel and Zhang, Rui and Mitra, Prasenjit and Xiong, Caiming and Wu, Chien-Sheng",
+    booktitle = "International Conference on Learning Representations",
+    editor = "Y. Yue and A. Garg and N. Peng and F. Sha and R. Yu",
+    pages = "100413--100432",
+    title = "{SiReRAG}: Indexing Similar and Related Information for Multihop Reasoning",
+    url = "https://proceedings.iclr.cc/paper_files/paper/2025/file/f9668d223e713943634dce9c66e8f2c1-Paper-Conference.pdf",
+    volume = "2025",
+    year = "2025"
+}
+
+% MedRAG (Findings of ACL 2024) — Source: https://aclanthology.org/2024.findings-acl.372.bib
+@inproceedings{xiong-etal-2024-benchmarking,
+    title = "Benchmarking Retrieval-Augmented Generation for Medicine",
+    author = "Xiong, Guangzhi  and
+      Jin, Qiao  and
+      Lu, Zhiyong  and
+      Zhang, Aidong",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2024",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.findings-acl.372/",
+    doi = "10.18653/v1/2024.findings-acl.372",
+    pages = "6233--6251"
+}
+
+% Propositions / Dense X Retrieval (EMNLP 2024) — Source: https://aclanthology.org/2024.emnlp-main.845.bib
+@inproceedings{chen-etal-2024-dense,
+    title = "Dense {X} Retrieval: What Retrieval Granularity Should We Use?",
+    author = "Chen, Tong  and
+      Wang, Hongwei  and
+      Chen, Sihao  and
+      Yu, Wenhao  and
+      Ma, Kaixin  and
+      Zhao, Xinran  and
+      Zhang, Hongming  and
+      Yu, Dong",
+    editor = "Al-Onaizan, Yaser  and
+      Bansal, Mohit  and
+      Chen, Yun-Nung",
+    booktitle = "Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing",
+    month = nov,
+    year = "2024",
+    address = "Miami, Florida, USA",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.emnlp-main.845/",
+    doi = "10.18653/v1/2024.emnlp-main.845",
+    pages = "15159--15177"
+}
