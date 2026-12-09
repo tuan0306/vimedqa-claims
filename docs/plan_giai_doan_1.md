@@ -5,23 +5,23 @@
 - bảng kết quả B0/B1/B2 trên 100 câu validation (sau đó 400 câu test);
 - số đo tốc độ LLM thật trên Kaggle, để quyết định số câu cho giai đoạn CLAIMS.
 
-**Thời gian:** 06/12 – 13/12/2026 (xem lịch tổng ở `experiment_plan.md`). **Chưa làm ở giai đoạn này:** tách claim, đồ thị, tóm tắt theo tầng (giai đoạn 2); tập multi-hop (có thể làm song song, xem bước 8).
+**Thời gian:** 06/12 – 13/12/2026 (xem lịch tổng ở `experiment_plan.md`). **Chưa làm ở giai đoạn này:** tách claim, đồ thị, tóm tắt theo tầng (giai đoạn 2); tập multi-hop (làm song song, **ưu tiên cao từ 09/12**, xem bước 8).
 
 Xem quyết định chung ở `experiment_plan.md`.
 
-**Tiến độ** (cập nhật 08/12/2026):
+**Tiến độ** (cập nhật 09/12/2026):
 
 | Bước | Trạng thái | Ghi chú |
 |---|---|---|
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
-| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại) |
-| 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại cho HyDE); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
+| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại). 09/12: Nật xong 170/500, kappa với Tuấn 0,46; câu lệch do Điền phân xử (Đ10) |
+| 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
-| 5. Baseline | Chưa bắt đầu | Cần bước 3 |
+| 5. Baseline | Chưa bắt đầu | Bước 3 đã xong; chưa có `src/prompts.py`, `src/baselines.py`; `outputs/` trên Drive còn trống. Thêm B2-10 (top-10 từ `runs/rerank_*`) |
 | 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
 | 7. Chạy test | Chưa bắt đầu | Cần bước 5, 6 |
-| 8. Multi-hop | Chưa bắt đầu | |
+| 8. Multi-hop | Chưa bắt đầu | **Đường găng** (RQ2 trong `experiment_plan.md`). Làm song song với bước 5. Tuấn viết prompt, Phong chạy sinh câu (P9) |
 
 ---
 
@@ -50,7 +50,7 @@ NLP-finalterm/         # gốc repo
 │   ├── llm.py         # bọc vLLM + cache SQLite
 │   ├── prompts.py     # toàn bộ prompt, một chỗ duy nhất
 │   ├── baselines.py   # B0, B1, B2
-│   └── evaluate.py    # ROUGE-L, BERTScore, Recall@k, LLM-judge, bootstrap
+│   └── evaluate.py    # ROUGE-L, BLEU, BERTScore, LLM-judge, bootstrap, McNemar
 ├── scripts/           # lệnh chạy: prepare_data, build_index, run_baseline, evaluate
 ├── notebooks/         # notebook Kaggle: chỉ cài đặt, kéo code, gọi scripts
 ├── tests/             # test nhỏ cho chia đoạn, RRF, ROUGE tiếng Việt, cache
@@ -106,7 +106,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
 - [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
 - [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
-- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 theo 5 loại (test 58/400, val 16/100 có lỗi); chờ N1 chấm độc lập để tính kappa.
+- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 theo 5 loại (test 58/400, val 16/100 có lỗi). N1 (Nật) đến 09/12 xong 170/500: đồng ý 83,5%, kappa 0,46, Nật gắn cờ nhiều hơn (21,8% so với 15,9%). Câu lệch do Điền phân xử (Đ10); quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
 
@@ -116,7 +116,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 - [x] **Dense:** chạy `bge-m3` trên Kaggle **một lần** cho toàn bộ đoạn, lưu `embeddings.npy` và tải lên thành Kaggle Dataset. Tìm kiếm bằng tích vô hướng numpy (29.322 đoạn × 1024 số float, khoảng 120 MB, không cần FAISS).
 - [x] **Hybrid:** RRF với k = 60, lấy top-20 từ mỗi nguồn.
 - [x] **Rerank:** `bge-reranker-v2-m3` chấm top-20, giữ top-5.
-- [x] Query: chỉ dùng câu hỏi. HyDE là ablation riêng, áp cho cả B2 và CLAIMS (xem `experiment_plan.md`), không chỉ cho CLAIMS.
+- [x] Query: chỉ dùng câu hỏi. HyDE **đã cắt 09/12** vì truy xuất đã gần bão hòa (xem `experiment_plan.md`).
 - [x] **Lưu kết quả truy xuất của B2** ra `data/retrieved_<split>.jsonl` (ID câu hỏi → top-k ID đoạn, đã rerank). A1, A2, Full ở giai đoạn 2 **bắt buộc đọc từ file này**, không truy xuất lại. Nhờ vậy so sánh công bằng.
 
 **Đánh giá trên val 100:**
@@ -155,6 +155,8 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 | B0 | Không có ngữ cảnh |
 | B1 | Top-5 đoạn từ cách truy xuất tốt nhất **chưa rerank**: Hybrid RRF (chốt 08/12, `data/runs/rrf_<split>.jsonl`) |
 | B2 | Hybrid top-20, rerank, lấy top-5 |
+| B2-10 | Như B2 nhưng lấy top-10 (10 đoạn đầu của `data/runs/rerank_<split>.jsonl`). Trung vị 8.773 ký tự, vừa `max_model_len` 4096. Chạy trên val 100 và 200 câu test (50/chủ đề, seed 42); so với Full-10 ở GĐ2 |
+| B\* | Đoạn context gốc của câu hỏi (ngữ cảnh vàng): cận trên của bước trả lời, tương ứng thiết lập open-book của bài ViMedAQA |
 
 - [ ] Prompt trả lời **dùng chung cho mọi cấu hình**, kể cả CLAIMS sau này, chỉ khác phần ngữ cảnh. Yêu cầu trả lời **1–3 câu**, ngắn gọn, đúng trọng tâm. Ngữ cảnh không đủ thì vẫn trả lời bằng hiểu biết của mô hình.
 - [ ] Chạy val 100, sửa prompt nếu cần, **chốt prompt rồi mới** chạy test 400. Không chỉnh prompt dựa trên kết quả test.
@@ -163,13 +165,15 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 ## Bước 6: Đánh giá (1–1,5 ngày)
 
 - [ ] **ROUGE-L:** dùng `rouge-score` **kèm tokenizer riêng**, tách theo âm tiết, chữ thường, giữ dấu. Tokenizer mặc định của thư viện xóa ký tự ngoài a–z0–9, sẽ làm hỏng tiếng Việt có dấu. Thêm 1 test cho trường hợp này.
+- [ ] **BLEU:** cùng tokenizer âm tiết như ROUGE-L, báo BLEU-4 corpus-level. Thêm để so được với bài ViMedAQA (họ dùng BLEU, METEOR, ROUGE-L, BERTScore; nhóm bỏ METEOR vì phần khớp đồng nghĩa chỉ có cho tiếng Anh).
 - [ ] **BERTScore:** `bert-score` với `xlm-roberta-large`, báo cáo F1 thô (không rescale, vì không có baseline cho tiếng Việt).
-- [ ] **LLM-as-a-judge:** chấm ĐÚNG / SAI / ĐÚNG MỘT PHẦN so với đáp án mẫu, kèm lý do ngắn.
+- [ ] **LLM-as-a-judge:** chấm ĐÚNG / SAI / ĐÚNG MỘT PHẦN so với đáp án mẫu, kèm lý do ngắn. Số chính: tỉ lệ ĐÚNG (MỘT PHẦN = 0, dùng cho McNemar); số phụ: điểm mềm (MỘT PHẦN = 0,5, dùng cho bootstrap). Chốt 09/12, không đổi sau khi thấy kết quả.
   - Tiêu chí ghi rõ trong `prompts.py`: đúng nội dung y khoa chính, không mâu thuẫn với đáp án mẫu, không chấm văn phong.
   - **Model chấm phải khác họ với Qwen.** Chọn một model mở khác họ vừa với T4 và hiểu tiếng Việt, hoặc một API miễn phí chỉ dùng cho phần chấm. Thử 20 câu, so với chấm tay rồi chốt. Ghi lựa chọn và lý do vào `experiment_plan.md`.
 - [ ] **Chấm tay 50 câu** (2 người chấm độc lập): tính Cohen's kappa giữa hai người và giữa người với LLM chấm.
 - [ ] **Bootstrap 1.000 lần** để lấy khoảng tin cậy 95%. McNemar cho các cặp B0–B1, B1–B2 (dựa trên nhãn đúng/sai của LLM chấm).
 - [ ] Script `evaluate.py` sinh bảng Markdown/LaTeX dán thẳng vào báo cáo.
+- [ ] Mọi bảng báo trên **hai tập**: đủ câu và tập đã loại câu bị gắn cờ lỗi dữ liệu (bản thống nhất sau N1).
 
 ## Bước 7: Chạy test và chốt giai đoạn (0,5 ngày)
 
@@ -177,25 +181,30 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 - [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
 - [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
 
-## Bước 8 (song song): Tập multi-hop. Tuấn sinh câu; Phong và Nật kiểm tra (P3, N3 trong `phan_cong.md`)
+## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); Phong và Nật kiểm tra (P5, N3 trong `phan_cong.md`)
 
-Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2).
-- [ ] Chọn cặp bài có liên kết: thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể (dùng `keyword` và đoạn trùng thực thể).
+Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
+- [ ] Chọn model sinh câu hỏi khác họ với Qwen, chạy được trên Kaggle T4 (trước 11/12).
+- [ ] Chọn cặp bài có liên kết: thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM.
 - [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
-- [ ] Sinh khoảng 200 câu thô để sau khi lọc còn khoảng 100 câu.
+- [ ] Sinh khoảng **250** câu thô để sau khi lọc còn khoảng 100–150 câu (100 câu cho khoảng tin cậy cỡ ±10 điểm, chỉ chênh lệch lớn mới kết luận được). Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
 - [ ] Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:
   1. Câu hỏi có thật sự cần **cả hai** bài không (một bài là trả lời được thì loại);
   2. Đáp án có đúng và có trong bằng chứng không;
   3. Câu hỏi có tự hiểu được, tiếng Việt tự nhiên không.
   Chỉ giữ câu **cả hai người cùng đạt**.
 - [ ] Ghi tỉ lệ bị loại theo từng lý do và Cohen's kappa giữa 2 người. Đây là số liệu cho báo cáo.
+- [ ] Truy xuất cho tập multi-hop bằng đúng cấu hình B2 (`run_retrieval`, dùng lại `index/`), đo tỉ lệ lấy được **cả hai** bài trong top-5.
+- [ ] Dựng ngữ cảnh **oracle** cho mỗi câu: 2 đoạn bằng chứng + 3 đoạn truy xuất được (bỏ đoạn trùng). Chạy B2 và Full trên cả ngữ cảnh truy xuất lẫn oracle.
 
 ---
 
 ## Phân công
 
 Xem `phan_cong.md`.
-- **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, phần sinh câu của bước 8. Duyệt mọi PR.
+- **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, prompt sinh câu của bước 8. Duyệt mọi PR.
+- **Phong:** thêm chọn cặp bài (P7) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
+- **Điền:** phân xử câu lệch N1 (Đ10).
 - **Phong:** bước 2 (`data.py`), phần độ đo tự động của bước 6 (`evaluate.py`).
 - **Nật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
 
@@ -216,6 +225,6 @@ Thứ tự phụ thuộc: 0 → (1, 2 song song) → 3 → 4 → 5 → 6 → 7. 
 | Rủi ro | Dấu hiệu | Xử lý |
 |---|---|---|
 | vLLM không chạy trên T4 | Lỗi CUDA/kernel ở bước 1 | Theo các phương án dự phòng ở bước 1 |
-| Recall truy xuất quá cao (mỗi câu chỉ cần một đoạn) | Recall@5 > 95%, B2 gần bằng mức tối đa | Đây là lý do cần tập multi-hop. Nêu rõ trong báo cáo |
+| Recall truy xuất quá cao (mỗi câu chỉ cần một đoạn) | **Đã xảy ra 08/12:** R@5 97,2%, R@10 98,2% (test) | Cắt HyDE; đẩy tập multi-hop lên đường găng; nêu rõ trong báo cáo kèm lý do (80% câu hỏi nêu tên chủ thể của bài) |
 | LLM trả lời dài, ROUGE thấp | Độ dài trung vị > 300 ký tự | Siết prompt, đặt `max_tokens` khoảng 150 |
 | Hết quota Kaggle | Dùng > 15 giờ/tuần chỉ cho giai đoạn 1 | Cache kỹ, chỉ chạy test 400 sau khi chốt mọi thứ trên val |

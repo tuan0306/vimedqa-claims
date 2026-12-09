@@ -26,7 +26,7 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 | 06/12 – 08/12 | Bước 0 (repo, venv), **bước 1 (chạy thử vLLM trên Kaggle)** |
 | 08/12 – 13/12 | Bước 3 (truy xuất), bước 4 (`llm.py` + cache), bước 5 (baseline), LLM-judge trong bước 6, bước 7 |
 | 06/12 – 13/12 | Gửi file mẫu và hướng dẫn chấm cho từng việc chấm tay, **trước ngày bắt đầu** của việc đó |
-| 12/12 – 14/12 | Script sinh khoảng 200 câu multi-hop thô (bước 8) |
+| 10/12 – 12/12 | **Đường găng:** chọn model sinh câu và model chấm (đều khác họ Qwen, **hai model khác nhau**, trước 11/12); viết và thử prompt sinh câu multi-hop trên khoảng 10 cặp, giao cho Phong chạy (P9). Sửa 09/12: Tuấn không tự chạy sinh câu nữa, để dồn thời gian cho bước 5–6 và CLAIMS |
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full) |
 | 14/12 – 23/12 | Chạy toàn bộ cấu hình |
 | trước 07/12 | Tạo thư mục `report/` từ template ACL (để Điền nộp Đ2) |
@@ -42,7 +42,10 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 | P2 | 09/12 – 10/12 | Bảng thống kê dữ liệu cho báo cáo (**tiếng Anh**): số bài, số đoạn, độ dài, phân bố theo chủ đề; % context gốc tìm thấy trong kho | PR gồm `scripts/data_stats.py`; bảng in ra dán vào mô tả PR để Điền dùng | Số liệu sinh lại được bằng script |
 | P3 | 10/12 – 13/12 | **Bước 6, phần độ đo tự động: `src/evaluate.py`**, đúng các hàm ở mục "Giao diện `evaluate.py`" bên dưới. **Không gồm LLM-judge** (Tuấn làm) | PR gồm `src/evaluate.py` + test | Có test cho câu tiếng Việt có dấu (ROUGE không về 0); test kappa và McNemar trên ví dụ tính tay. Tuấn duyệt PR |
 | P4 | 12/12 – 13/12 | Chấm tay 20 câu trả lời baseline trên val (cặp với Nật), để chọn model chấm. **Phụ thuộc:** Tuấn gửi câu trả lời B0/B1/B2 trước sáng 12/12 | Sheet: `question_idx`, nhãn ĐÚNG / MỘT PHẦN / SAI, lý do 1 câu | Đủ 20 nhãn, có lý do cho mọi nhãn khác ĐÚNG |
+| P7 | 12/12 – 13/12 | **Chọn cặp bài cho tập multi-hop** (bước 8, không cần LLM): ghép bài có liên kết (thuốc và bệnh nó điều trị, bệnh và bộ phận cơ thể) bằng `keyword` và thực thể trùng giữa các đoạn; khoảng 300 cặp, mỗi cặp kèm 2 đoạn có thực thể chung | PR gồm `scripts/pair_articles.py` + test; file `data/multihop_pairs.jsonl` lên Drive | Không cặp nào là 2 bài trùng nội dung; đọc ngẫu nhiên 20 cặp thấy liên quan thật. Tuấn duyệt PR |
+| P9 | 13/12 – 14/12 | **Chạy sinh khoảng 250 câu multi-hop thô** từ `data/multihop_pairs.jsonl` (P7), bằng prompt và model Tuấn giao. **Không sửa prompt**; output lỗi định dạng thì ghi lại, báo Tuấn | File `data/multihop_raw.jsonl` lên Drive: mỗi câu có ID 2 bài, 2 đoạn bằng chứng, câu hỏi, đáp án | Đủ khoảng 250 câu, mọi câu đủ trường; Tuấn đọc ngẫu nhiên 10 câu trước khi giao P5/N3 |
 | P5 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop thô (cặp với Nật) theo 3 tiêu chí trong hướng dẫn | Sheet: ID, đạt/loại theo từng tiêu chí, lý do loại | Đủ mọi dòng, mọi câu loại có lý do |
+| P8 | 20/12 – 22/12 | **Thống kê đồ thị cho RQ3:** từ file đồ thị Tuấn xuất ra, tính mỗi câu: số nút, số cạnh, số cạnh nối giữa hai bài, số thành phần liên thông, độ đa dạng nguồn (tỉ lệ đoạn đầu vào có claim trong bản tóm tắt) | PR gồm `scripts/graph_stats.py` + test trên đồ thị nhỏ tính tay | Số liệu sinh lại được; Tuấn duyệt PR. **Phụ thuộc:** Tuấn chốt định dạng file đồ thị trước 18/12 |
 | P6 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Nật). Tuấn chọn ngẫu nhiên 50 câu test, mỗi câu kèm câu trả lời của một cấu hình (trộn B0–Full, **không ghi tên cấu hình** để người chấm không bị ảnh hưởng). Dùng để đo độ khớp giữa người chấm và LLM chấm | Sheet như P4 | Đủ 50 nhãn |
 
 **Giao diện `evaluate.py`** (P3). Giữ đúng tên hàm và kiểu dữ liệu để code của Tuấn gọi được:
@@ -50,8 +53,7 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 ```python
 rouge_l(preds: list[str], refs: list[str]) -> list[float]            # tokenizer âm tiết, chữ thường, giữ dấu
 bertscore_f1(preds: list[str], refs: list[str]) -> list[float]       # xlm-roberta-large; import bert_score bên trong hàm
-recall_at_k(retrieved: list[list[str]], gold: list[str], k: int) -> float   # ID là article_url
-mrr(retrieved: list[list[str]], gold: list[str]) -> float
+bleu(preds: list[str], refs: list[str]) -> float                       # BLEU-4 corpus-level, cùng tokenizer âm tiết với rouge_l
 bootstrap_ci(scores: list[float], n: int = 1000, seed: int = 42) -> tuple[float, float, float]  # (trung bình, cận dưới, cận trên) 95%
 mcnemar(a: list[bool], b: list[bool]) -> float                        # p-value, bản exact (binomial)
 cohen_kappa(l1: list[str], l2: list[str]) -> float
@@ -59,6 +61,7 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 
 - `bert-score` cần tải model khoảng 1,4 GB nên không có trong `requirements.txt`. Test của `bertscore_f1` dùng `pytest.importorskip("bert_score")`.
 - Được thêm `scipy` vào `requirements.txt` nếu cần.
+- Recall@k và MRR **không** làm ở đây: đã có trong `src/retrieval.py` (bước 3, `retrieval_metrics`).
 
 ## Điền
 
@@ -68,6 +71,7 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ2 | 07/12 – 12/12 | `references.bib` cho mọi tài nguyên: CLAIMS, ViMedAQA, ViHealthQA, Qwen2.5, bge-m3, bge-reranker-v2-m3, vLLM, BM25, RRF, HyDE, ROUGE, BERTScore, Cohen's kappa. Related Work: RAG (Lewis et al. 2020), RAPTOR, GraphRAG (Edge et al. 2024), MedGraphRAG, KGP, SiReRAG, MedRAG, propositions / Dense X Retrieval (Chen et al. 2024). Các bài này đều có trong mục References của bài báo CLAIMS | `references.bib` | Mỗi mục lấy từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay |
 | Đ3 | 08/12 – 14/12 | **Vẽ hình (chữ trong hình bằng tiếng Anh):** (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời; giữ nguyên câu tiếng Việt, kèm bản dịch tiếng Anh) | File hình (PDF ưu tiên, hoặc PNG) + file nguồn `.drawio` | Đúng pipeline trong `experiment_plan.md`; đọc rõ khi in ở cỡ một cột ACL; Tuấn duyệt |
 | Đ4 | Theo ngày seminar | **Slide seminar** (≤ 20 slide) theo dàn ý trong `LM-code_requirements.md`, phần II. Theo yêu cầu, seminar **không bắt buộc có kết quả thực nghiệm**. Hạn nộp bản nháp: 3 ngày trước seminar. Người thuyết trình: chốt khi có ngày seminar | Google Slides | Đủ các mục bắt buộc; mỗi slide có hình hoặc bảng; Tuấn duyệt |
+| Đ10 | 12/12 – 13/12 | **Phân xử câu lệch N1:** với mỗi câu mà Tuấn và Nật chấm khác nhau (có lỗi / không lỗi), Điền chấm lại theo đúng hướng dẫn N1, **không xem nhãn và ghi chú của hai người**. Tuấn gửi danh sách câu lệch (chỉ cột câu hỏi, đáp án, context) sau khi N1 xong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ mọi câu lệch |
 | Đ5 | 14/12 – 20/12 | **Bản nháp báo cáo bằng tiếng Anh**, các phần không phụ thuộc kết quả: **mục 1** Introduction (khoảng 0,5 trang), **mục 2** Problem Description (khoảng 0,5 trang, gồm hình ví dụ ở Đ3), **mục 3** Related Work (khoảng 0,4 trang), **phần Data trong mục 5** Experimental Setup (khoảng 0,3 trang, dùng bảng P2). Cả báo cáo chỉ có **4 trang** nội dung chính, nên phải viết ngắn | Các file `.tex` trong `report/` | Đúng yêu cầu ở `LM-code_requirements.md`; không vượt số trang ước tính; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
 | Đ6 | 14/12 – 23/12 | Chạy hộ notebook Kaggle bằng quota của mình khi Tuấn gửi: **không sửa code**, chỉ chạy và tải output. Tuấn chia sẻ một Kaggle Dataset riêng tư (code + dữ liệu) cho Điền, nên **không cần token GitHub** | Output + ảnh chụp log cuối | Output đủ file, log không lỗi |
 | Đ7 | 22/12 – 25/12 | Chấm 30 đồ thị CLAIMS (cặp với Nật) | Sheet theo mẫu | Đủ 30 đồ thị |
@@ -85,7 +89,7 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
 | Đ9 | Drive: `NLP-final/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
 | Đ6 | Drive: `NLP-final/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |
-| Đ7 | Drive: `NLP-final/cham_tay/` | Sheet theo mẫu |
+| Đ7, Đ10 | Drive: `NLP-final/cham_tay/` | Sheet theo mẫu |
 
 Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` → **Add file → Upload files** (hoặc sửa file bằng nút bút chì) → chọn **Create a new branch and start a pull request**.
 
@@ -93,7 +97,7 @@ Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` 
 
 | # | Thời gian | Việc | Giao | Đạt khi |
 |---|---|---|---|---|
-| N1 | 09/12 – 11/12 | Đọc **toàn bộ 500 câu** (`test_400.jsonl` + `val_100.jsonl`, Sheet mẫu trong Drive `cham_tay/`), ghi lỗi dữ liệu theo 5 loại: (1) câu hỏi phụ thuộc ngữ cảnh, đọc riêng không hiểu; (2) câu hỏi sai dạng (tiếng Anh, kiểu trắc nghiệm không có lựa chọn, sai chính tả nặng); (3) đáp án không có trong context; (4) đáp án không trả lời đúng câu hỏi (quá chung, lặp lại câu hỏi, trả lời ý khác); (5) câu hỏi quá chung, nhiều đáp án đúng. Không chấm đúng/sai về y khoa. **Chấm độc lập**, không xem kết quả của người khác. Khoảng 170 câu/ngày | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ 500 dòng. Tuấn so với bản chấm của Tuấn, tính kappa và chỉ hỏi lại các câu lệch |
+| N1 | 09/12 – 11/12 | Đọc **toàn bộ 500 câu** (`test_400.jsonl` + `val_100.jsonl`, Sheet mẫu trong Drive `cham_tay/`), ghi lỗi dữ liệu theo 5 loại: (1) câu hỏi phụ thuộc ngữ cảnh, đọc riêng không hiểu; (2) câu hỏi sai dạng (tiếng Anh, kiểu trắc nghiệm không có lựa chọn, sai chính tả nặng); (3) đáp án không có trong context; (4) đáp án không trả lời đúng câu hỏi (quá chung, lặp lại câu hỏi, trả lời ý khác); (5) câu hỏi quá chung, nhiều đáp án đúng. Không chấm đúng/sai về y khoa. **Chấm độc lập**, không xem kết quả của người khác. Khoảng 170 câu/ngày | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ 500 dòng. Tuấn so với bản chấm của Tuấn và tính kappa (09/12, trên 170 câu đầu: kappa 0,46). Câu lệch do Điền phân xử (Đ10), không hỏi lại Nật để giữ chấm độc lập |
 | N2 | 12/12 – 13/12 | Chấm tay 20 câu (cặp với Phong), như P4 | Như P4 | Như P4 |
 | N3 | 15/12 – 19/12 | Kiểm tra khoảng 200 câu multi-hop (cặp với Phong), như P5 | Như P5 | Như P5 |
 | N4 | 22/12 – 24/12 | Chấm tay 50 câu trả lời cuối (cặp với Phong), như P6 | Như P6 | Như P6 |
