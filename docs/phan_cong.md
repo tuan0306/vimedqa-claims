@@ -4,7 +4,7 @@ Thành viên: **Tuấn** (trưởng nhóm), **Phong**, **Nật**, **Điền**.
 
 - **Tuấn**: phần lõi kỹ thuật (vLLM, truy xuất, CLAIMS, baseline), phân tích kết quả, và **rà soát, duyệt cuối mọi phần**.
 - **Phong**: chuẩn bị dữ liệu và code đánh giá (các module có đặc tả rõ, có test), cùng chấm tay.
-- **Điền**: phần viết: slide seminar, các phần báo cáo không phụ thuộc kết quả, trích dẫn, hình minh họa, LaTeX.
+- **Điền**: phần viết: các phần báo cáo không phụ thuộc kết quả, trích dẫn, hình minh họa, LaTeX.
 - **Nật**: kiểm tra dữ liệu và chấm tay.
 
 ## Quy tắc chung
@@ -70,7 +70,6 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ1 | 07/12 – 10/12 | Tra license và bài báo gốc của ViMedAQA và ViMedAQA-database | Ghi chú + BibTeX | Có link nguồn chính thức |
 | Đ2 | 07/12 – 12/12 | `references.bib` cho mọi tài nguyên: CLAIMS, ViMedAQA, ViHealthQA, Qwen2.5, bge-m3, bge-reranker-v2-m3, vLLM, BM25, RRF, HyDE, ROUGE, BERTScore, Cohen's kappa. Related Work: RAG (Lewis et al. 2020), RAPTOR, GraphRAG (Edge et al. 2024), MedGraphRAG, KGP, SiReRAG, MedRAG, propositions / Dense X Retrieval (Chen et al. 2024). Các bài này đều có trong mục References của bài báo CLAIMS | `references.bib` | Mỗi mục lấy từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay |
 | Đ3 | 08/12 – 14/12 | **Vẽ hình (chữ trong hình bằng tiếng Anh):** (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời; giữ nguyên câu tiếng Việt, kèm bản dịch tiếng Anh) | File hình (PDF ưu tiên, hoặc PNG) + file nguồn `.drawio` | Đúng pipeline trong `experiment_plan.md`; đọc rõ khi in ở cỡ một cột ACL; Tuấn duyệt |
-| Đ4 | Theo ngày seminar | **Slide seminar** (≤ 20 slide) theo dàn ý trong `LM-code_requirements.md`, phần II. Theo yêu cầu, seminar **không bắt buộc có kết quả thực nghiệm**. Hạn nộp bản nháp: 3 ngày trước seminar. Người thuyết trình: chốt khi có ngày seminar | Google Slides | Đủ các mục bắt buộc; mỗi slide có hình hoặc bảng; Tuấn duyệt |
 | Đ10 | 12/12 – 13/12 | **Phân xử câu lệch N1:** với mỗi câu mà Tuấn và Nật chấm khác nhau (có lỗi / không lỗi), Điền chấm lại theo đúng hướng dẫn N1, **không xem nhãn và ghi chú của hai người**. Tuấn gửi danh sách câu lệch (chỉ cột câu hỏi, đáp án, context) sau khi N1 xong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ mọi câu lệch |
 | Đ5 | 14/12 – 20/12 | **Bản nháp báo cáo bằng tiếng Anh**, các phần không phụ thuộc kết quả: **mục 1** Introduction (khoảng 0,5 trang), **mục 2** Problem Description (khoảng 0,5 trang, gồm hình ví dụ ở Đ3), **mục 3** Related Work (khoảng 0,4 trang), **phần Data trong mục 5** Experimental Setup (khoảng 0,3 trang, dùng bảng P2). Cả báo cáo chỉ có **4 trang** nội dung chính, nên phải viết ngắn | Các file `.tex` trong `report/` | Đúng yêu cầu ở `LM-code_requirements.md`; không vượt số trang ước tính; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
 | Đ6 | 14/12 – 23/12 | Chạy hộ notebook Kaggle bằng quota của mình khi Tuấn gửi: **không sửa code**, chỉ chạy và tải output. Tuấn chia sẻ một Kaggle Dataset riêng tư (code + dữ liệu) cho Điền, nên **không cần token GitHub** | Output + ảnh chụp log cuối | Output đủ file, log không lỗi |
@@ -85,7 +84,6 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ1 | Ghi chú + link nguồn ghi trong mô tả PR của Đ2; BibTeX gộp vào `report/references.bib` | Pull Request (chung với Đ2) |
 | Đ2 | Repo: `report/references.bib` | Pull Request |
 | Đ3 | Repo: `report/figures/` (PNG/PDF + file nguồn `.drawio`) | Pull Request |
-| Đ4 | Drive: `NLP-final/slides/` (Google Slides) | Gửi link trong nhóm chat |
 | Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
 | Đ9 | Drive: `NLP-final/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
 | Đ6 | Drive: `NLP-final/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |

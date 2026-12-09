@@ -112,7 +112,6 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 | 24/12 – 30/12 | Viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive | Bản báo cáo hoàn chỉnh |
 | 31/12 | Dự phòng, nộp | |
 
-- **Seminar:** chưa biết ngày, chèn vào khi có. Slide làm từ `docs/` + kết quả GĐ1.
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
 - Lịch dồn khá sát. HyDE đã cắt 09/12. Nếu trễ, cắt theo thứ tự: **R → A1 → ablation T** (giữ cấu hình T mặc định). **Không cắt A2**: A2 (tóm tắt phẳng) so với Full là ablation duy nhất kiểm phần *multi-level* trong tên đề tài.
 
