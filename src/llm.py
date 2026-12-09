@@ -14,6 +14,7 @@ dùng chung một file cache (SQLite ở chế độ WAL chịu được 2 tiế
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
@@ -69,7 +70,8 @@ class LLM:
     ) -> list[str]:
         """Trả về câu trả lời theo đúng thứ tự prompts. Chỉ sinh những prompt chưa có trong cache."""
         convs = [[{"role": "system", "content": system}, {"role": "user", "content": p}] for p in prompts]
-        params = {"max_tokens": max_tokens, "temperature": temperature}
+        # cjk: cách backend xử lý câu lẫn chữ CJK (xem fix_cjk); đổi cách xử lý thì phải đổi giá trị để không đọc nhầm cache cũ
+        params = {"max_tokens": max_tokens, "temperature": temperature, "cjk": "retry_vi_sample4_then_cut"}
         keys = [self._key(c, params) for c in convs]
 
         found = self._lookup(set(keys))
@@ -115,13 +117,53 @@ class LLM:
         return self._backend
 
 
+# Chữ Hán, kana, dấu câu CJK, Hangul (U+3000–U+D7FF) và dấu câu toàn khổ như ，：？ (U+F000–U+FFFF).
+# Tiếng Việt không có ký tự nào trong các khoảng này. chr() để regex trong file chỉ có ASCII.
+CJK_TEXT = re.compile(f"[{chr(0x3000)}-{chr(0xD7FF)}{chr(0xF000)}-{chr(0xFFFF)}]")
+VI_ONLY = "\n\nLưu ý: chỉ viết bằng tiếng Việt, không dùng chữ Hán hay bất kỳ ngôn ngữ nào khác."
+
+
+def fix_cjk(convs: list[Messages], results: list[tuple[str, int, int]], sample: Callable) -> list[tuple[str, int, int]]:
+    """Qwen2.5 hay chuyển sang tiếng Trung giữa câu tiếng Việt (val 09/12: 11/500 câu trả lời, vd "tiền史").
+
+    Câu nào có chữ CJK thì sinh lại: cuối prompt thêm VI_ONLY, lấy nhiều mẫu (sample trả về danh sách ứng viên cho mỗi
+    hội thoại, lấy mẫu có seed nên vẫn tái lập), chọn ứng viên đầu tiên không có CJK; không có thì cắt ứng viên đầu
+    từ chữ CJK đầu tiên. Chỉ greedy + dặn thêm thì sửa được 3/11 (lần chạy 09/12), vì sau "tiền" model gần như chắc
+    chắn chọn 史. Không cấm token trong vLLM: logit_bias và allowed_token_ids đều làm EngineCore chết trên T4 (vLLM 0.34).
+    """
+    redo = [i for i, (text, _, _) in enumerate(results) if CJK_TEXT.search(text)]
+    if not redo:
+        return results
+    print(f"Sinh lại {len(redo)}/{len(results)} câu có chữ CJK (dặn chỉ viết tiếng Việt, lấy nhiều mẫu)", flush=True)
+    retry = [c[:-1] + [{**c[-1], "content": c[-1]["content"] + VI_ONLY}] for c in (convs[i] for i in redo)]
+    out, cut = list(results), 0
+    for i, cands in zip(redo, sample(retry)):
+        ok = [c for c in cands if not CJK_TEXT.search(c[0])]
+        if ok:
+            out[i] = ok[0]
+        else:
+            cut += 1
+            text, n_in, n_out = cands[0]
+            out[i] = (text[: CJK_TEXT.search(text).start()].rstrip(), n_in, n_out)
+    print(f"Sinh lại vẫn còn CJK, phải cắt: {cut}/{len(redo)} câu", flush=True)
+    return out
+
+
+# Sinh lại câu có CJK: số mẫu và nhiệt độ. Seed cố định để tái lập (cache vẫn là bản gốc, xem experiment_plan).
+RETRY_SAMPLING = {"n": 4, "temperature": 0.7, "seed": 42}
+
+
 def _vllm_backend(model: str, engine_kwargs: dict) -> Backend:
     from vllm import LLM as VLLM, SamplingParams  # chỉ import trên máy có GPU
 
     engine = VLLM(model=model, **engine_kwargs)
 
     def run(convs: list[Messages], max_tokens: int, temperature: float):
-        outs = engine.chat(convs, SamplingParams(temperature=temperature, max_tokens=max_tokens))
-        return [(o.outputs[0].text, len(o.prompt_token_ids), len(o.outputs[0].token_ids)) for o in outs]
+        def gen(cs, **kw):
+            params = {"temperature": temperature, "max_tokens": max_tokens, **kw}
+            outs = engine.chat(cs, SamplingParams(**params))
+            return [[(c.text, len(o.prompt_token_ids), len(c.token_ids)) for c in o.outputs] for o in outs]
+
+        return fix_cjk(convs, [c[0] for c in gen(convs)], lambda cs: gen(cs, **RETRY_SAMPLING))
 
     return run
