@@ -15,7 +15,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 |---|---|---|
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
-| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại). 09/12: Nật xong 170/500, kappa với Tuấn 0,46; câu lệch do Điền phân xử (Đ10) |
+| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại). Câu lệch do Điền phân xử (Đ10) |
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Chưa bắt đầu | Bước 3 đã xong; chưa có `src/prompts.py`, `src/baselines.py`; `outputs/` trên Drive còn trống. Thêm B2-10 (top-10 từ `runs/rerank_*`) |
@@ -106,7 +106,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
 - [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
 - [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
-- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 theo 5 loại (test 58/400, val 16/100 có lỗi). N1 (Nật) đến 09/12 xong 170/500: đồng ý 83,5%, kappa 0,46, Nật gắn cờ nhiều hơn (21,8% so với 15,9%). Câu lệch do Điền phân xử (Đ10); quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
+- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 theo 5 loại (test 58/400, val 16/100 có lỗi). Chờ N1 (Nật, hạn 11/12) để tính kappa. Câu lệch do Điền phân xử (Đ10); quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
 
