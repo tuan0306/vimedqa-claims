@@ -4,7 +4,7 @@ Thành viên: **Tuấn** (trưởng nhóm), **Phong**, **Nật**, **Điền**.
 
 - **Tuấn**: phần lõi kỹ thuật (vLLM, truy xuất, CLAIMS, baseline), phân tích kết quả, và **rà soát, duyệt cuối mọi phần**.
 - **Phong**: chuẩn bị dữ liệu và code đánh giá (các module có đặc tả rõ, có test), cùng chấm tay.
-- **Điền**: phần viết: các phần báo cáo không phụ thuộc kết quả, trích dẫn, hình minh họa, LaTeX.
+- **Điền**: soạn prompt tiếng Việt và hướng dẫn chấm (không cần code); phần viết: các phần báo cáo không phụ thuộc kết quả, trích dẫn, hình minh họa, LaTeX.
 - **Nật**: kiểm tra dữ liệu và chấm tay.
 
 ## Quy tắc chung
@@ -25,8 +25,8 @@ Các bước cụ thể (git, Pull Request, Drive, Kaggle, chấm tay): xem `quy
 |---|---|
 | 06/12 – 08/12 | Bước 0 (repo, venv), **bước 1 (chạy thử vLLM trên Kaggle)** |
 | 08/12 – 13/12 | Bước 3 (truy xuất), bước 4 (`llm.py` + cache), bước 5 (baseline), LLM-judge trong bước 6, bước 7 |
-| 06/12 – 13/12 | Gửi file mẫu và hướng dẫn chấm cho từng việc chấm tay, **trước ngày bắt đầu** của việc đó |
-| 10/12 – 12/12 | **Đường găng:** chọn model sinh câu và model chấm (đều khác họ Qwen, **hai model khác nhau**, trước 11/12); viết và thử prompt sinh câu multi-hop trên khoảng 10 cặp, giao cho Phong chạy (P9). Sửa 09/12: Tuấn không tự chạy sinh câu nữa, để dồn thời gian cho bước 5–6 và CLAIMS |
+| 06/12 – 13/12 | Duyệt file mẫu và hướng dẫn chấm (Điền soạn từ 13/12, Đ13), gửi **trước ngày bắt đầu** của mỗi việc chấm |
+| 10/12 – 12/12 | **Đường găng:** chọn model sinh câu và model chấm (đều khác họ Qwen, **hai model khác nhau**, trước tối 11/12); chuyển bản nháp prompt Đ12 vào `src/prompts.py`; viết và thử prompt sinh câu multi-hop trên khoảng 10 cặp, giao cho Phong chạy (P9). Sửa 09/12: Tuấn không tự chạy sinh câu nữa, để dồn thời gian cho bước 5–6 và CLAIMS |
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full) |
 | 14/12 – 23/12 | Chạy toàn bộ cấu hình |
 | trước 07/12 | Tạo thư mục `report/` từ template ACL (để Điền nộp Đ2) |
@@ -69,9 +69,11 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 |---|---|---|---|---|
 | Đ1 | 07/12 – 10/12 | Tra license và bài báo gốc của ViMedAQA và ViMedAQA-database | Ghi chú + BibTeX | Có link nguồn chính thức |
 | Đ2 | 07/12 – 12/12 | `references.bib` cho mọi tài nguyên: CLAIMS, ViMedAQA, ViHealthQA, Qwen2.5, bge-m3, bge-reranker-v2-m3, vLLM, BM25, RRF, HyDE, ROUGE, BERTScore, Cohen's kappa. Related Work: RAG (Lewis et al. 2020), RAPTOR, GraphRAG (Edge et al. 2024), MedGraphRAG, KGP, SiReRAG, MedRAG, propositions / Dense X Retrieval (Chen et al. 2024). Các bài này đều có trong mục References của bài báo CLAIMS | `references.bib` | Mỗi mục lấy từ nguồn chính thức (ACL Anthology, arXiv, trang model), không tự gõ tay |
-| Đ3 | 08/12 – 14/12 | **Vẽ hình (chữ trong hình bằng tiếng Anh):** (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời; giữ nguyên câu tiếng Việt, kèm bản dịch tiếng Anh) | File hình (PDF ưu tiên, hoặc PNG) + file nguồn `.drawio` | Đúng pipeline trong `experiment_plan.md`; đọc rõ khi in ở cỡ một cột ACL; Tuấn duyệt |
+| Đ12 | 11/12 – 14/12 | **Soạn bản nháp prompt tiếng Việt cho CLAIMS** từ phụ lục A của bài báo (`docs/2026.acl-long.743.md`). Không dịch máy móc, mà viết lại cho bài sức khỏe phổ thông tiếng Việt: Prompt 1 (tách claim, **có `heading` + `keyword` của bài, mỗi claim bắt buộc nêu thực thể chính**, bỏ phần thời gian, cỡ mẫu, p-value), Prompt 2, 4, 5, 6, và Prompt 7 đổi sang **câu hỏi mở, trả lời 1–3 câu**. Mỗi prompt kèm 2 ví dụ tốt và 1 ví dụ xấu lấy từ đoạn thật trong kho. Thử Prompt 1 với Qwen2.5-7B-Instruct trên HuggingChat hoặc Qwen Chat cho 5 đoạn, ghi lỗi thấy được (claim thiếu tên thuốc/bệnh, bịa, lẫn tiếng Anh). **Prompt 1 nộp trước, hạn 12/12**; các prompt còn lại hạn 14/12 | `docs/prompts_draft.md` (không viết code; Tuấn chuyển vào `src/prompts.py`) | Mỗi prompt có ví dụ lấy từ kho thật; có ghi chú kết quả thử Prompt 1 |
+| Đ13 | 13/12 – 14/12 | **Hướng dẫn chấm và Sheet mẫu** (thay Tuấn soạn): (1) cho P5/N3, kiểm tra câu multi-hop theo 3 tiêu chí ở bước 8 của `plan_giai_doan_1.md`, mỗi tiêu chí kèm 2 ví dụ đạt và 2 ví dụ loại; (2) bản nháp tiêu chí ĐÚNG / MỘT PHẦN / SAI cho LLM-judge và chấm tay (P4/N2, P6/N4), kèm ví dụ. Theo mẫu Sheet N1 (tab Hướng dẫn + tab Chấm) | Google Sheets trong Drive `cham_tay/` + tiêu chí judge trong `docs/prompts_draft.md` | Tuấn duyệt trước 15/12 (ngày P5/N3 bắt đầu) |
+| Đ3 | 19/12 – 22/12 | **Vẽ hình (chữ trong hình bằng tiếng Anh)**, dời từ 08–14/12 vì pipeline còn đổi đến mốc 17/12: (1) sơ đồ pipeline CLAIMS của nhóm; (2) ví dụ minh họa bài toán (một câu hỏi, các đoạn truy xuất, đồ thị nhỏ, câu trả lời; giữ nguyên câu tiếng Việt, kèm bản dịch tiếng Anh) | File hình (PDF ưu tiên, hoặc PNG) + file nguồn `.drawio` | Đúng pipeline trong `experiment_plan.md`; đọc rõ khi in ở cỡ một cột ACL; Tuấn duyệt |
 | Đ10 | 12/12 – 13/12 | **Phân xử câu lệch N1:** với mỗi câu mà Tuấn và Nật chấm khác nhau (có lỗi / không lỗi), Điền chấm lại theo đúng hướng dẫn N1, **không xem nhãn và ghi chú của hai người**. Tuấn gửi danh sách câu lệch (chỉ cột câu hỏi, đáp án, context) sau khi N1 xong | Sheet: `question_idx`, có lỗi, loại lỗi, ghi chú | Đủ mọi câu lệch |
-| Đ5 | 14/12 – 20/12 | **Bản nháp báo cáo bằng tiếng Anh**, các phần không phụ thuộc kết quả: **mục 1** Introduction (khoảng 0,5 trang), **mục 2** Problem Description (khoảng 0,5 trang, gồm hình ví dụ ở Đ3), **mục 3** Related Work (khoảng 0,4 trang), **phần Data trong mục 5** Experimental Setup (khoảng 0,3 trang, dùng bảng P2). Cả báo cáo chỉ có **4 trang** nội dung chính, nên phải viết ngắn | Các file `.tex` trong `report/` | Đúng yêu cầu ở `LM-code_requirements.md`; không vượt số trang ước tính; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
+| Đ5 | 21/12 – 25/12 | (Dời từ 14–20/12 để ưu tiên Đ12–Đ13.) **Bản nháp báo cáo bằng tiếng Anh**, các phần không phụ thuộc kết quả: **mục 1** Introduction (khoảng 0,5 trang), **mục 2** Problem Description (khoảng 0,5 trang, gồm hình ví dụ ở Đ3), **mục 3** Related Work (khoảng 0,4 trang), **phần Data trong mục 5** Experimental Setup (khoảng 0,3 trang, dùng bảng P2). Cả báo cáo chỉ có **4 trang** nội dung chính, nên phải viết ngắn | Các file `.tex` trong `report/` | Đúng yêu cầu ở `LM-code_requirements.md`; không vượt số trang ước tính; mọi `\cite` có trong `references.bib`; Tuấn duyệt |
 | Đ6 | 14/12 – 23/12 | Chạy hộ notebook Kaggle bằng quota của mình khi Tuấn gửi: **không sửa code**, chỉ chạy và tải output. Tuấn chia sẻ một Kaggle Dataset riêng tư (code + dữ liệu) cho Điền, nên **không cần token GitHub** | Output + ảnh chụp log cuối | Output đủ file, log không lỗi |
 | Đ7 | 22/12 – 25/12 | Chấm 30 đồ thị CLAIMS (cặp với Nật) | Sheet theo mẫu | Đủ 30 đồ thị |
 | Đ8 | 26/12 – 29/12 | Ghép báo cáo: dán bảng kết quả, đánh số hình/bảng, kiểm tra giới hạn **4 trang** (không tính References) | File `.tex` biên dịch được + PDF | Biên dịch không lỗi; nội dung chính ≤ 4 trang |
@@ -87,6 +89,8 @@ cohen_kappa(l1: list[str], l2: list[str]) -> float
 | Đ5, Đ8 | Repo: `report/` (các file `.tex`) | Pull Request |
 | Đ9 | Drive: `NLP-final/nop_bai/` (file zip); link ghi vào `report/` | Pull Request cho phần link |
 | Đ6 | Drive: `NLP-final/outputs/`; ảnh log cuối gửi trong nhóm chat | Tải lên Drive + nhắn nhóm |
+| Đ12 | Repo: `docs/prompts_draft.md` | Pull Request |
+| Đ13 | Drive: `NLP-final/cham_tay/` (Sheet mẫu); tiêu chí judge trong `docs/prompts_draft.md` | Gửi link trong nhóm chat + Pull Request |
 | Đ7, Đ10 | Drive: `NLP-final/cham_tay/` | Sheet theo mẫu |
 
 Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` → **Add file → Upload files** (hoặc sửa file bằng nút bút chì) → chọn **Create a new branch and start a pull request**.
