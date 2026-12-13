@@ -15,11 +15,11 @@ Xem quyết định chung ở `experiment_plan.md`.
 |---|---|---|
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
-| 2. Dữ liệu | Xong 13/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. N1 xong: kappa Nật–Tuấn 0,50; 71 câu lệch do Tuấn phân xử (không mù, xem `experiment_plan.md` mục Dữ liệu). Tập sạch: test 316/400, val 78/100 |
+| 2. Dữ liệu | Xong 13/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. N1 xong: kappa Nhật–Tuấn 0,50; 71 câu lệch do Tuấn phân xử (không mù, xem `experiment_plan.md` mục Dữ liệu). Tập sạch: test 316/400, val 78/100 |
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
-| 6. Đánh giá | Chưa bắt đầu (trễ) | P3 `evaluate.py` (Phong, hạn 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
+| 6. Đánh giá | Chưa bắt đầu (trễ) | `evaluate.py` (N6, chuyển từ Phong sang Nhật 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
 | 7. Chạy test | Đã sinh xong, chờ đánh giá | Câu trả lời B0/B1/B2/B2-10/B\* trên test 400 đã có từ 09/12 (bước 5). Còn: đánh giá (cần bước 6), ví dụ định tính, ngân sách CLAIMS |
 | 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. Còn: Đ13 hướng dẫn kiểm tra (Điền, hạn 14/12), P5/N3 kiểm tra tay |
 
@@ -106,7 +106,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
 - [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
 - [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
-- [x] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn chấm 08/12 (74/500 câu có lỗi), Nật chấm độc lập (N1, 97/500); kappa 0,50. 71 câu lệch do Tuấn phân xử 13/12 (không mù): 56 câu có lỗi. Tổng 106 câu lỗi, tập sạch test 316, val 78. Chi tiết và quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
+- [x] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn chấm 08/12 (74/500 câu có lỗi), Nhật chấm độc lập (N1, 97/500); kappa 0,50. 71 câu lệch do Tuấn phân xử 13/12 (không mù): 56 câu có lỗi. Tổng 106 câu lỗi, tập sạch test 316, val 78. Chi tiết và quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
 
@@ -181,7 +181,7 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 - [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
 - [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
 
-## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); Phong và Nật kiểm tra (P5, N3 trong `phan_cong.md`)
+## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); Phong và Nhật kiểm tra (P5, N3 trong `phan_cong.md`)
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
 - [x] Chọn model sinh câu hỏi khác họ với Qwen. **Chốt 13/12:** Claude Opus 5.5 sinh trực tiếp (không chạy trên Kaggle), khác model chấm.
@@ -205,10 +205,11 @@ Xem `phan_cong.md`.
 - **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, prompt sinh câu của bước 8. Duyệt mọi PR.
 - **Phong:** thêm chọn cặp bài (P7, xong 13/12) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
 - **Điền:** phân xử câu lệch N1 (Đ10). Tuấn đã làm thay 13/12.
-- **Phong:** bước 2 (`data.py`), phần độ đo tự động của bước 6 (`evaluate.py`).
-- **Nật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
+- **Phong:** bước 2 (`data.py`).
+- **Nhật:** phần độ đo tự động của bước 6 (`evaluate.py`, chuyển từ Phong 13/12).
+- **Nhật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
 
-Mốc: bước 1 xong **trước 08/12** (Tuấn, đạt); `data/*.jsonl` xong **trước 09/12** (Phong, đạt), vì bước 3 cần; `evaluate.py` trước 13/12 (Phong, **trễ**); bảng B0/B1/B2 trên val trước 13/12 (Tuấn, **trễ**: đã có câu trả lời, chờ `evaluate.py` và LLM-judge).
+Mốc: bước 1 xong **trước 08/12** (Tuấn, đạt); `data/*.jsonl` xong **trước 09/12** (Phong, đạt), vì bước 3 cần; `evaluate.py` (Nhật, N6, hạn mới 16/12; trước đó Phong, hạn 13/12, **trễ**); bảng B0/B1/B2 trên val trước 13/12 (Tuấn, **trễ**: đã có câu trả lời, chờ `evaluate.py` và LLM-judge).
 
 Thứ tự phụ thuộc: 0 → (1, 2 song song) → 3 → 4 → 5 → 6 → 7. Bước 8 bắt đầu sau bước 2.
 
