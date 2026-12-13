@@ -21,7 +21,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
 | 6. Đánh giá | Chưa bắt đầu (trễ) | `evaluate.py` (N6, chuyển từ Phong sang Nhật 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
 | 7. Chạy test | Đã sinh xong, chờ đánh giá | Câu trả lời B0/B1/B2/B2-10/B\* trên test 400 đã có từ 09/12 (bước 5). Còn: đánh giá (cần bước 6), ví dụ định tính, ngân sách CLAIMS |
-| 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. Còn: Đ13 hướng dẫn kiểm tra (Điền, hạn 14/12), P5/N3 kiểm tra tay |
+| 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. **Bản cuối 14/12:** 180 câu `data/multihop_final.jsonl` (quy tắc v2 + lọc rò rỉ truy xuất, không kiểm tra tay; Đ13, P5/N3 bỏ). Còn: truy xuất và oracle cho tập này |
 
 ---
 
@@ -181,20 +181,22 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 - [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
 - [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
 
-## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); Phong và Nhật kiểm tra (P5, N3 trong `phan_cong.md`)
+## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); ~~Phong và Nhật kiểm tra (P5, N3)~~ bỏ 14/12, thay bằng lọc rò rỉ truy xuất (xem `multihop_generation.md` mục Bản v2)
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
 - [x] Chọn model sinh câu hỏi khác họ với Qwen. **Chốt 13/12:** Claude Opus 5.5 sinh trực tiếp (không chạy trên Kaggle), khác model chấm.
 - [x] Chọn **khoảng 350 cặp** bài có liên kết: thuốc–bệnh, bệnh–bộ phận cơ thể, dược liệu–bệnh, mỗi loại khoảng 1/3 (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM. Mỗi bài tối đa 3 cặp; so khớp `keyword` theo ranh giới từ, giữ dấu, từ 2 âm tiết trở lên; mỗi cặp ghi **thực thể cầu nối** và loại liên kết (chi tiết ở P7 trong `phan_cong.md`). **Xong 13/12:** 350 cặp, thuốc–bệnh 131 / bệnh–bộ phận 89 / dược liệu–bệnh 130 (bệnh–bộ phận chỉ nhận cặp hai bài nhắc tới nhau nên không đủ 1/3; hai loại kia bù), 454 bài, 0 cặp lộ cầu nối; đọc 20 cặp ngẫu nhiên thấy khoảng 17 cặp liên quan thật.
 - [x] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. Câu hỏi **chỉ nêu tên một thực thể**, đi qua thực thể cầu nối mới tới bài thứ hai; nêu cả hai thì BM25 lấy được cả hai bài ngay (như test 400, R@10 98%) và tập multi-hop mất tác dụng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
 - [x] **Xong 13/12, 169 câu** (thấp hơn mục tiêu 300: phần lớn cặp bỏ vì thực thể cầu nối chỉ là một mục trong danh sách dài, hoặc đoạn B trùng cặp trước; thuốc–bệnh 47 / bệnh–bộ phận 58 / dược liệu–bệnh 64). Kế hoạch ban đầu: sinh khoảng **300** câu thô để sau khi lọc còn khoảng **150** câu (sửa 09/12, trước là 250 → 100–150). Cỡ này chỉ phát hiện được chênh lệch accuracy khoảng 10 điểm trở lên, nên lấy mức trên; P5/N3 kiểm tra toàn bộ câu thô. Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
-- [ ] Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:
+- [x] **Thay bằng bản v2 (14/12):** Claude tự chấm v1 thấy 119/169 câu lộ bài ẩn; sinh lại theo quy tắc v2 và lọc tự động, còn **180 câu** `data/multihop_final.jsonl` (thuốc–bệnh 87 / dược liệu–bệnh 79 / bệnh–bộ phận 14). Chi tiết ở `docs/multihop_generation.md` mục Bản v2. Các mục kiểm tra tay dưới đây **bỏ**; tiêu chí 1 và 2 được kiểm bằng máy (bài ẩn không vào top-5 ở BM25, dense, RRF, rerank; bằng chứng nguyên văn), tiêu chí 3 chỉ Claude tự rà.
+- [ ] ~~Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:~~
   1. Câu hỏi có thật sự cần **cả hai** bài không (một bài là trả lời được thì loại);
   2. Đáp án có đúng và có trong bằng chứng không;
   3. Câu hỏi có tự hiểu được, tiếng Việt tự nhiên không.
   Chỉ giữ câu **cả hai người cùng đạt**.
-- [ ] Ghi tỉ lệ bị loại theo từng lý do và Cohen's kappa giữa 2 người. Đây là số liệu cho báo cáo.
-- [ ] Truy xuất cho tập multi-hop bằng đúng cấu hình B2 (`run_retrieval`, dùng lại `index/`), đo tỉ lệ lấy được **cả hai** bài trong top-5.
+- [x] ~~Ghi tỉ lệ bị loại và Cohen's kappa giữa 2 người.~~ Thay bằng số liệu lọc: 262 câu thô → 193 qua lọc rò rỉ → 180 sau khi mỗi bài ẩn giữ một câu.
+- [ ] Truy xuất cho tập multi-hop bằng đúng cấu hình B2 (`run_retrieval`, dùng lại `index/`), đo tỉ lệ lấy được **cả hai** bài trong top-5. Theo cách lọc thì tỉ lệ này là 0% (bài ẩn không vào top-5 sau rerank ở câu nào, bài được nêu luôn vào: `retrieval_rank` trong file); vẫn cần file truy xuất 20 đoạn cho B2-10 và các cấu hình khác.
+- [ ] Chạy thử 20 câu ở thiết lập oracle (Qwen + 2 đoạn bằng chứng) trước khi chạy hết: câu trả lời sai dù đủ bằng chứng thì xem lại đề hoặc đáp án.
 - [ ] Dựng ngữ cảnh **oracle** cho mỗi câu: 2 đoạn bằng chứng + 3 đoạn truy xuất được (bỏ đoạn trùng). Chạy B2 và Full trên cả ngữ cảnh truy xuất lẫn oracle.
 
 ---
