@@ -18,7 +18,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại). Câu lệch do Điền phân xử (Đ10) |
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
-| 5. Baseline | Chưa bắt đầu | Bước 3 đã xong; chưa có `src/prompts.py`, `src/baselines.py`; `outputs/` trên Drive còn trống. Thêm B2-10 (top-10 từ `runs/rerank_*`) |
+| 5. Baseline | Xong 09/12 (chờ merge) | Nhánh `b5-baseline`: `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
 | 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
 | 7. Chạy test | Chưa bắt đầu | Cần bước 5, 6 |
 | 8. Multi-hop | Chưa bắt đầu | **Đường găng** (RQ2 trong `experiment_plan.md`). Làm song song với bước 5. Tuấn viết prompt, Phong chạy sinh câu (P9) |
@@ -155,12 +155,12 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 | B0 | Không có ngữ cảnh |
 | B1 | Top-5 đoạn từ cách truy xuất tốt nhất **chưa rerank**: Hybrid RRF (chốt 08/12, `data/runs/rrf_<split>.jsonl`) |
 | B2 | Hybrid top-20, rerank, lấy top-5 |
-| B2-10 | Như B2 nhưng lấy top-10 (10 đoạn đầu của `data/runs/rerank_<split>.jsonl`). Trung vị 8.773 ký tự, vừa `max_model_len` 4096. Chạy trên val 100 và 200 câu test (50/chủ đề, seed 42); so với Full-10 ở GĐ2 |
+| B2-10 | Như B2 nhưng lấy top-10 (10 đoạn đầu của `data/runs/rerank_<split>.jsonl`). Trung vị 8.773 ký tự, dài nhất 12.488 ký tự: không vừa `max_model_len` 4096, nên `run_baseline` dùng 8192. Chạy trên val 100 và cả test 400 (rẻ, mỗi câu một lời gọi); Full-10 chỉ chạy 200 câu test (50/chủ đề, seed 42) ở GĐ2 |
 | B\* | Đoạn context gốc của câu hỏi (ngữ cảnh vàng): cận trên của bước trả lời, tương ứng thiết lập open-book của bài ViMedAQA |
 
-- [ ] Prompt trả lời **dùng chung cho mọi cấu hình**, kể cả CLAIMS sau này, chỉ khác phần ngữ cảnh. Yêu cầu trả lời **1–3 câu**, ngắn gọn, đúng trọng tâm. Ngữ cảnh không đủ thì vẫn trả lời bằng hiểu biết của mô hình.
-- [ ] Chạy val 100, sửa prompt nếu cần, **chốt prompt rồi mới** chạy test 400. Không chỉnh prompt dựa trên kết quả test.
-- [ ] Lưu `outputs/<config>_<split>.jsonl` gồm câu hỏi, ngữ cảnh, câu trả lời, ID các đoạn đã dùng.
+- [x] Prompt trả lời **dùng chung cho mọi cấu hình**, kể cả CLAIMS sau này, chỉ khác phần ngữ cảnh (`src/prompts.py::answer_prompt`). Yêu cầu trả lời **1–3 câu**, ngắn gọn, đúng trọng tâm. Ngữ cảnh không đủ thì vẫn trả lời bằng hiểu biết của mô hình. `max_tokens` 256. B\* đưa vào context gốc kèm tiêu đề bài và tiêu đề mục, cùng định dạng với đoạn trong kho.
+- [x] Chạy val 100, sửa prompt nếu cần, **chốt prompt rồi mới** chạy test 400. Không chỉnh prompt dựa trên kết quả test.
+- [x] Lưu `outputs/<config>_<split>.jsonl` gồm câu hỏi, ngữ cảnh, câu trả lời, ID các đoạn đã dùng (`scripts/run_baseline.py`; chạy thử thêm hậu tố `_n20`).
 
 ## Bước 6: Đánh giá (1–1,5 ngày)
 

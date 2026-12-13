@@ -4,35 +4,19 @@ Chạy lại mỗi khi sửa src/data.py, src/retrieval.py hoặc các script tr
     python -m scripts.make_notebook_retrieval
 """
 
-import ast
 import hashlib
 import json
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+from scripts.notebook_utils import REPO, Notebook
+
 OUT = REPO / "notebooks" / "02_retrieval.ipynb"
 EMBEDDED = ("src/data.py", "src/retrieval.py", "scripts/prepare_data.py", "scripts/run_retrieval.py",
             "scripts/eval_retrieval.py")
-cells: list[tuple[str, str]] = []
-
-
-def md(s: str) -> None:
-    cells.append(("markdown", s.strip("\n")))
-
-
-def code(s: str) -> None:
-    s = s.strip("\n")
-    ast.parse("\n".join("" if l.lstrip().startswith(("!", "%")) else l for l in s.splitlines()))
-    cells.append(("code", s))
-
-
-def embed(rel: str) -> None:
-    src = (REPO / rel).read_text(encoding="utf-8")
-    ast.parse(src)
-    cells.append(("code", f"%%writefile /kaggle/working/{rel}\n" + src))
 
 
 def main() -> None:
+    nb = Notebook()
+    md, code, embed = nb.md, nb.code, nb.embed
     # Mã băm dữ liệu của nhóm (data/ lấy từ Drive), để notebook dừng nếu dữ liệu sinh lại khác
     hashes = {f: hashlib.sha256((REPO / "data" / f).read_bytes()).hexdigest()
               for f in ("chunks.jsonl", "test_400.jsonl", "val_100.jsonl")}
@@ -82,20 +66,7 @@ for f, h in EXPECTED.items():
 !ls -la b3_outputs.zip && unzip -l b3_outputs.zip
 """)
 
-    nb = {
-        "cells": [
-            {"cell_type": t, "metadata": {}, "source": s.splitlines(keepends=True), "id": f"cell-{i:02d}",
-             **({"execution_count": None, "outputs": []} if t == "code" else {})}
-            for i, (t, s) in enumerate(cells)
-        ],
-        "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-                     "language_info": {"name": "python"}, "accelerator": "GPU"},
-        "nbformat": 4,
-        "nbformat_minor": 5,
-    }
-    with OUT.open("w", encoding="utf-8", newline="\n") as f:
-        json.dump(nb, f, ensure_ascii=False, indent=1)
-    print(f"Đã ghi {len(cells)} ô vào {OUT}")
+    nb.save(OUT)
 
 
 if __name__ == "__main__":
