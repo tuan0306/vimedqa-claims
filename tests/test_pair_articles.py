@@ -3,6 +3,7 @@ from collections import Counter
 import pytest
 
 from scripts.pair_articles import (
+    bridge_leaks,
     compile_keyword_pattern,
     count_syllables,
     find_candidate_pairs,
@@ -129,6 +130,15 @@ def test_excludes_overlapping_phrase_keywords_and_prefers_substantive_section():
             section_title="Giải phẫu",
         ),
         _chunk(
+            "body_knee",
+            "body-part",
+            "Cấu tạo đầu gối",
+            "đầu gối",
+            "Một số bệnh nội tiết như bệnh Basedow có thể gây phù niêm vùng cẳng chân ở người trưởng thành.",
+            sec_idx=2,
+            section_title="Bệnh lý liên quan",
+        ),
+        _chunk(
             "disease_basedow",
             "disease",
             "Bệnh Basedow",
@@ -205,6 +215,17 @@ def test_select_balanced_pairs_respects_cap_and_balance():
                 f"nhiều phương pháp lâm sàng khác nhau theo hướng dẫn chuyên khoa tim mạch.",
             )
         )
+        chunks.append(
+            _chunk(
+                f"disease_{d}",
+                "disease",
+                f"Bệnh tim mạch loại {d}",
+                kw,
+                f"Biến chứng thường gặp nhất là xơ vữa động mạch vành {d} và động mạch vành {d + 5}.",
+                sec_idx=1,
+                section_title="Biến chứng",
+            )
+        )
     for i in range(10):
         d = i % 5
         kw_d = f"bệnh tim mạch {d}"
@@ -265,3 +286,55 @@ def test_select_balanced_pairs_respects_cap_and_balance():
 
     empty_table = format_summary_table([], {})
     assert "**0.0%**" in empty_table
+
+
+def _cand(link_type: str, a: str, b: str) -> dict:
+    return {"link_type": link_type, "doc_id_a": a, "doc_id_b": b, "chunk_id_a": f"{a}_c", "chunk_id_b": f"{b}_c"}
+
+
+def test_bridge_leak_detected_by_syllables_or_chunk_mention():
+    bridge = {"keyword": "Thùy thái dương"}
+    other = {"keyword": "Sa sút trí tuệ thùy trán - thái dương", "_kw_any_pattern": None}
+    chunk = _chunk("body_tl", "body-part", "Thùy thái dương", "thùy thái dương", "Thùy thái dương nằm dưới rãnh bên.")
+    assert bridge_leaks(bridge, other, chunk)
+
+    other2 = {"keyword": "Suy giáp", "_kw_any_pattern": compile_keyword_pattern("Suy giáp")}
+    bridge2 = {"keyword": "Nhiệt độ cơ thể"}
+    leaky = _chunk("body_t", "body-part", "Nhiệt độ cơ thể", "nhiệt độ cơ thể", "Suy giáp làm giảm nhiệt độ cơ thể.")
+    clean = _chunk("body_t", "body-part", "Nhiệt độ cơ thể", "nhiệt độ cơ thể", "Nhiệt độ cơ thể bình thường khoảng 37 độ C.")
+    assert bridge_leaks(bridge2, other2, leaky)
+    assert not bridge_leaks(bridge2, other2, clean)
+
+
+def test_disease_body_part_requires_mention_back():
+    chunks = [
+        _chunk(
+            "disease_men1",
+            "disease",
+            "Đa u tuyến nội tiết",
+            "đa u tuyến nội tiết",
+            "Khối u tụy có thể gây huyết khối tĩnh mạch sâu ở chi dưới, cần theo dõi định kỳ bằng siêu âm và xét nghiệm.",
+        ),
+        _chunk(
+            "body_vein",
+            "body-part",
+            "Tĩnh mạch",
+            "tĩnh mạch",
+            "Tĩnh mạch đưa máu nghèo oxy từ các mô về tim, thành mỏng hơn động mạch và có van một chiều.",
+        ),
+    ]
+    cands = find_candidate_pairs(group_chunks_by_article(chunks), min_syllables=2)
+    assert cands["disease-body-part"] == []
+
+
+def test_select_refills_short_link_type():
+    cands = {
+        "drug-disease": [_cand("drug-disease", f"drug_{i}", f"dis_{i}") for i in range(10)],
+        "disease-body-part": [_cand("disease-body-part", "dis_x", "body_0")],
+        "medicine-disease": [_cand("medicine-disease", f"med_{i}", f"dis_m{i}") for i in range(10)],
+    }
+    selected = select_balanced_pairs(cands, target_total=9, max_per_article=3, seed=1)
+    assert len(selected) == 9
+    by_link = Counter(p["link_type"] for p in selected)
+    assert by_link["disease-body-part"] == 1
+    assert by_link["drug-disease"] + by_link["medicine-disease"] == 8
