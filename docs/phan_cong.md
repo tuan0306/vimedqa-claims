@@ -9,9 +9,10 @@ Thành viên: **Tuấn** (trưởng nhóm), **Phong**, **Nật**, **Điền**.
 
 ## Tình trạng (cập nhật 13/12)
 
-- **Xong:** P1, P2, P7 (PR #14, sửa ở PR #15), N1, Đ1, Đ2, Đ12 (PR #12). Đ10 do Tuấn làm thay 13/12 (phân xử không mù, xem `experiment_plan.md` mục Dữ liệu). Bước 5 của Tuấn (PR #13).
-- **Trễ:** P3 `evaluate.py` (Phong, hạn 13/12, chưa có PR). Tuấn: chọn model sinh câu và model chấm (hạn 11/12), tiêu chí ĐÚNG / MỘT PHẦN / SAI và prompt judge (hạn 12/12), prompt sinh câu multi-hop.
-- **Bị chặn:** P4/N2 (chờ tiêu chí judge của Tuấn); P9 (chờ model và prompt sinh câu của Tuấn).
+- **Xong:** P1, P2, P7 (PR #14, sửa ở PR #15), sinh câu multi-hop (thay P9, 13/12: 169 câu từ 350 cặp, Drive `data/multihop_raw.jsonl`, xem `docs/multihop_generation.md`), N1, Đ1, Đ2, Đ12 (PR #12). Đ10 do Tuấn làm thay 13/12 (phân xử không mù, xem `experiment_plan.md` mục Dữ liệu). Bước 5 của Tuấn (PR #13).
+- **Trễ:** P3 `evaluate.py` (Phong, hạn 13/12, chưa có PR). Tuấn: chọn model chấm (hạn 11/12), tiêu chí ĐÚNG / MỘT PHẦN / SAI và prompt judge (hạn 12/12).
+- **Bị chặn:** P4/N2 (chờ tiêu chí judge của Tuấn).
+- **P9 bỏ (13/12):** câu multi-hop do Claude Opus 5.5 sinh trực tiếp theo tiêu chí cố định trong `docs/multihop_generation.md`, Phong không phải chạy. P5/N3 kiểm tra **169 câu** (không phải ~300).
 - **Đang tới hạn:** Đ13 (14/12); GĐ2 CLAIMS của Tuấn, mốc thử trên 20 câu val ngày 17/12.
 
 ## Quy tắc chung
@@ -123,7 +124,7 @@ Pull Request không cần dòng lệnh: trên GitHub, vào thư mục `report/` 
 | Prompt CLAIMS 1 (T và không-T), 2, 4, 5, 6 | Điền (Đ12) | Tuấn |
 | Prompt tóm tắt phẳng (A2) | Tuấn | |
 | Prompt sinh câu multi-hop, chọn model sinh câu và model chấm | Tuấn | |
-| Chạy sinh câu multi-hop | Phong (P9) | Tuấn |
+| Chạy sinh câu multi-hop | Claude Opus 5.5 (thay P9, 13/12) | Tuấn |
 | Hướng dẫn chấm: P4/N2, P6/N4, Đ7/N5 | Tuấn | |
 | Hướng dẫn chấm: P5/N3 (multi-hop) | Điền (Đ13) | Tuấn |
 | `src/evaluate.py` (độ đo tự động, bootstrap, McNemar, kappa) | Phong (P3) | Tuấn |
