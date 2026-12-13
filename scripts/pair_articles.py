@@ -28,6 +28,11 @@ LINK_TYPES: tuple[tuple[str, str, str], ...] = (
     ("medicine-disease", "medicine", "disease"),
 )
 
+# Bài bệnh hay nhắc thoáng qua tên bộ phận ("huyết khối tĩnh mạch", "chụp động mạch vành"), nên loại này
+# chỉ nhận cặp mà bài cầu nối cũng nhắc lại thực thể của bài kia (đọc mẫu 10 cặp ngày 13/12: 3/10 liên quan thật
+# nếu không lọc, 9/10 nếu lọc).
+MUTUAL_LINK_TYPES = frozenset({"disease-body-part"})
+
 _WS_RE = re.compile(r"\s+")
 _WORD_RE = re.compile(r"\w+", flags=re.UNICODE)
 
@@ -150,6 +155,25 @@ def keywords_overlap_phrase(art_a: Mapping[str, Any], art_b: Mapping[str, Any]) 
     pat_a = art_a.get("_kw_any_pattern") or compile_keyword_pattern(kw_a)
     pat_b = art_b.get("_kw_any_pattern") or compile_keyword_pattern(kw_b)
     return pat_a.search(normalize_text(kw_b)) is not None or pat_b.search(normalize_text(kw_a)) is not None
+
+
+def bridge_leaks(bridge_art: Mapping[str, Any], other_art: Mapping[str, Any], bridge_chunk: Mapping[str, Any]) -> bool:
+    """Câu hỏi chỉ nêu thực thể của bài kia; nếu tên đó đã kéo được đoạn của bài cầu nối thì BM25 lấy cả hai bài ngay.
+
+    Lộ khi: mọi âm tiết của cầu nối nằm trong keyword bài kia (vd 'Thùy thái dương' và
+    'Sa sút trí tuệ thùy trán - thái dương'), hoặc keyword bài kia xuất hiện trong đoạn cầu nối đã chọn.
+    """
+    if _token_set(bridge_art["keyword"]) <= _token_set(other_art["keyword"]):
+        return True
+    pat = other_art.get("_kw_any_pattern")
+    return pat is not None and pat.search(strip_promo_callouts(_chunk_body(bridge_chunk))) is not None
+
+
+def mentions_back(bridge_art: Mapping[str, Any], other_art: Mapping[str, Any]) -> bool:
+    """Bài cầu nối có nhắc lại keyword của bài kia không (liên kết hai chiều)."""
+    pat = other_art.get("_kw_any_pattern")
+    body = bridge_art.get("clean_full_body", strip_promo_callouts(bridge_art["full_body"]))
+    return pat is not None and pat.search(body) is not None
 
 
 def group_chunks_by_article(chunks: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -316,6 +340,10 @@ def find_candidate_pairs(
                     continue
                 if keywords_overlap_phrase(a, b):
                     continue
+                if bridge_leaks(a, b, ch_a):
+                    continue
+                if link_type in MUTUAL_LINK_TYPES and not mentions_back(a, b):
+                    continue
                 ch_b = _pick_best_chunk(b, pat_a, min_body_chars=min_body_chars)
                 if ch_b is None:
                     continue
@@ -363,6 +391,10 @@ def find_candidate_pairs(
                     continue
                 if keywords_overlap_phrase(a, b):
                     continue
+                if bridge_leaks(b, a, ch_b):
+                    continue
+                if link_type in MUTUAL_LINK_TYPES and not mentions_back(b, a):
+                    continue
                 ch_a = _pick_best_chunk(a, pat_b, min_body_chars=min_body_chars)
                 if ch_a is None:
                     continue
@@ -401,7 +433,10 @@ def select_balanced_pairs(
     max_per_article: int = 3,
     seed: int = 42,
 ) -> list[dict[str, Any]]:
-    """Chọn cân bằng (~1/3 mỗi loại liên kết) theo kiểu round-robin, mỗi bài tối đa `max_per_article` cặp."""
+    """Chọn cân bằng (~1/3 mỗi loại liên kết) theo kiểu round-robin, mỗi bài tối đa `max_per_article` cặp.
+
+    Loại nào hết ứng viên trước khi đủ quota thì các loại còn lại bù cho đủ `target_total`.
+    """
     rng = random.Random(seed)
     link_names = [lt[0] for lt in LINK_TYPES]
 
@@ -422,31 +457,33 @@ def select_balanced_pairs(
     seen_article_pairs: set[tuple[str, str]] = set()
     cursors = {name: 0 for name in link_names}
 
-    made_progress = True
-    while made_progress and len(selected) < target_total:
-        made_progress = False
-        for name in link_names:
-            if per_link_selected[name] >= quotas[name]:
-                continue
-            pool = pools[name]
-            idx = cursors[name]
-            while idx < len(pool):
-                cand = pool[idx]
-                idx += 1
-                a_id, b_id = cand["doc_id_a"], cand["doc_id_b"]
-                pair_key = (min(a_id, b_id), max(a_id, b_id))
-                if pair_key in seen_article_pairs:
+    # Vòng 1 theo quota; vòng 2 bỏ quota để loại còn ứng viên bù phần thiếu.
+    for phase_quotas in (quotas, {name: target_total for name in link_names}):
+        made_progress = True
+        while made_progress and len(selected) < target_total:
+            made_progress = False
+            for name in link_names:
+                if per_link_selected[name] >= phase_quotas[name] or len(selected) >= target_total:
                     continue
-                if article_usage[a_id] >= max_per_article or article_usage[b_id] >= max_per_article:
-                    continue
-                selected.append(cand)
-                per_link_selected[name] += 1
-                article_usage[a_id] += 1
-                article_usage[b_id] += 1
-                seen_article_pairs.add(pair_key)
-                made_progress = True
-                break
-            cursors[name] = idx
+                pool = pools[name]
+                idx = cursors[name]
+                while idx < len(pool):
+                    cand = pool[idx]
+                    idx += 1
+                    a_id, b_id = cand["doc_id_a"], cand["doc_id_b"]
+                    pair_key = (min(a_id, b_id), max(a_id, b_id))
+                    if pair_key in seen_article_pairs:
+                        continue
+                    if article_usage[a_id] >= max_per_article or article_usage[b_id] >= max_per_article:
+                        continue
+                    selected.append(cand)
+                    per_link_selected[name] += 1
+                    article_usage[a_id] += 1
+                    article_usage[b_id] += 1
+                    seen_article_pairs.add(pair_key)
+                    made_progress = True
+                    break
+                cursors[name] = idx
 
     return [{"pair_id": f"mh_pair_{i:04d}", **item} for i, item in enumerate(selected, start=1)]
 
