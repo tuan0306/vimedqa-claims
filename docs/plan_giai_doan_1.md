@@ -15,13 +15,13 @@ Xem quyết định chung ở `experiment_plan.md`.
 |---|---|---|
 | 0. Chuẩn bị | Xong | Còn chờ: mỗi thành viên tự xác minh số điện thoại Kaggle |
 | 1. Chạy thử GPU | Xong 06/12 | PR #4, số đo ở `experiment_plan.md` |
-| 2. Dữ liệu | Xong 08/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. Còn N1: Nật chấm độc lập 500 câu để đối chiếu với bản chấm của Tuấn (08/12: 74/500 câu có lỗi theo 5 loại). Câu lệch do Điền phân xử (Đ10) |
+| 2. Dữ liệu | Xong 13/12 | P1 (PR #6), P2 (PR #8). Dữ liệu ở Drive `NLP-final/data/`. N1 xong: kappa Nật–Tuấn 0,50; 71 câu lệch do Tuấn phân xử (không mù, xem `experiment_plan.md` mục Dữ liệu). Tập sạch: test 316/400, val 78/100 |
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
-| 5. Baseline | Xong 09/12 (chờ merge) | Nhánh `b5-baseline`: `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
+| 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
 | 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
 | 7. Chạy test | Chưa bắt đầu | Cần bước 5, 6 |
-| 8. Multi-hop | Chưa bắt đầu | **Đường găng** (RQ2 trong `experiment_plan.md`). Làm song song với bước 5. Tuấn viết prompt, Phong chạy sinh câu (P9) |
+| 8. Multi-hop | Đang làm | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Còn: Tuấn chọn model và viết prompt sinh câu, Phong chạy sinh câu (P9) |
 
 ---
 
@@ -106,7 +106,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
 - [x] Bảng thống kê: số bài, số đoạn, độ dài đoạn, phân bố theo chủ đề.
 - [x] Sau khi chuẩn hóa, bao nhiêu % `context` gốc tìm thấy trong đúng một đoạn. Tỉ lệ này cũng là trần của Recall theo đoạn.
-- [ ] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn đã chấm 08/12 theo 5 loại (test 58/400, val 16/100 có lỗi). Chờ N1 (Nật, hạn 11/12) để tính kappa. Câu lệch do Điền phân xử (Đ10); quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
+- [x] Đọc tay **toàn bộ 500 câu**: câu hỏi có tự hiểu được không, đáp án có đúng với context không. Tuấn chấm 08/12 (74/500 câu có lỗi), Nật chấm độc lập (N1, 97/500); kappa 0,50. 71 câu lệch do Tuấn phân xử 13/12 (không mù): 56 câu có lỗi. Tổng 106 câu lỗi, tập sạch test 316, val 78. Chi tiết và quy tắc tập "sạch" ở `experiment_plan.md`, mục Dữ liệu.
 
 **Test:** chia đoạn không làm mất văn bản; ID không trùng; lấy mẫu với cùng seed cho cùng kết quả.
 
@@ -185,7 +185,7 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
 - [ ] Chọn model sinh câu hỏi khác họ với Qwen, chạy được trên Kaggle T4 (trước 11/12).
-- [ ] Chọn **khoảng 350 cặp** bài có liên kết: thuốc–bệnh, bệnh–bộ phận cơ thể, dược liệu–bệnh, mỗi loại khoảng 1/3 (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM. Mỗi bài tối đa 3 cặp; so khớp `keyword` theo ranh giới từ, giữ dấu, từ 2 âm tiết trở lên; mỗi cặp ghi **thực thể cầu nối** và loại liên kết (chi tiết ở P7 trong `phan_cong.md`).
+- [x] Chọn **khoảng 350 cặp** bài có liên kết: thuốc–bệnh, bệnh–bộ phận cơ thể, dược liệu–bệnh, mỗi loại khoảng 1/3 (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM. Mỗi bài tối đa 3 cặp; so khớp `keyword` theo ranh giới từ, giữ dấu, từ 2 âm tiết trở lên; mỗi cặp ghi **thực thể cầu nối** và loại liên kết (chi tiết ở P7 trong `phan_cong.md`). **Xong 13/12:** 350 cặp, thuốc–bệnh 131 / bệnh–bộ phận 89 / dược liệu–bệnh 130 (bệnh–bộ phận chỉ nhận cặp hai bài nhắc tới nhau nên không đủ 1/3; hai loại kia bù), 454 bài, 0 cặp lộ cầu nối; đọc 20 cặp ngẫu nhiên thấy khoảng 17 cặp liên quan thật.
 - [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. Câu hỏi **chỉ nêu tên một thực thể**, đi qua thực thể cầu nối mới tới bài thứ hai; nêu cả hai thì BM25 lấy được cả hai bài ngay (như test 400, R@10 98%) và tập multi-hop mất tác dụng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
 - [ ] Sinh khoảng **300** câu thô để sau khi lọc còn khoảng **150** câu (sửa 09/12, trước là 250 → 100–150). Cỡ này chỉ phát hiện được chênh lệch accuracy khoảng 10 điểm trở lên, nên lấy mức trên; P5/N3 kiểm tra toàn bộ câu thô. Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
 - [ ] Viết hướng dẫn kiểm tra tay (bắt buộc), mỗi câu 2 người kiểm tra độc lập:
@@ -204,7 +204,7 @@ Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). 
 Xem `phan_cong.md`.
 - **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, prompt sinh câu của bước 8. Duyệt mọi PR.
 - **Phong:** thêm chọn cặp bài (P7) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
-- **Điền:** phân xử câu lệch N1 (Đ10).
+- **Điền:** phân xử câu lệch N1 (Đ10). Tuấn đã làm thay 13/12.
 - **Phong:** bước 2 (`data.py`), phần độ đo tự động của bước 6 (`evaluate.py`).
 - **Nật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
 
