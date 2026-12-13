@@ -9,7 +9,7 @@
 
 Xem quyết định chung ở `experiment_plan.md`.
 
-**Tiến độ** (cập nhật 09/12/2026):
+**Tiến độ** (cập nhật 13/12/2026). Giai đoạn 1 quá hạn ở bước 6–8; ba bước này làm tiếp song song với giai đoạn 2 trước mốc 17/12:
 
 | Bước | Trạng thái | Ghi chú |
 |---|---|---|
@@ -19,9 +19,9 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
-| 6. Đánh giá | Chưa bắt đầu | P3 (Phong) |
-| 7. Chạy test | Chưa bắt đầu | Cần bước 5, 6 |
-| 8. Multi-hop | Đang làm | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Còn: Tuấn chọn model và viết prompt sinh câu, Phong chạy sinh câu (P9) |
+| 6. Đánh giá | Chưa bắt đầu (trễ) | P3 `evaluate.py` (Phong, hạn 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
+| 7. Chạy test | Đã sinh xong, chờ đánh giá | Câu trả lời B0/B1/B2/B2-10/B\* trên test 400 đã có từ 09/12 (bước 5). Còn: đánh giá (cần bước 6), ví dụ định tính, ngân sách CLAIMS |
+| 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Còn: Tuấn chọn model sinh câu (hạn 11/12, trễ) và viết prompt, rồi Phong chạy sinh câu (P9, bị chặn tới khi có model và prompt); Đ13 hướng dẫn kiểm tra (Điền, hạn 14/12) |
 
 ---
 
@@ -100,7 +100,7 @@ Code nằm trong `src/`, notebook chỉ gọi lại, để chạy giống nhau �
 - [x] Tải `tmnam20/ViMedAQA-database`, parse `abstract` và `sections` bằng `ast.literal_eval`.
 - [x] Chia đoạn **theo section trước**, section dài thì cắt tiếp khoảng 1.200 ký tự, chồng lấn 200 ký tự, cắt ở ranh giới câu.
 - [x] Đầu mỗi đoạn ghi `heading` của bài và tiêu đề section, giúp cả BM25 lẫn LLM biết đoạn nói về gì.
-- [x] Mỗi đoạn có các trường: `chunk_id, doc_id, url, topic, section_title, text`. Lưu `data/chunks.jsonl`.
+- [x] Mỗi đoạn có các trường: `chunk_id, doc_id, url, topic, heading, keyword, section_title, text` (`text` = `heading` + tiêu đề mục + thân đoạn). Lưu `data/chunks.jsonl`.
 - [x] Chuẩn hóa Unicode NFC cho cả câu hỏi lẫn kho. Văn bản tiếng Việt hay lẫn NFC và NFD, làm BM25 khớp sai.
 
 **Kiểm tra chất lượng** (đưa vào phần Dữ liệu của báo cáo):
@@ -177,14 +177,14 @@ Bảng này đưa thẳng vào báo cáo. Nó cũng quyết định cấu hình 
 
 ## Bước 7: Chạy test và chốt giai đoạn (0,5 ngày)
 
-- [ ] Chạy B0/B1/B2 trên test 400, đánh giá, lưu bảng.
+- [ ] Chạy B0/B1/B2 trên test 400, đánh giá, lưu bảng. Phần chạy đã xong 09/12 (bước 5, kèm B2-10 và B\*); còn đánh giá và bảng.
 - [ ] Ghi 5–10 ví dụ thú vị (B2 đúng mà B0 sai, và ngược lại) cho phần phân tích định tính.
 - [ ] **Ước tính ngân sách CLAIMS:** từ số token/giây ở bước 1 và độ dài đoạn thực tế, tính lại thời gian cho giai đoạn 2. Nếu vượt quota thì giảm số câu test **trước khi** code giai đoạn 2.
 
 ## Bước 8 (song song, đường găng): Tập multi-hop. Tuấn viết prompt; Phong chọn cặp (P7) và chạy sinh câu (P9); Phong và Nật kiểm tra (P5, N3 trong `phan_cong.md`)
 
 Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). Đây là chỗ trả lời RQ2 ("cơ chế giúp khi nào?"), nên ưu tiên ngay sau bước 5.
-- [ ] Chọn model sinh câu hỏi khác họ với Qwen, chạy được trên Kaggle T4 (trước 11/12).
+- [ ] Chọn model sinh câu hỏi khác họ với Qwen, chạy được trên Kaggle T4 (trước 11/12; **trễ**, chưa chọn tính đến 13/12).
 - [x] Chọn **khoảng 350 cặp** bài có liên kết: thuốc–bệnh, bệnh–bộ phận cơ thể, dược liệu–bệnh, mỗi loại khoảng 1/3 (dùng `keyword` và đoạn trùng thực thể). **Phong làm (P7)**, không cần LLM. Mỗi bài tối đa 3 cặp; so khớp `keyword` theo ranh giới từ, giữ dấu, từ 2 âm tiết trở lên; mỗi cặp ghi **thực thể cầu nối** và loại liên kết (chi tiết ở P7 trong `phan_cong.md`). **Xong 13/12:** 350 cặp, thuốc–bệnh 131 / bệnh–bộ phận 89 / dược liệu–bệnh 130 (bệnh–bộ phận chỉ nhận cặp hai bài nhắc tới nhau nên không đủ 1/3; hai loại kia bù), 454 bài, 0 cặp lộ cầu nối; đọc 20 cặp ngẫu nhiên thấy khoảng 17 cặp liên quan thật.
 - [ ] Viết prompt sinh câu hỏi **bắt buộc dùng cả hai bài**, kèm đáp án và 2 đoạn bằng chứng. Câu hỏi **chỉ nêu tên một thực thể**, đi qua thực thể cầu nối mới tới bài thứ hai; nêu cả hai thì BM25 lấy được cả hai bài ngay (như test 400, R@10 98%) và tập multi-hop mất tác dụng. **Dùng model khác họ với Qwen** (Qwen là model trả lời), có thể dùng chung model chấm ở bước 6.
 - [ ] Sinh khoảng **300** câu thô để sau khi lọc còn khoảng **150** câu (sửa 09/12, trước là 250 → 100–150). Cỡ này chỉ phát hiện được chênh lệch accuracy khoảng 10 điểm trở lên, nên lấy mức trên; P5/N3 kiểm tra toàn bộ câu thô. Lưu kèm ID 2 bài và 2 đoạn bằng chứng của mỗi câu (cần cho thiết lập oracle).
@@ -203,12 +203,12 @@ Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). 
 
 Xem `phan_cong.md`.
 - **Tuấn:** bước 0, 1, 3, 4, 5, LLM-judge (bước 6), bước 7, prompt sinh câu của bước 8. Duyệt mọi PR.
-- **Phong:** thêm chọn cặp bài (P7) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
+- **Phong:** thêm chọn cặp bài (P7, xong 13/12) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
 - **Điền:** phân xử câu lệch N1 (Đ10). Tuấn đã làm thay 13/12.
 - **Phong:** bước 2 (`data.py`), phần độ đo tự động của bước 6 (`evaluate.py`).
 - **Nật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
 
-Mốc: bước 1 xong **trước 08/12** (Tuấn); `data/*.jsonl` xong **trước 09/12** (Phong), vì bước 3 cần; `evaluate.py` trước 13/12 (Phong); bảng B0/B1/B2 trên val trước 13/12 (Tuấn).
+Mốc: bước 1 xong **trước 08/12** (Tuấn, đạt); `data/*.jsonl` xong **trước 09/12** (Phong, đạt), vì bước 3 cần; `evaluate.py` trước 13/12 (Phong, **trễ**); bảng B0/B1/B2 trên val trước 13/12 (Tuấn, **trễ**: đã có câu trả lời, chờ `evaluate.py` và LLM-judge).
 
 Thứ tự phụ thuộc: 0 → (1, 2 song song) → 3 → 4 → 5 → 6 → 7. Bước 8 bắt đầu sau bước 2.
 
