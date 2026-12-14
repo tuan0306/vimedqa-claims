@@ -196,7 +196,7 @@ Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). 
   Chỉ giữ câu **cả hai người cùng đạt**.
 - [x] ~~Ghi tỉ lệ bị loại và Cohen's kappa giữa 2 người.~~ Thay bằng số liệu lọc: 262 câu thô → 193 qua lọc rò rỉ → 180 sau khi mỗi bài ẩn giữ một câu.
 - [ ] Truy xuất cho tập multi-hop bằng đúng cấu hình B2 (`run_retrieval`, dùng lại `index/`), đo tỉ lệ lấy được **cả hai** bài trong top-5. Theo cách lọc thì tỉ lệ này là 0% (bài ẩn không vào top-5 sau rerank ở câu nào, bài được nêu luôn vào: `retrieval_rank` trong file); vẫn cần file truy xuất 20 đoạn cho B2-10 và các cấu hình khác.
-- [ ] Chạy thử 20 câu ở thiết lập oracle (Qwen + 2 đoạn bằng chứng) trước khi chạy hết: câu trả lời sai dù đủ bằng chứng thì xem lại đề hoặc đáp án.
+- [x] **Xong 14/12:** chạy thử 20 câu, rồi cả 180 câu ở thiết lập oracle (Qwen + 2 đoạn bằng chứng, chưa kèm 3 đoạn truy xuất). Câu oracle thấp nhất đã đối chiếu bằng chứng: không thấy lỗi đề hay đáp án, lỗi nằm ở model (xem `multihop_generation.md`, mục "Chạy oracle trên 180 câu").
 - [ ] Dựng ngữ cảnh **oracle** cho mỗi câu: 2 đoạn bằng chứng + 3 đoạn truy xuất được (bỏ đoạn trùng). Chạy B2 và Full trên cả ngữ cảnh truy xuất lẫn oracle.
 
 ---

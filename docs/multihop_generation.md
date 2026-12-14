@@ -54,3 +54,35 @@ Có 193/262 câu đạt. Câu trượt được viết lại một lượt theo 
 **Kết quả.** 180 câu: thuốc–bệnh 87, dược liệu–bệnh 79, bệnh–bộ phận 14. Bài ẩn: 0/180 trong top-5 sau rerank (theo thiết kế); bài được nêu: 180/180 trong top-5 sau rerank. Nghĩa là với truy xuất một lượt bằng câu hỏi, B2 không bao giờ thấy bài thứ hai: tập này đo đúng khả năng nối bằng chứng xuyên bài.
 
 **Hạn chế cần ghi trong báo cáo.** Tiêu chí lọc phụ thuộc chính bộ truy xuất của hệ thống (chọn câu mà B2 không lấy được bài ẩn), nên tập thiên về câu khó với truy xuất một lượt; so sánh giữa các cấu hình vẫn công bằng vì mọi cấu hình dùng cùng bộ truy xuất. Bệnh–bộ phận ít câu (14) vì loại liên kết này thường lộ bài ẩn. Không có người kiểm tra độc lập; độ đúng của đáp án dựa vào bằng chứng nguyên văn và Claude tự rà soát.
+
+## Chạy oracle trên 180 câu (14/12)
+
+**Mục đích.** Kiểm tra đáp án mẫu và câu hỏi có trả lời được khi đã có đủ bằng chứng, và kiểm tra tập có phân biệt được việc truy xuất đoạn B hay không. Chưa phải kết quả của baseline hay CLAIMS.
+
+**Thiết lập.** Qwen2.5-7B-Instruct-AWQ, vLLM 0.35.0, T4 (Colab), greedy, `max_tokens=256`, `max_model_len=8192`. Prompt dựng bằng `answer_prompt` và `format_context` trong `src/prompts.py`. Thử trước 20 câu (chọn ngẫu nhiên, seed 42), rồi chạy cả 180 câu. Ba điều kiện:
+- **none**: không ngữ cảnh.
+- **named**: chỉ đoạn chứa bằng chứng của bài được nêu tên (A).
+- **oracle**: đoạn A và đoạn chứa bằng chứng của bài ẩn (B), không qua truy xuất.
+
+Đoạn chọn là `named_chunk_id` và `hidden_chunk_id` trong `multihop_final.jsonl`, nên oracle ở đây chỉ gồm 2 đoạn, khác với "oracle 2 đoạn bằng chứng + 3 đoạn truy xuất" trong kế hoạch. Đoạn lệnh dựng prompt chạy trực tiếp, chưa có trong repo.
+
+**Độ đo.** Tỉ lệ từ của đáp án mẫu có mặt trong câu trả lời (`\w+`, chữ thường). Độ đo thô, chỉ để sàng lọc; chưa phải judge ĐÚNG / MỘT PHẦN / SAI.
+
+| Điều kiện | Recall trung bình | Câu dưới 0,4 | Câu từ 0,6 |
+|---|---|---|---|
+| none | 0,32 | 136 | 2 |
+| named | 0,38 | 105 | 17 |
+| oracle | 0,62 | 24 | 99 |
+
+Trên 20 câu thử, tự đọc: oracle đúng hoặc gần đúng 17/20, none khoảng 2/20, named khoảng 7/20.
+
+**Câu oracle thấp.** Đọc 22 câu thấp nhất, đối chiếu bằng chứng gốc với 092, 142, 003, 129, 090, 054, 038 (cộng 164, 029, 155 ở lượt thử 20 câu): đề và đáp án mẫu đều đúng, không sửa hay bỏ câu nào. Lỗi nằm ở model, chia ba kiểu:
+- Trả lời "tài liệu không đề cập" dù đoạn A có mục được hỏi (092, 142, 003, 179).
+- Chọn nhầm thực thể (129 chọn Candida thay vì nấm da chân, 090 trả lời ảo giác thay vì chóng mặt, 054 và 038 trả lời về thực thể đã nêu).
+- Đúng thực thể nhưng sai phần sau (029, 042).
+
+Các câu 174, 018, 017, 104, 009 điểm thấp chỉ do độ đo từ vựng, nội dung đúng. Câu 180: oracle đáp CT ngực, đáp án mẫu là X-quang; chưa kiểm tra đoạn B. Chưa đọc 158 câu còn lại.
+
+**Hệ quả.** Tập phân biệt tốt: chỉ có đoạn A gần như không hơn không ngữ cảnh (0,38 so với 0,32), có đoạn B tăng lên 0,62. Lỗi còn lại ở oracle là lỗi suy ra thực thể từ chỉ dẫn vị trí, đúng chỗ cần đo ở CLAIMS.
+
+**File** (Drive `outputs/`): `multihop_oracle180.json` (180 câu × 3 điều kiện, gồm câu trả lời; md5 `b0138c5a…`) và `multihop_oracle180_scores.tsv` (recall từng câu).
