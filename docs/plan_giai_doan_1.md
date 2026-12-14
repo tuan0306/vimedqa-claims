@@ -19,7 +19,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 3. Truy xuất | Xong 08/12 | Nhánh `b3-retrieval`. Kết quả ở Drive `NLP-final/data/`: `b3_retrieval.zip` (`retrieved_*.jsonl`, `runs/`) và `b3_outputs.zip` (thêm `index/` vector bge-m3 của kho, 56 MB, dùng lại khi cần truy xuất câu hỏi mới, ví dụ tập multi-hop); BM25 và RRF chạy lại ở local giống từng byte với Kaggle |
 | 4. Bọc LLM | Xong 06/12 | PR #5, đã kiểm tra trên Kaggle 2×T4 (`notebooks/01_llm_check.ipynb`) |
 | 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
-| 6. Đánh giá | Chưa bắt đầu (trễ) | `evaluate.py` (N6, chuyển từ Phong sang Nhật 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
+| 6. Đánh giá | Chuyển sang GĐ2 (14/12) | `evaluate.py` (N6, Nhật) và bộ chạy judge (Tuấn) chuyển sang GĐ2, đặc tả ở `docs/giai_doan_2/N6_evaluate.md` và `judge_runner.md`. LLM-judge (Tuấn): model chấm chốt 14/12 (Gemini 3.5 Flash-Lite, hạn mức 500 yêu cầu/ngày nên gộp nhiều câu mỗi lời gọi, xem `experiment_plan.md`). Tiêu chí và prompt xong 14/12 (`docs/judge.md`), chưa chạy thử trên Gemini. Còn: P4/N2 (chấm tay), `evaluate.py`. Hiện chỉ có ROUGE-L tạm |
 | 7. Chạy test | Đã sinh xong, chờ đánh giá | Câu trả lời B0/B1/B2/B2-10/B\* trên test 400 đã có từ 09/12 (bước 5). Còn: đánh giá (cần bước 6), ví dụ định tính, ngân sách CLAIMS |
 | 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. **Bản cuối 14/12:** 180 câu `data/multihop_final.jsonl` (quy tắc v2 + lọc rò rỉ truy xuất, không kiểm tra tay; Đ13, P5/N3 bỏ). **Xong 14/12:** truy xuất B2 và baseline B0/B1/B2/B2-10/Bstar/B2g trên 180 câu (`multihop_generation.md`). Còn: CLAIMS (GĐ2) và đánh giá bằng judge |
 
@@ -208,7 +208,7 @@ Xem `phan_cong.md`.
 - **Phong:** thêm chọn cặp bài (P7, xong 13/12) và chạy sinh câu (P9) cho bước 8, script thống kê đồ thị cho RQ3 (P8), để giảm tải đường găng của Tuấn.
 - **Điền:** phân xử câu lệch N1 (Đ10). Tuấn đã làm thay 13/12.
 - **Phong:** bước 2 (`data.py`).
-- **Nhật:** phần độ đo tự động của bước 6 (`evaluate.py`, chuyển từ Phong 13/12).
+- **Nhật:** phần độ đo tự động của bước 6 (`evaluate.py`, chuyển từ Phong 13/12; từ 14/12 thuộc GĐ2, xem `docs/giai_doan_2/`).
 - **Nhật, Điền:** kiểm tra dữ liệu, chấm tay, viết, trích dẫn.
 
 Mốc: bước 1 xong **trước 08/12** (Tuấn, đạt); `data/*.jsonl` xong **trước 09/12** (Phong, đạt), vì bước 3 cần; `evaluate.py` (Nhật, N6, hạn mới 16/12; trước đó Phong, hạn 13/12, **trễ**); bảng B0/B1/B2 trên val trước 13/12 (Tuấn, **trễ**: đã có câu trả lời, chờ `evaluate.py` và LLM-judge).

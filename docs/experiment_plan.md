@@ -88,7 +88,9 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
   - **Chốt trước khi chạy (09/12):** số chính = tỉ lệ ĐÚNG (MỘT PHẦN tính 0), dùng cho McNemar. Số phụ = điểm mềm (ĐÚNG 1, MỘT PHẦN 0,5, SAI 0), dùng cho bootstrap CI. Không đổi quy tắc sau khi thấy kết quả.
 - **ROUGE-L/BLEU thiên vị cấu hình dùng đoạn gốc:** đáp án mẫu gần như chép từ context (bản chấm của Tuấn: 382/500 đáp án có ≥ 80% âm tiết nằm trong context), nên B2/B\* được lợi về trùng từ, còn tóm tắt của CLAIMS diễn đạt lại nên bị thiệt một cách có hệ thống. Ghi rõ trong báo cáo; kết luận chính dựa trên LLM-judge.
 - **Độ đo tự động: ROUGE-L, BLEU, BERTScore**, đúng bộ độ đo bài ViMedAQA dùng (trừ METEOR: khớp đồng nghĩa và từ gốc của METEOR dựa trên WordNet tiếng Anh, không có tác dụng với tiếng Việt). Tách token theo âm tiết, chữ thường, giữ dấu.
-- Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình. Chọn cụ thể ở bước 6 của giai đoạn 1.
+- Model chấm **khác họ** với Qwen (model trả lời) để tránh tự chấm bài mình, và khác Claude Opus 5.5 (model sinh câu multi-hop). **Chốt 14/12: Gemini 3.5 Flash-Lite**, gói miễn phí với hạn mức 15 RPM, 250k TPM, 500 RPD (số do Tuấn cung cấp, chưa thử bằng lời gọi thật).
+  - **Hạn mức chặt nhất là 500 yêu cầu/ngày.** Mọi bảng báo trên cả tập đủ lẫn tập sạch, nên phải chấm đủ val 100, test 400 và multi-hop 180. Ước tính khoảng 6.600 câu trả lời: 5 baseline (multi-hop thêm B2g), A1, A2, Full, H, cộng B2-10 và Full-10 (trên test chỉ 200 câu); R không tốn thêm vì dùng lại nhãn của câu trả lời nó chọn. Mỗi câu một lời gọi sẽ mất khoảng 13 ngày, nên **gộp nhiều câu trong một lời gọi** và trả JSON. TPM và RPM không phải giới hạn (ước tính 250 token mỗi câu, tổng khoảng 1,6 triệu token).
+  - **Tiêu chí, prompt và cách vận hành: `docs/judge.md` (chốt 14/12, prompt ở `src/prompts.py`, `JUDGE_VERSION = "judge-v1"`).** Tóm tắt: đáp án mẫu là chuẩn; câu multi-hop chấm hai trường (thực thể ẩn, nội dung) rồi code tính nhãn; chấm mù cấu hình; cache theo (câu, câu trả lời, phiên bản prompt); cỡ lô chốt bằng lượt chấm tay (P4/N2). Lời gọi lỗi và thử lại cũng tính vào hạn mức ngày; trích dẫn model chấm trong báo cáo.
 - Recall@k của truy xuất: **số chính ở mức bài** (`article_url` gốc). Đây là cận dưới: bài khác cùng chủ đề cũng có thể chứa câu trả lời (thấy ở các câu BM25 trượt trên val). Mức đoạn (Hit@k) là số phụ; "đoạn đúng" là đoạn chứa trọn context gốc, hoặc chứa 60 ký tự đầu/cuối của context khi context vắt qua hai đoạn (khoảng 15% câu). Nhờ vậy cả 500/500 câu đều có đoạn đúng, không còn trần 85% (`src/retrieval.py::gold_chunk_ids`).
 - Bootstrap CI và McNemar khi so cặp cấu hình. Đánh giá tay 30–50 đồ thị (claim có đúng không, có thiếu thực thể chính không).
 - Phân tích cho RQ2, RQ3 (theo số bài trong top-5, thống kê đồ thị, độ nén, lỗi theo chủ đề): xem mục "Ba câu hỏi nghiên cứu" ở đầu file.
@@ -106,7 +108,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 |---|---|---|
 | 06/12 – 13/12 | GĐ1: hạ tầng, dữ liệu, truy xuất, B0/B1/B2 (`plan_giai_doan_1.md`) | Có bảng B0/B1/B2 trên val, số token/giây thật |
 | 09/12 – 20/12 | Tập multi-hop (song song, **đường găng**; Tuấn viết prompt, Phong chạy sinh câu) | **Xong 14/12:** 180 câu `data/multihop_final.jsonl`, qua lọc rò rỉ truy xuất (không kiểm tra tay) |
-| 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val | Full chạy được trên val 100 |
+| 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val. Plan chi tiết và chia việc (14/12): `docs/giai_doan_2/README.md` | Full chạy được trên val 100 |
 | 14/12 – 23/12 | Chạy toàn bộ trên test 400 + multi-hop | Đủ output mọi cấu hình |
 | 22/12 – 27/12 | GĐ3: đánh giá, chấm tay, phân tích lỗi | Đủ bảng và ví dụ cho báo cáo |
 | 24/12 – 30/12 | Viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive | Bản báo cáo hoàn chỉnh |
