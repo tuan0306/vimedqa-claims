@@ -30,7 +30,8 @@ def is_numeric_entity(name: str) -> bool
 def cluster_entities(names: list[str], emb: np.ndarray, threshold: float = 0.8) -> list[int]
     # UPGMA (scipy.cluster.hierarchy.linkage, method="average", metric="cosine") rồi
     # fcluster(criterion="distance", t=1 - threshold). Thực thể số (is_numeric_entity) luôn là
-    # cụm riêng, không đưa vào clustering. Tên giống hệt sau normalize_claim luôn cùng cụm.
+    # cụm riêng, không đưa vào clustering. Tên giống hệt sau normalize_claim luôn cùng cụm
+    # (kể cả thực thể số: "500" và "500" là một thực thể; luật số chỉ cấm gộp hai tên số KHÁC nhau).
     # Trả về mã cụm cho từng tên, đánh số 0, 1, 2… theo lần xuất hiện đầu tiên (ổn định giữa các lần chạy).
     # 0 hoặc 1 tên (sau khi bỏ thực thể số): không gọi linkage.
 
@@ -49,6 +50,8 @@ def top_claims(scores: dict[str, float], k: int = 10) -> list[str]
 def select_claims_of_interest(ranked: list[str], neighbors: dict[str, set[str]]) -> list[str]
     # ranked: ứng viên đã xếp theo điểm tóm tắt thử giảm dần (bước S6).
     # Duyệt từ trên xuống, giữ claim nếu nó KHÔNG là láng giềng 1-hop của claim đã giữ trước đó.
+    # (Bài báo: "remove all claims that are 1-hop neighbors of higher ranked claims"; nhóm hiểu là
+    # so với claim đã GIỮ, kiểu non-maximum suppression. Ghi cách hiểu này vào báo cáo.)
 
 def summary_plan(neighbors: dict[str, set[str]], start: str) -> list[list[tuple[str, list[str]]]]
     # Kế hoạch tóm tắt theo tầng cho một claim of interest.
@@ -84,7 +87,7 @@ def summary_plan(neighbors: dict[str, set[str]], start: str) -> list[list[tuple[
 - `sources` gồm mọi đoạn có claim đã gộp vào claim này (cần cho độ đa dạng nguồn).
 - `layers` ghi từ ngoài vào trong, phần tử cuối là `[claim of interest]`.
 - `triple_source`: `p6`, `6a`, `6b`, `rule` (xem Đ14).
-- Hai trường đầu và `chunk_ids` do `pipeline.py` điền; các trường còn lại sinh từ các hàm ở trên.
+- `question_idx`, `config`, `chunk_ids`, `coi_scores` (điểm reranker của tóm tắt thử), `summaries` và `compressed` do `pipeline.py` điền (cần LLM hoặc reranker); các trường còn lại sinh từ các hàm ở trên.
 
 Thêm hàm `graph_record(...)` dựng đúng dict này nếu tiện, nhưng không bắt buộc. Bắt buộc là **test đọc lại một bản ghi mẫu** và kiểm tra đủ trường, để P8 viết `graph_stats.py` dựa vào.
 
@@ -95,7 +98,7 @@ Dùng vector nhỏ dựng tay (2–3 chiều, đã chuẩn hóa), không nạp m
 1. `normalize_claim`: chữ hoa và thường, NFC so với NFD của cùng một câu có dấu, khoảng trắng thừa.
 2. `merge_duplicate_claims`: trùng sau chuẩn hóa; trùng theo cosine; gộp bắc cầu A~B, B~C thì A, B, C cùng nhóm; claim không trùng giữ nhóm riêng.
 3. `is_numeric_entity`: `"75 mg"` (2 số / 4 ký tự: không quá 50%, False), `"500"` (True), `"24-28"` (4/5, True), `"vitamin B12"` (False).
-4. `cluster_entities`: hai tên có cosine 0,9 cùng cụm; cosine 0,7 khác cụm; hai thực thể số dù cosine 1,0 vẫn khác cụm; mã cụm đánh từ 0 theo lần xuất hiện.
+4. `cluster_entities`: hai tên có cosine 0,9 cùng cụm; cosine 0,7 khác cụm; hai thực thể số khác tên (`"500"`, `"24-28"`) dù cosine 1,0 vẫn khác cụm; hai tên số giống hệt (`"500"`, `"500"`) cùng cụm; mã cụm đánh từ 0 theo lần xuất hiện.
 5. `build_graph` + `claim_neighbors`: đồ thị 4 claim dựng tay (có một cặp nhiều cạnh giữa hai nút, một vòng tự thân), kiểm tra láng giềng đúng.
 6. `select_claims_of_interest`: ví dụ bài báo: claim xếp thứ 2 là láng giềng của claim thứ 1 thì bị loại, claim thứ 3 không phải láng giềng thì giữ.
 7. `summary_plan`: đường thẳng a–b–c (start a): `[[("c", [])], [("b", ["c"])], [("a", ["b"])]]`; một claim ở thành phần liên thông khác không xuất hiện; chu trình không làm lặp vô hạn.

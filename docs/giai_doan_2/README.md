@@ -130,6 +130,7 @@ Chạy trên **cùng 20 câu val** (seed 42, như `run_baseline --limit 20`), to
 - **T hay không-T** (theo `experiment_plan.md`): Tuấn chấm tay claim của khoảng 20 đoạn (đoạn của 20 câu này, cả hai bản), xem claim có sai so với đoạn gốc, thiếu thực thể chính hay bị cắt cụt không. Thêm hai số tự động: tỉ lệ claim có nêu `keyword` của bài (chuẩn hóa NFC, chữ thường) và điểm câu trả lời Full. Lưu ý từ 13/12: hai bản khác nhau cả ở tiêu đề lẫn cách viết prompt, nên chênh lệch đo được là gộp hai yếu tố.
 - **H:** luôn giữ (gần như không tốn thêm).
 - **Cắt hay giữ:** claim kém rõ rệt hoặc Full thua B2 rõ rệt thì cắt theo thứ tự **R → A1 → ablation T**. **Không cắt A2.**
+- **Đo hình dạng đồ thị** trên 20 câu: bậc lớn nhất của nút, số claim of interest mỗi câu, số claim trong tầng 1 và độ sâu của mỗi claim of interest. Rủi ro cần xem: bản T bắt mọi claim nêu thực thể chính, nên nút của thực thể chính có thể thành nút trung tâm nối gần hết claim của bài. Khi đó mọi claim cùng bài là láng giềng của nhau, mỗi bài chỉ còn một claim of interest, và tầng 1 gồm gần hết claim của bài. Nếu thấy hiện tượng này (ví dụ đa số câu chỉ có 1–2 claim of interest), Tuấn quyết định cách xử lý trước khi chạy val 100.
 - **Đo tốc độ thật** (token vào, token ra mỗi giây; thời gian mỗi bước), rồi tính lại bảng ngân sách bên dưới.
 
 ---
