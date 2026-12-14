@@ -7,6 +7,9 @@
 | B2    | Top-5 sau rerank (`retrieved_<split>.jsonl`, file dùng chung với CLAIMS) |
 | B2-10 | Top-10 sau rerank (`runs/rerank_<split>.jsonl`)                          |
 | Bstar | Đoạn context gốc của câu hỏi (ngữ cảnh vàng), kèm tiêu đề bài và mục     |
+| B2g   | Chỉ tập multi-hop: 2 đoạn bằng chứng + 3 đoạn B2 đầu tiên không trùng    |
+
+Trên tập multi-hop, Bstar là đúng 2 đoạn bằng chứng (đoạn bài được nêu tên, rồi đoạn bài ẩn).
 """
 
 from __future__ import annotations
@@ -20,8 +23,11 @@ RUN_SOURCES: dict[str, tuple[str, int]] = {
     "B1": ("runs/rrf_{split}.jsonl", 5),
     "B2": ("retrieved_{split}.jsonl", 5),
     "B2-10": ("runs/rerank_{split}.jsonl", 10),
+    "B2g": ("retrieved_{split}.jsonl", 5),
 }
 CONFIGS = ("B0", "B1", "B2", "B2-10", "Bstar")
+MULTIHOP_CONFIGS = (*CONFIGS, "B2g")
+GOLD_PLUS_RETRIEVED = 3  # B2g: số đoạn truy xuất thêm vào 2 đoạn bằng chứng
 # Chặn trên độ dài ngữ cảnh: top-10 dài nhất hiện là 12.488 ký tự; 16k ký tự vẫn vừa max_model_len 8192
 MAX_CONTEXT_CHARS = 16_000
 
@@ -42,11 +48,17 @@ def select_passages(
     """Trả về (chunk_ids, đoạn văn) đưa vào LLM; None nghĩa là không có ngữ cảnh (B0)."""
     if config == "B0":
         return None
+    if config == "Bstar" and "named_chunk_id" in question:  # multi-hop: 2 đoạn bằng chứng
+        ids = [question["named_chunk_id"], question["hidden_chunk_id"]]
+        return ids, [text_of[c] for c in ids]
     if config == "Bstar":
         # Cùng định dạng với đoạn trong kho: tiêu đề bài, tiêu đề mục, rồi nội dung
         heading = heading_of_url[question["article_url"]]
         return [], [f"{heading}\n{question['title']}\n\n{question['context']}"]
     ids = run[question["question_idx"]]
+    if config == "B2g":
+        gold = [question["named_chunk_id"], question["hidden_chunk_id"]]
+        ids = gold + [c for c in ids if c not in gold][:GOLD_PLUS_RETRIEVED]
     passages = [text_of[c] for c in ids]
     while len(passages) > 1 and sum(map(len, passages)) > MAX_CONTEXT_CHARS:  # bỏ đoạn hạng thấp nhất
         ids, passages = ids[:-1], passages[:-1]

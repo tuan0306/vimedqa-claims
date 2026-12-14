@@ -17,15 +17,15 @@ import random
 import statistics
 from pathlib import Path
 
-from src.baselines import CONFIGS, RUN_SOURCES, load_run, select_passages
-from src.data import read_jsonl, write_jsonl
+from src.baselines import CONFIGS, MULTIHOP_CONFIGS, RUN_SOURCES, load_run, select_passages
+from src.data import load_multihop, read_jsonl, write_jsonl
 from src.llm import CJK_TEXT, LLM
 from src.prompts import ANSWER_MAX_TOKENS, answer_prompt, format_context
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
 
-SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl"}
+SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": None}  # multihop: load_multihop
 MAX_MODEL_LEN = 8192  # top-10 dài nhất khoảng 4,2–4,8k token, không vừa 4096 mặc định của src/llm.py
 
 
@@ -50,12 +50,17 @@ def main() -> None:
     p.add_argument("--out-dir", type=Path, default=Path("outputs"))
     p.add_argument("--cache", type=Path, default=Path("outputs/llm_cache.sqlite"))
     p.add_argument("--split", choices=list(SPLIT_FILES), default="val")
-    p.add_argument("--configs", nargs="+", choices=CONFIGS, default=list(CONFIGS))
+    p.add_argument("--configs", nargs="+", choices=MULTIHOP_CONFIGS,
+                   help="Mặc định: B0 B1 B2 B2-10 Bstar; thêm B2g khi --split multihop.")
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu lấy ngẫu nhiên (seed 42), để chạy thử.")
     p.add_argument("--cache-only", action="store_true", help="Không gọi model; thiếu cache thì báo lỗi (dùng ở local).")
     args = p.parse_args()
 
-    questions = read_jsonl(args.data_dir / SPLIT_FILES[args.split])
+    multihop = args.split == "multihop"
+    args.configs = args.configs or list(MULTIHOP_CONFIGS if multihop else CONFIGS)
+    if "B2g" in args.configs and not multihop:
+        p.error("B2g chỉ chạy được với --split multihop")
+    questions = load_multihop(args.data_dir) if multihop else read_jsonl(args.data_dir / SPLIT_FILES[args.split])
     if args.limit:
         keep = set(random.Random(42).sample(range(len(questions)), args.limit))
         questions = [q for i, q in enumerate(questions) if i in keep]  # giữ thứ tự gốc

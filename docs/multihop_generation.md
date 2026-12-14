@@ -86,3 +86,28 @@ Các câu 174, 018, 017, 104, 009 điểm thấp chỉ do độ đo từ vựng,
 **Hệ quả.** Tập phân biệt tốt: chỉ có đoạn A gần như không hơn không ngữ cảnh (0,38 so với 0,32), có đoạn B tăng lên 0,62. Lỗi còn lại ở oracle là lỗi suy ra thực thể từ chỉ dẫn vị trí, đúng chỗ cần đo ở CLAIMS.
 
 **File** (Drive `outputs/`): `multihop_oracle180.json` (180 câu × 3 điều kiện, gồm câu trả lời; md5 `b0138c5a…`) và `multihop_oracle180_scores.tsv` (recall từng câu).
+
+## Truy xuất và baseline trên 180 câu (14/12)
+
+**Truy xuất.** Chạy đúng `python -m scripts.run_retrieval --splits multihop` (cùng cấu hình B2, dùng lại index bge-m3 của kho) trên Colab T4. Rerank 3.600 cặp mất 45 giây. Kết quả khớp bảng lọc rò rỉ cũ ở cả 180 câu (hạng bài được nêu tên sau rerank giống hệt, bài ẩn vẫn ngoài top-5), nên mã trong repo tái tạo được bước lọc. Đoạn bằng chứng của bài được nêu tên nằm trong top-5 ở 179/180 câu, của bài ẩn ở 0/180; trong top-10 sau rerank, bài ẩn xuất hiện ở 14/180 câu.
+
+**Baseline** (`python -m scripts.run_baseline --split multihop`; Qwen2.5-7B-Instruct-AWQ, greedy, vLLM 0.35.0, T4; chạy thử 20 câu trước). Ngoài B0/B1/B2/B2-10 như val/test, có hai cấu hình riêng cho tập này:
+- **Bstar**: đúng 2 đoạn bằng chứng (bài được nêu tên, rồi bài ẩn). Đây là mức trần khi truy xuất hoàn hảo.
+- **B2g**: 2 đoạn bằng chứng + 3 đoạn B2 đầu tiên không trùng (trộn với đoạn gây nhiễu).
+
+| Cấu hình | Recall TB | Câu dưới 0,4 | Câu từ 0,6 | Ngữ cảnh TB (ký tự) |
+|---|---|---|---|---|
+| B0 | 0,320 | 135 | 2 | 0 |
+| B1 | 0,371 | 113 | 11 | 4.524 |
+| B2 | 0,365 | 110 | 11 | 4.561 |
+| B2-10 | 0,381 | 98 | 12 | 8.930 |
+| Bstar | 0,626 | 25 | 101 | 1.841 |
+| B2g | 0,608 | 32 | 99 | 4.566 |
+
+Recall là tỉ lệ từ của đáp án mẫu có trong câu trả lời (độ đo thô như mục oracle ở trên, chưa phải judge). Không câu rỗng, không còn chữ Trung. Bstar tái lập con số oracle chạy riêng trước đó (0,626 so với 0,62).
+
+**Nhận xét.** Truy xuất một lượt gần như không giúp: B2 chỉ hơn B0 0,045 điểm, và lấy top-10 chỉ thêm 0,016. Thêm 3 đoạn gây nhiễu vào 2 đoạn bằng chứng (B2g) làm giảm 0,018 so với Bstar. Khoảng cách B2 so với Bstar (0,26 điểm) là phần mà một cách dùng ngữ cảnh tốt hơn như CLAIMS có thể thu hẹp. Đó chính là câu hỏi RQ2 của đề tài. Đây là hệ quả của thiết kế tập (câu hỏi được lọc để bài ẩn không nằm trong top-5), nên không so trực tiếp với con số trên val/test.
+
+**File** (Drive `outputs/multihop_baselines/`): 6 file câu trả lời `<cấu hình>_multihop.jsonl`, `retrieved_multihop.jsonl`, `runs/` (bm25, dense, rrf, rerank) và `llm_cache_multihop.sqlite`.
+
+**Thời gian:** khoảng 35 phút (02:17 đến 02:52 theo giờ Colab) cho 1.080 prompt, gồm cả lúc nạp model.

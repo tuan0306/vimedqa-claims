@@ -21,7 +21,7 @@ Xem quyết định chung ở `experiment_plan.md`.
 | 5. Baseline | Xong 09/12 (merge 13/12, PR #13) | `src/prompts.py`, `src/baselines.py`, `scripts/run_baseline.py`, notebook `03_baseline.ipynb`. Đã chạy B0/B1/B2/B2-10/B\* trên val 100 và test 400 (Kaggle T4, 09/12); output và `llm_cache.sqlite` ở Drive `outputs/` (2.499 lượt sinh, 3,06M token vào). Sinh lại từ cache ở local khớp từng byte. ROUGE-L tạm trên val: B0 37,4 / B1 51,4 / B2 53,0 / B2-10 52,8 / B\* 62,5 (số chính thức chờ bước 6). Qwen lẫn tiếng Trung giữa câu (vd "tiền史"): 45/2.500 câu, `src/llm.py::fix_cjk` sinh lại (dặn chỉ viết tiếng Việt, 4 mẫu có seed), chỉ 2 câu còn phải cắt. Không câu nào chạm 256 token, prompt dài nhất 3.997 token. Chưa tính điểm test |
 | 6. Đánh giá | Chưa bắt đầu (trễ) | `evaluate.py` (N6, chuyển từ Phong sang Nhật 13/12) chưa có PR. LLM-judge (Tuấn): chưa chọn model chấm, chưa có tiêu chí và prompt, nên P4/N2 (chấm 20 câu, hạn 13/12) chưa làm được. Hiện chỉ có ROUGE-L tạm |
 | 7. Chạy test | Đã sinh xong, chờ đánh giá | Câu trả lời B0/B1/B2/B2-10/B\* trên test 400 đã có từ 09/12 (bước 5). Còn: đánh giá (cần bước 6), ví dụ định tính, ngân sách CLAIMS |
-| 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. **Bản cuối 14/12:** 180 câu `data/multihop_final.jsonl` (quy tắc v2 + lọc rò rỉ truy xuất, không kiểm tra tay; Đ13, P5/N3 bỏ). Còn: truy xuất và oracle cho tập này |
+| 8. Multi-hop | Đang làm (trễ) | **Đường găng** (RQ2 trong `experiment_plan.md`). P7 xong 13/12 (PR #14, sửa ở PR #15): 350 cặp ở Drive `data/multihop_pairs.jsonl`. Sinh câu xong 13/12 (Claude Opus 5.5, thay P9): 169 câu đạt / 181 cặp bỏ, Drive `data/multihop_raw.jsonl`, tiêu chí ở `docs/multihop_generation.md`. **Bản cuối 14/12:** 180 câu `data/multihop_final.jsonl` (quy tắc v2 + lọc rò rỉ truy xuất, không kiểm tra tay; Đ13, P5/N3 bỏ). **Xong 14/12:** truy xuất B2 và baseline B0/B1/B2/B2-10/Bstar/B2g trên 180 câu (`multihop_generation.md`). Còn: CLAIMS (GĐ2) và đánh giá bằng judge |
 
 ---
 
@@ -197,7 +197,7 @@ Không phụ thuộc các bước trên ngoài `data/chunks.jsonl` (bước 2). 
 - [x] ~~Ghi tỉ lệ bị loại và Cohen's kappa giữa 2 người.~~ Thay bằng số liệu lọc: 262 câu thô → 193 qua lọc rò rỉ → 180 sau khi mỗi bài ẩn giữ một câu.
 - [ ] Truy xuất cho tập multi-hop bằng đúng cấu hình B2 (`run_retrieval`, dùng lại `index/`), đo tỉ lệ lấy được **cả hai** bài trong top-5. Theo cách lọc thì tỉ lệ này là 0% (bài ẩn không vào top-5 sau rerank ở câu nào, bài được nêu luôn vào: `retrieval_rank` trong file); vẫn cần file truy xuất 20 đoạn cho B2-10 và các cấu hình khác.
 - [x] **Xong 14/12:** chạy thử 20 câu, rồi cả 180 câu ở thiết lập oracle (Qwen + 2 đoạn bằng chứng, chưa kèm 3 đoạn truy xuất). Câu oracle thấp nhất đã đối chiếu bằng chứng: không thấy lỗi đề hay đáp án, lỗi nằm ở model (xem `multihop_generation.md`, mục "Chạy oracle trên 180 câu").
-- [ ] Dựng ngữ cảnh **oracle** cho mỗi câu: 2 đoạn bằng chứng + 3 đoạn truy xuất được (bỏ đoạn trùng). Chạy B2 và Full trên cả ngữ cảnh truy xuất lẫn oracle.
+- [x] **Xong 14/12 (baseline):** ngữ cảnh oracle cho mỗi câu là Bstar (2 đoạn bằng chứng) và B2g (2 đoạn bằng chứng + 3 đoạn truy xuất, bỏ đoạn trùng). Còn: chạy **Full** (CLAIMS) trên cả ngữ cảnh truy xuất lẫn oracle, khi GĐ2 xong.
 
 ---
 

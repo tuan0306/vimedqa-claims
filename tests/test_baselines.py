@@ -3,7 +3,7 @@ import sys
 from scripts import run_baseline
 from src import baselines
 from src.baselines import load_run, select_passages
-from src.data import read_jsonl, write_jsonl
+from src.data import load_multihop, read_jsonl, write_jsonl
 from src.prompts import answer_prompt, format_context
 
 Q = {"question_idx": "drug_1", "topic": "drug", "question": "Acarbose trị bệnh gì?", "answer": "Đái tháo đường tuýp 2.",
@@ -69,3 +69,20 @@ def test_run_baseline_end_to_end_with_fake_llm(tmp_path, monkeypatch):
     assert b2[0]["chunk_ids"] == ["c2", "c5"] and b2[0]["prediction"] == "Trả lời."
     assert "[1] đoạn 2\n\n[2] đoạn 5" == b2[0]["context"]
     assert read_jsonl(tmp_path / "out/B0_val.jsonl")[0]["context"] is None
+
+
+MH = {"question_idx": "mhf_001", "topic": "drug-disease", "question": "?", "answer": "a",
+      "named_chunk_id": "c1", "hidden_chunk_id": "c2"}
+
+
+def test_multihop_bstar_is_two_evidence_chunks_and_b2g_adds_three_retrieved():
+    run = {"mhf_001": ["c2", "c5", "c1", "c6", "c7", "c8"]}  # c1, c2 trùng đoạn bằng chứng
+    assert select_passages("Bstar", MH, None, TEXT, HEADING) == (["c1", "c2"], ["đoạn 1", "đoạn 2"])
+    ids, _ = select_passages("B2g", MH, run, TEXT, HEADING)
+    assert ids == ["c1", "c2", "c5", "c6", "c7"]
+
+
+def test_load_multihop_maps_fields(tmp_path):
+    write_jsonl([{"question_id": "mhf_001", "link_type": "drug-disease", "question": "?"}], tmp_path / "multihop_final.jsonl")
+    (row,) = load_multihop(tmp_path)
+    assert row["question_idx"] == "mhf_001" and row["topic"] == "drug-disease"

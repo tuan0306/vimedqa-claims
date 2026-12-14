@@ -370,4 +370,11 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
     with Path(path).open("r", encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
-    
+
+MULTIHOP_FILE = "multihop_final.jsonl"
+
+
+def load_multihop(data_dir: str | Path) -> list[dict[str, Any]]:
+    """Tập multi-hop dưới dạng giống câu val/test: question_idx = question_id, topic = link_type."""
+    rows = read_jsonl(Path(data_dir) / MULTIHOP_FILE)
+    return [r | {"question_idx": r["question_id"], "topic": r["link_type"]} for r in rows]
