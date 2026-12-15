@@ -17,6 +17,7 @@ from src.claims.parse import (
     parse_triple,
     rule_triple,
 )
+from src.data import _format_chunk_text
 from src.prompts import (
     CLAIM_MAX_TOKENS,
     COI_MAX_TOKENS,
@@ -205,10 +206,36 @@ def test_all_prompt_builders_and_constants():
 
     assert CHUNK_FEBUXOSTAT["heading"] in p2_t
     assert CHUNK_FEBUXOSTAT["keyword"] in p2_t
+    assert CHUNK_FEBUXOSTAT["section_title"] in p2_t
     assert f"CLAIM: {CLAIM_FEBUXOSTAT}" in p2_t
     assert BODY_FEBUXOSTAT in p2_t
     assert f"CLAIM: {CLAIM_FEBUXOSTAT}" in p2_not
     assert BODY_FEBUXOSTAT in p2_not
+
+    # Ca biên: đầu vào chứa dấu ngoặc nhọn thật không làm lỗi str.format
+    braced_chunk = {
+        "chunk_id": "brace_01",
+        "heading": "Thuốc {X}",
+        "keyword": "{X}",
+        "section_title": "Mục {1}",
+        "text": _format_chunk_text("Thuốc {X}", "Mục {1}", "Liều {40} mg/ngày."),
+    }
+    assert "Liều {40} mg/ngày." in claim_prompt(braced_chunk, "T")
+    assert "Liều {40} mg/ngày." in claim_prompt(braced_chunk, "noT")
+    assert "SUBJECT: {bad}" in triple_fix_prompt("Mệnh đề {1}", "SUBJECT: {bad}")
+    assert '"{e1}"' in relation_prompt("Mệnh đề {1}", "{e1}", "{e2}")
+
+    # glean_prompt với danh sách rỗng / chỉ khoảng trắng -> dòng đánh dấu rõ ràng
+    p2_empty_t = glean_prompt(CHUNK_FEBUXOSTAT, [], "T")
+    p2_blank_not = glean_prompt(CHUNK_FEBUXOSTAT, ["  ", ""], "noT")
+    assert "\n(Chưa có mệnh đề nào.)\n" in p2_empty_t
+    assert "\n(Chưa có mệnh đề nào.)\n" in p2_blank_not
+
+    # layer_prompt không chấp nhận child_summaries rỗng hoặc chỉ khoảng trắng
+    with pytest.raises(ValueError):
+        layer_prompt([], coi_claim)
+    with pytest.raises(ValueError):
+        layer_prompt(["   "], coi_claim)
 
     assert question in p4
     assert coi_claim in p4
@@ -230,11 +257,12 @@ def test_all_prompt_builders_and_constants():
         glean_prompt(CHUNK_FEBUXOSTAT, existing_claims, "invalid")
 
 
-# 2. Bản không-T không rò rỉ heading hay section_title
+# 2. Bản không-T không rò rỉ heading, keyword hay section_title
 def test_not_variants_do_not_leak_heading_or_section_title():
     # Đoạn drug_3_s06_c00 không chứa "Acecyst" hay heading/section_title trong phần thân
     p1_not = claim_prompt(CHUNK_ACECYST, "noT")
     assert CHUNK_ACECYST["heading"] not in p1_not
+    assert CHUNK_ACECYST["keyword"] not in p1_not
     assert CHUNK_ACECYST["section_title"] not in p1_not
     assert BODY_ACECYST in p1_not
 
@@ -244,10 +272,32 @@ def test_not_variants_do_not_leak_heading_or_section_title():
         "noT",
     )
     assert CHUNK_ACECYST["heading"] not in p2_not
+    assert CHUNK_ACECYST["keyword"] not in p2_not
     assert CHUNK_ACECYST["section_title"] not in p2_not
     assert "Thông tin bài viết:" not in p2_not
     assert "Chủ thể chính" not in p2_not
+    # Phương án 1 cho _GLEAN_PROMPT_NOT: không mang luật lọc/rà tiểu mục đặc thù youmed.vn của bản T
+    assert "Xem thêm:" not in p2_not
+    assert "Có thể bạn quan tâm:" not in p2_not
+    assert "Cách dùng, Liều dùng" not in p2_not
     assert BODY_ACECYST in p2_not
+
+    # Khi heading xuất hiện lại trong thân đoạn, bản không-T chỉ bỏ tiền tố đầu, giữ nguyên phần thân
+    dup_heading = "TIÊU_ĐỀ_ĐẶC_TRƯNG_XYZ"
+    dup_section = "MỤC_ĐẶC_TRƯNG_XYZ"
+    dup_body = f"{dup_heading} được nhắc lại một lần trong thân đoạn."
+    dup_chunk = {
+        "chunk_id": "dup_h_01",
+        "heading": dup_heading,
+        "keyword": "TỪ_KHÓA_ĐẶC_TRƯNG_XYZ",
+        "section_title": dup_section,
+        "text": _format_chunk_text(dup_heading, dup_section, dup_body),
+    }
+    p1_dup = claim_prompt(dup_chunk, "noT")
+    assert dup_section not in p1_dup
+    assert dup_chunk["keyword"] not in p1_dup
+    assert p1_dup.count(dup_heading) == 1
+    assert p1_dup.endswith(dup_body)
 
 
 # 3. Prefix caching: phần đầu tĩnh trước biến đầu tiên giống hệt nhau giữa 2 lời gọi khác nhau
@@ -311,11 +361,36 @@ def test_prefix_caching_identical_static_prefix():
     cut = p6b1_1.index(CLAIM_SYMBICORT)
     assert cut > 100 and p6b1_1[:cut] == p6b1_2[:cut]
 
+    p6b2_1 = relation_prompt(CLAIM_SYMBICORT, "thuốc Symbicort", "nhiễm nấm Candida ở hầu họng")
+    p6b2_2 = relation_prompt(CLAIM_FEBUXOSTAT, "thuốc Febuxostat", "uống 40 mg một lần mỗi ngày")
+    cut = p6b2_1.index("thuốc Symbicort")
+    assert cut > 50 and p6b2_1[:cut] == p6b2_2[:cut]
 
-# 4. chunk_body trả đúng phần thân; sai tiền tố raise AssertionError
+
+# 4. chunk_body trả đúng phần thân (khớp src/data.py::_format_chunk_text); sai tiền tố raise AssertionError
 def test_chunk_body_valid_and_invalid_prefix():
     assert chunk_body(CHUNK_ACECYST) == BODY_ACECYST
     assert chunk_body(CHUNK_ACECLOFENAC) == BODY_ACECLOFENAC
+
+    # Khớp ngược với _format_chunk_text kể cả khi heading/section_title rỗng hoặc CRLF
+    for heading, section_title in (
+        ("Tiêu đề bài", ""),
+        ("", "Tiêu đề mục"),
+        ("", ""),
+    ):
+        ch = {
+            "chunk_id": "fmt_edge",
+            "heading": heading,
+            "section_title": section_title,
+            "text": _format_chunk_text(heading, section_title, "Nội dung đoạn."),
+        }
+        assert chunk_body(ch) == "Nội dung đoạn."
+
+    crlf_chunk = {
+        **CHUNK_ACECYST,
+        "text": CHUNK_ACECYST["text"].replace("\n", "\r\n"),
+    }
+    assert chunk_body(crlf_chunk) == BODY_ACECYST
 
     bad_prefix_chunk = {**CHUNK_ACECYST, "text": BODY_ACECYST}
     with pytest.raises(AssertionError):
@@ -329,7 +404,7 @@ def test_chunk_body_valid_and_invalid_prefix():
         chunk_body(missing_blank_line_chunk)
 
 
-# 5. parse_claims: output thật và các dạng nhiễu định dạng, dòng trống, claim lặp
+# 5. parse_claims: output thật và các dạng nhiễu định dạng, đánh số, markdown dị dạng, dòng trống, claim lặp
 def test_parse_claims_real_outputs_and_noisy_formatting():
     parsed_acecyst = parse_claims(REAL_CLAIMS_ACECYST)
     assert len(parsed_acecyst) == 7
@@ -355,7 +430,21 @@ def test_parse_claims_real_outputs_and_noisy_formatting():
 claim: Thuốc Acecyst có thể gây đau đầu.
 CLAIM:   
 **CLAIM:**   
+**CLAIM**: **
+**CLAIM:** *
 CLAIM: **Thuốc Acecyst** cần thận trọng ở người lái xe.
+1. CLAIM: Thuốc Acecyst có thể tác động lên hệ thần kinh.
+2) CLAIM: Không tự ý dùng thuốc Acecyst khi chưa đánh giá thai phụ.
+- 3. **CLAIM:** Liều dùng: theo chỉ định bác sĩ.
+**4. CLAIM:** Thuốc Acecyst dùng cho người lớn.
+– CLAIM: Thuốc Acecyst có dạng gói cốm.
+***CLAIM:*** Thuốc Acecyst giúp long đờm.
+CLAIM:**Thuốc Acecyst** gây buồn ngủ nhẹ.
+CLAIM: **Thuốc Acecyst**
+CLAIM: *Thuốc Acecyst an toàn.*
+**CLAIM: **Thuốc Acecyst** dùng được cho phụ nữ cho con bú.**
+CLAIM： Thuốc Acecyst chứa acetylcystein.
+"CLAIM: Thuốc Acecyst cần thận trọng khi vận hành máy móc."
 Ghi chú: thông tin chỉ mang tính tham khảo."""
 
     assert parse_claims(noisy) == [
@@ -364,6 +453,18 @@ Ghi chú: thông tin chỉ mang tính tham khảo."""
         "Thuốc Acecyst an toàn khi dùng cho phụ nữ cho con bú.",
         "Cần tham khảo ý kiến bác sĩ trước khi sử dụng thuốc Acecyst cho phụ nữ mang thai.",
         "**Thuốc Acecyst** cần thận trọng ở người lái xe.",
+        "Thuốc Acecyst có thể tác động lên hệ thần kinh.",
+        "Không tự ý dùng thuốc Acecyst khi chưa đánh giá thai phụ.",
+        "Liều dùng: theo chỉ định bác sĩ.",
+        "Thuốc Acecyst dùng cho người lớn.",
+        "Thuốc Acecyst có dạng gói cốm.",
+        "Thuốc Acecyst giúp long đờm.",
+        "**Thuốc Acecyst** gây buồn ngủ nhẹ.",
+        "Thuốc Acecyst",
+        "Thuốc Acecyst an toàn.",
+        "**Thuốc Acecyst** dùng được cho phụ nữ cho con bú.",
+        "Thuốc Acecyst chứa acetylcystein.",
+        "Thuốc Acecyst cần thận trọng khi vận hành máy móc.",
     ]
 
 
@@ -371,7 +472,13 @@ Ghi chú: thông tin chỉ mang tính tham khảo."""
 def test_parse_gleaning_stop_flag_and_mixed_output():
     assert parse_gleaning("NO_ADDITIONAL_CLAIMS") == []
     assert parse_gleaning("  NO_ADDITIONAL_CLAIMS  \n") == []
+    assert parse_gleaning("**NO_ADDITIONAL_CLAIMS**") == []
     assert parse_gleaning("CLAIM: NO_ADDITIONAL_CLAIMS") == []
+    assert parse_gleaning("CLAIM: **NO_ADDITIONAL_CLAIMS**") == []
+    assert parse_gleaning("CLAIM: *NO_ADDITIONAL_CLAIMS*") == []
+    assert parse_gleaning('CLAIM: "NO_ADDITIONAL_CLAIMS"') == []
+    assert parse_gleaning("CLAIM: `NO_ADDITIONAL_CLAIMS`") == []
+    assert parse_gleaning("CLAIM: NO_ADDITIONAL_CLAIMS (không có thêm mệnh đề nào).") == []
 
     # Ví dụ tốt 1 (Febuxostat, mục 4.3)
     good_gleaning = """CLAIM: Liều duy trì của thuốc Febuxostat là uống 40 mg hoặc 80 mg một lần mỗi ngày.
@@ -386,8 +493,16 @@ CLAIM: Thức ăn không ảnh hưởng đến sự hấp thu của thuốc Febu
         "Không dùng thuốc Salbutamol cho người bệnh tăng huyết áp nặng hoặc cường giáp.",
     ]
 
+    # Lặp claim kèm cờ dừng
+    dup_mixed = (
+        "CLAIM: Thuốc Febuxostat được sử dụng bằng đường uống.\n"
+        "CLAIM: Thuốc Febuxostat được sử dụng bằng đường uống.\n"
+        "CLAIM: NO_ADDITIONAL_CLAIMS."
+    )
+    assert parse_gleaning(dup_mixed) == ["Thuốc Febuxostat được sử dụng bằng đường uống."]
 
-# 7. parse_triple: chuẩn, thiếu trường, trường rỗng, chữ thường/markdown, dòng giải thích thừa, 2 triple
+
+# 7. parse_triple: chuẩn, thiếu trường, trường rỗng, chữ thường/markdown, đánh số, đảo thứ tự, 2 triple
 def test_parse_triple_standard_and_edge_cases():
     # Ví dụ tốt 1a & 2a (mục 7.3)
     out_symbicort = (
@@ -426,12 +541,32 @@ def test_parse_triple_standard_and_edge_cases():
         "cơn gút cấp",
     )
 
+    # Đánh số, không cách sau ':', in đậm/in nghiêng, giá trị chứa ':', đảo thứ tự dòng
+    assert parse_triple(
+        "1. OBJECT: *nhiễm nấm Candida: vùng hầu họng*\n"
+        "2. PREDICATE:gây tác dụng phụ\n"
+        "3. SUBJECT:**thuốc Symbicort**"
+    ) == (
+        "thuốc Symbicort",
+        "gây tác dụng phụ",
+        "nhiễm nấm Candida: vùng hầu họng",
+    )
+
+    # Dấu hai chấm toàn chiều rộng
+    assert parse_triple(
+        "SUBJECT： thuốc Febuxostat\nPREDICATE： có liều khởi đầu\nOBJECT： uống 40 mg/ngày"
+    ) == ("thuốc Febuxostat", "có liều khởi đầu", "uống 40 mg/ngày")
+
     # Thiếu OBJECT -> None
     assert parse_triple("SUBJECT: thuốc Symbicort\nPREDICATE: gây tác dụng phụ") is None
 
-    # OBJECT rỗng -> None
+    # OBJECT rỗng hoặc chỉ chứa dấu sao markdown -> None
     assert (
         parse_triple("SUBJECT: thuốc Symbicort\nPREDICATE: gây tác dụng phụ\nOBJECT:   ")
+        is None
+    )
+    assert (
+        parse_triple("**SUBJECT**: **\nPREDICATE: gây tác dụng phụ\nOBJECT: đau đầu")
         is None
     )
 
@@ -445,7 +580,7 @@ def test_parse_triple_standard_and_edge_cases():
         is None
     )
 
-    # 2 triple liên tiếp -> lấy lần xuất hiện đầu tiên mỗi trường
+    # 2 triple liên tiếp -> lấy triple đầu tiên
     two_triples = (
         "SUBJECT: thuốc Symbicort\n"
         "PREDICATE: gây tác dụng phụ\n"
@@ -460,8 +595,8 @@ def test_parse_triple_standard_and_edge_cases():
         "nhiễm nấm Candida ở hầu họng",
     )
 
-    # Lần xuất hiện đầu của OBJECT bị rỗng -> không nhảy sang triple thứ 2
-    broken_first_triple = (
+    # Triple đầu có OBJECT rỗng -> không nhảy sang triple thứ 2
+    broken_empty_first = (
         "SUBJECT: thuốc A\n"
         "PREDICATE: điều trị\n"
         "OBJECT:\n"
@@ -469,12 +604,22 @@ def test_parse_triple_standard_and_edge_cases():
         "PREDICATE: gây\n"
         "OBJECT: đau đầu"
     )
-    assert parse_triple(broken_first_triple) is None
+    assert parse_triple(broken_empty_first) is None
+
+    # Triple đầu thiếu hẳn dòng OBJECT -> không ghép chéo OBJECT của triple thứ 2
+    broken_missing_first = (
+        "SUBJECT: thuốc A\n"
+        "PREDICATE: gây\n"
+        "SUBJECT: thuốc B\n"
+        "PREDICATE: chữa\n"
+        "OBJECT: sốt"
+    )
+    assert parse_triple(broken_missing_first) is None
 
 
 # 8. parse_entities, parse_relation, rule_triple: mỗi hàm ít nhất một ca đúng và một ca lỗi
 def test_parse_entities_relation_and_rule_triple():
-    # parse_entities: đúng (2 thực thể, >2 thực thể lấy 2 đầu, markdown/chữ thường)
+    # parse_entities: đúng (2 thực thể, >2 thực thể lấy 2 đầu, ngược thứ tự, đánh số, markdown)
     assert parse_entities(
         "ENTITY_1: thuốc Symbicort\nENTITY_2: nhiễm nấm Candida ở hầu họng"
     ) == ("thuốc Symbicort", "nhiễm nấm Candida ở hầu họng")
@@ -484,18 +629,34 @@ def test_parse_entities_relation_and_rule_triple():
     assert parse_entities(
         "- **entity_1:** thuốc Febuxostat\n* **ENTITY 2**: uống 40 mg một lần mỗi ngày"
     ) == ("thuốc Febuxostat", "uống 40 mg một lần mỗi ngày")
+    assert parse_entities(
+        "1. ENTITY_2:**nhiễm nấm Candida**\n2. ENTITY_1:**thuốc Symbicort**"
+    ) == ("thuốc Symbicort", "nhiễm nấm Candida")
 
-    # parse_entities: lỗi (thiếu ENTITY_2, rỗng)
+    # parse_entities: lỗi (thiếu ENTITY_2, rỗng, chỉ dấu sao, trùng nhãn ENTITY_1)
     assert parse_entities("ENTITY_1: thuốc Symbicort") is None
     assert parse_entities("ENTITY_1: thuốc Symbicort\nENTITY_2:   ") is None
     assert parse_entities("ENTITY_1:\nENTITY_2: thuốc B\nENTITY_3: bệnh C") is None
+    assert parse_entities("**ENTITY_1**: **\nENTITY_2: bệnh B") is None
+    assert parse_entities("ENTITY_1: thuốc A\nENTITY_1: bệnh B") is None
 
     # parse_relation: đúng & lỗi
     assert parse_relation("PREDICATE: gây tác dụng phụ") == "gây tác dụng phụ"
     assert parse_relation("- **predicate:** chống chỉ định trong điều trị") == (
         "chống chỉ định trong điều trị"
     )
+    assert parse_relation("Quan hệ giữa hai thực thể:\nPREDICATE: gây tác dụng phụ") == (
+        "gây tác dụng phụ"
+    )
+    assert parse_relation("PREDICATE: gây tác dụng phụ\nPREDICATE: liên quan đến") == (
+        "gây tác dụng phụ"
+    )
+    assert parse_relation("PREDICATE:\nPREDICATE: gây tác dụng phụ") == "gây tác dụng phụ"
+    assert parse_relation('"PREDICATE: gây tác dụng phụ"') == "gây tác dụng phụ"
+    assert parse_relation("`PREDICATE: gây tác dụng phụ`") == "gây tác dụng phụ"
+    assert parse_relation("1. PREDICATE:**gây tác dụng phụ**") == "gây tác dụng phụ"
     assert parse_relation("PREDICATE:   ") is None
+    assert parse_relation("**PREDICATE**: **") is None
     assert parse_relation("Mối quan hệ là gây tác dụng phụ") is None
 
     # rule_triple: đúng & lỗi
@@ -511,7 +672,7 @@ def test_parse_entities_relation_and_rule_triple():
         rule_triple("   ")
 
 
-# 9. coi_prompt với neighbors=[] chứa đúng dòng "(Không có mệnh đề liên quan.)"
+# 9. coi_prompt với neighbors=[] hoặc chỉ khoảng trắng chứa đúng dòng "(Không có mệnh đề liên quan.)"
 def test_coi_prompt_empty_neighbors_placeholder():
     prompt_empty = coi_prompt(
         "Thuốc Acecyst có dùng được cho phụ nữ cho con bú không?",
@@ -520,6 +681,13 @@ def test_coi_prompt_empty_neighbors_placeholder():
     )
     assert "\n(Không có mệnh đề liên quan.)\n" in prompt_empty
     assert "{" not in prompt_empty and "}" not in prompt_empty
+
+    prompt_blank = coi_prompt(
+        "Thuốc Acecyst có dùng được cho phụ nữ cho con bú không?",
+        "Thuốc Acecyst an toàn khi dùng cho phụ nữ cho con bú.",
+        ["", "   "],
+    )
+    assert "\n(Không có mệnh đề liên quan.)\n" in prompt_blank
 
     prompt_with_neighbors = coi_prompt(
         "Thuốc Acecyst có dùng được cho phụ nữ cho con bú không?",

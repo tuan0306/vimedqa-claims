@@ -139,6 +139,7 @@ LAYER_MAX_TOKENS = 384  # Prompt 5 (pipeline tự dùng 512 khi tóm tắt cụm
 TRIPLE_MAX_TOKENS = 96  # Prompt 6, 6A, 6B-1, 6B-2
 
 _COI_NO_NEIGHBORS = "(Không có mệnh đề liên quan.)"
+_GLEAN_NO_CLAIMS = "(Chưa có mệnh đề nào.)"
 
 _CLAIM_PROMPT_T = """Hãy trích xuất TOÀN BỘ các mệnh đề thông tin (claim) từ đoạn văn y khoa - sức khỏe tiếng Việt dưới đây (bao gồm giải phẫu, sinh lý, công dụng, liều dùng, triệu chứng, biến chứng, chẩn đoán, điều trị, lưu ý) thành các câu khẳng định độc lập.
 
@@ -244,12 +245,11 @@ _GLEAN_PROMPT_NOT = """Bạn được cung cấp một đoạn văn sức khỏe
 
 Quy tắc BẮT BUỘC:
 1. KHÔNG lặp lại, KHÔNG diễn đạt lại bằng từ khác và KHÔNG chỉnh sửa bất kỳ mệnh đề nào đã có trong danh sách hiện có.
-2. Chỉ trích xuất các thông tin y khoa thực sự bị bỏ sót (đặc biệt kiểm tra kỹ các tiểu mục ở nửa sau đoạn văn như Cách dùng, Liều dùng, Điều trị, Chống chỉ định, Tác dụng phụ, Lưu ý và các mục liệt kê nhỏ).
+2. Chỉ trích xuất các thông tin y khoa thực sự bị bỏ sót từ đầu đến cuối đoạn văn, bao gồm các ý nhỏ hoặc mục liệt kê chưa được nêu.
 3. Mọi mệnh đề mới phải tuân thủ đúng chuẩn:
    - Nguyên tử (tách riêng từng ý liệt kê, nhưng không cắt cụt làm mất điều kiện hay ngữ cảnh cảnh báo).
    - Độc lập ngữ cảnh và có thể hiểu được khi đứng một mình (đưa đầy đủ thông tin ngữ cảnh, điều kiện có trong đoạn văn).
    - 100% tiếng Việt chuẩn (chỉ giữ tên thuốc, hoạt chất, tên khoa học, đơn vị có trong đoạn gốc), tuyệt đối không suy diễn hay thêm kiến thức ngoài đoạn văn.
-   - Bỏ qua câu dẫn bài, tên tác giả, lời miễn trừ trách nhiệm chung chung ("chỉ mang tính tham khảo", "hãy hỏi ý kiến bác sĩ"), khối "Xem thêm:" / "Có thể bạn quan tâm:" / "Đọc thêm:", số chú thích thừa.
 4. Nếu toàn bộ thông tin y khoa thực tế trong đoạn văn ĐÃ được bao phủ đầy đủ trong danh sách hiện có, CHỈ trả về duy nhất đúng một dòng: NO_ADDITIONAL_CLAIMS (không thêm lời giải thích, không trộn lẫn với CLAIM:).
 
 Định dạng đầu ra:
@@ -368,7 +368,8 @@ def claim_prompt(chunk: dict, variant: str) -> str:
 def glean_prompt(chunk: dict, claims: list[str], variant: str) -> str:
     """Prompt 2 (tách claim bổ sung lượt 2). `variant` là `"T"` hoặc `"noT"`."""
     body = chunk_body(chunk)
-    claims_block = "\n".join(f"CLAIM: {c.strip()}" for c in claims)
+    cleaned = [c.strip() for c in claims if c.strip()]
+    claims_block = "\n".join(f"CLAIM: {c}" for c in cleaned) if cleaned else _GLEAN_NO_CLAIMS
     if variant == "T":
         return _GLEAN_PROMPT_T.format(
             heading=chunk["heading"],
@@ -384,9 +385,8 @@ def glean_prompt(chunk: dict, claims: list[str], variant: str) -> str:
 
 def coi_prompt(question: str, claim: str, neighbors: list[str]) -> str:
     """Prompt 4 (tóm tắt thử 1-hop để rerank Claim of Interest)."""
-    unique_contexts = (
-        "\n".join(f"- {n.strip()}" for n in neighbors) if neighbors else _COI_NO_NEIGHBORS
-    )
+    cleaned = [n.strip() for n in neighbors if n.strip()]
+    unique_contexts = "\n".join(f"- {n}" for n in cleaned) if cleaned else _COI_NO_NEIGHBORS
     return _COI_PROMPT.format(
         question=question.strip(),
         claim=claim.strip(),
@@ -396,7 +396,10 @@ def coi_prompt(question: str, claim: str, neighbors: list[str]) -> str:
 
 def layer_prompt(child_summaries: list[str], claim: str) -> str:
     """Prompt 5 (tóm tắt theo tầng từ ngoài vào trong và khi nén cụm KMeans)."""
-    context_summaries = "\n".join(f"- {s.strip()}" for s in child_summaries)
+    cleaned = [s.strip() for s in child_summaries if s.strip()]
+    if not cleaned:
+        raise ValueError("child_summaries không được rỗng")
+    context_summaries = "\n".join(f"- {s}" for s in cleaned)
     return _LAYER_PROMPT.format(
         context_summaries=context_summaries,
         claims=claim.strip(),
