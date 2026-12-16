@@ -10,7 +10,7 @@ import json
 from scripts.notebook_utils import REPO, Notebook
 
 OUT = REPO / "notebooks" / "04_claims.ipynb"
-EMBEDDED = ("src/data.py", "src/llm.py", "src/prompts.py", "src/claims/__init__.py", "src/claims/parse.py",
+EMBEDDED = ("src/data.py", "src/llm.py", "src/prompts.py", "src/claims/parse.py",
             "src/claims/pipeline.py", "scripts/run_claims.py")
 DATA_FILES = ("chunks.jsonl", "val_100.jsonl", "test_400.jsonl", "retrieved_val.jsonl", "retrieved_test.jsonl",
               "runs/rerank_val.jsonl", "runs/rerank_test.jsonl")
@@ -49,7 +49,7 @@ for _p in site.getsitepackages():
     site.addsitedir(_p)  # nạp .pth của cutlass, khỏi phải restart
 import cutlass
 !mkdir -p /kaggle/working/src/claims /kaggle/working/scripts /kaggle/working/outputs
-!touch /kaggle/working/src/__init__.py /kaggle/working/scripts/__init__.py
+!touch /kaggle/working/src/__init__.py /kaggle/working/src/claims/__init__.py /kaggle/working/scripts/__init__.py  # file rỗng: %%writefile không nhận ô rỗng
 %cd /kaggle/working
 """)
     nb.md("## Code từ repo")
