@@ -125,3 +125,23 @@ def test_launch_workers_real_subprocesses(tmp_path):
     bad = job | {"step": "s1", "items": ["x"], "data_dir": str(tmp_path / "khong_co")}
     with pytest.raises(SystemExit, match="1/2 worker lỗi"):
         R._launch_workers([job, bad], ["0", "1"], tmp_path / "w2" / "s1")
+
+
+def test_combined_s12_workers_cover_both_steps(setup):
+    # Như main() khi chạy cả s1 s2 trên nhiều GPU: một lượt worker "s12" chia theo đoạn, rồi S1, S2 chỉ đọc cache
+    tmp_path, data, chunks = setup
+    single = LLM(cache_path=tmp_path / "single.sqlite", backend=fake_backend)
+    R.run_s1(single, chunks, ["T", "noT"], tmp_path / "single")
+    R.run_s2(single, chunks, ["T", "noT"], tmp_path / "single")
+
+    cache, seen = tmp_path / "s12.sqlite", []
+    parent = LLM(cache_path=cache, cache_only=True)
+    _, speed = R.measure(parent, "S1+S2", lambda: _parallel(tmp_path, data, cache, 2, seen)(
+        "s12", [c["chunk_id"] for c in chunks]))
+    rep1 = R.run_s1(parent, chunks, ["T", "noT"], tmp_path / "s12")  # không còn gọi model: thiếu là CacheMiss
+    rep2 = R.run_s2(parent, chunks, ["T", "noT"], tmp_path / "s12")
+    for name in ("claims_T.jsonl", "claims_noT.jsonl", "triples.jsonl"):
+        assert read_jsonl(tmp_path / "s12" / name) == read_jsonl(tmp_path / "single" / name)
+    assert [s for s, _ in seen] == ["s12", "s12"]
+    assert speed["new_calls"] > 20 and rep1["speed"]["new_calls"] == 0 and rep2["speed"]["new_calls"] == 0
+    assert rep2["by_source"]["rule"] == 5

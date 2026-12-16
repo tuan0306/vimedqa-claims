@@ -79,13 +79,21 @@ if old_claims:
     print("Dùng lại claim, triple, vector của lần trước ở", os.path.dirname(old_claims[0]))
 """)
     nb.code(r"""
+PROGRESS = re.compile(r"it/s\]|s/it\]|\d+/\d+ \[")
+
 def run(args, log):
-    # Chạy một lệnh, ghi đủ log ra file, in phần cuối; lỗi thì in Traceback đầu tiên và dừng notebook
+    # Chạy một lệnh, ghi đủ log ra file và in ngay các dòng log (trừ thanh tiến độ) để xem được lúc đang chạy;
+    # lỗi thì in Traceback đầu tiên và dừng notebook. Log của worker nhiều GPU nằm ở outputs/claims/workers/.
     print("$", " ".join(args), flush=True)
     with open(log, "w", encoding="utf-8") as f:
-        rc = subprocess.run(args, stdout=f, stderr=subprocess.STDOUT).returncode
-    lines = [l for l in open(log, encoding="utf-8", errors="replace") if not re.search(r"it/s\]|s/it\]", l)]
-    print("".join(lines[-30:]))
+        proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                errors="replace")
+        for line in proc.stdout:
+            f.write(line)
+            if " INFO: " in line or " WARNING: " in line or " ERROR: " in line:
+                print(line, end="", flush=True)
+        rc = proc.wait()
+    lines = [l for l in open(log, encoding="utf-8", errors="replace") if not PROGRESS.search(l)]
     if rc:
         text = "".join(lines)
         i = text.find("Traceback")

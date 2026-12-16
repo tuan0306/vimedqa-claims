@@ -7,8 +7,9 @@
 
 S3 phải chạy ở tiến trình riêng: vLLM giữ khoảng 90% VRAM tới khi tiến trình kết thúc.
 
-Nhiều GPU (--gpus auto, mặc định): S1, S2 chia việc cho mỗi GPU một tiến trình vLLM (CUDA_VISIBLE_DEVICES riêng):
-S1 chia theo đoạn, S2 chia theo claim. Worker chỉ sinh output và ghi vào cache SQLite dùng chung (chế độ WAL); sau đó
+Nhiều GPU (--gpus auto, mặc định): S1, S2 chia việc cho mỗi GPU một tiến trình vLLM (CUDA_VISIBLE_DEVICES riêng).
+Chạy cả s1 s2: chia theo đoạn, mỗi worker làm S1 rồi S2 trên claim của các đoạn của nó, để mỗi GPU chỉ khởi động vLLM
+một lần (khoảng 2–3,5 phút trên T4). Chỉ s1: chia theo đoạn; chỉ s2: chia theo claim. Worker chỉ sinh output và ghi vào cache SQLite dùng chung (chế độ WAL); sau đó
 tiến trình chính đọc lại toàn bộ từ cache (cache_only) để dựng kết quả, ghi file và báo cáo. Vì vậy chỉ một nơi ghi
 file, và output là đúng nội dung cache, như mọi lượt chạy khác. Một GPU hoặc không có GPU: chạy trong tiến trình chính.
 
@@ -140,9 +141,18 @@ def run_worker(job_path: Path) -> None:
 
     job = json.loads(job_path.read_text(encoding="utf-8"))
     llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN)
-    if job["step"] == "s1":
+    if job["step"] in ("s1", "s12"):
         chunk_of = {c["chunk_id"]: c for c in read_jsonl(Path(job["data_dir"]) / "chunks.jsonl")}
-        extract_claims(llm, [chunk_of[c] for c in job["items"]], tuple(job["variants"]))
+        chunks = [chunk_of[c] for c in job["items"]]
+        res = extract_claims(llm, chunks, tuple(job["variants"]))
+        if job["step"] == "s12":
+            # Sinh output cho claim của các đoạn của worker; tiến trình chính dựng triple (cả luật cuối) từ cache
+            keyword_of: dict[str, str] = {}
+            for v in job["variants"]:
+                for c in chunks:
+                    for t in res[v][c["chunk_id"]]["claims"]:
+                        keyword_of.setdefault(t, c["keyword"])
+            extract_triples(llm, list(keyword_of), keyword_of)
     else:
         keyword_of = dict(job["items"])
         extract_triples(llm, list(keyword_of), keyword_of)
@@ -359,11 +369,15 @@ def main() -> None:
                  f"chia {len(gpus)} worker" if parallel else "chạy trong tiến trình chính")
         # Có worker thì tiến trình chính chỉ đọc cache: mọi output đều do worker sinh
         llm = LLM(cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN)
+        if parallel and {"s1", "s2"} <= set(args.steps):
+            # Một lượt worker cho cả S1 và S2; tốc độ ghi ở s12_speed, S1 và S2 sau đó chỉ đọc cache
+            _, report["s12_speed"] = measure(llm, "S1+S2 (worker)", lambda: parallel("s12", chunk_ids))
+            parallel = None
         if "s1" in args.steps:
             report["s1"] = run_s1(llm, chunks, args.variants, claims_dir, parallel)
         if "s2" in args.steps:
             report["s2"] = run_s2(llm, chunks, args.variants, claims_dir, parallel)
-        report["gpus"] = len(gpus) if parallel else min(len(gpus), 1)
+        report["gpus"] = len(gpus)
         log.info("Cache: %s", llm.usage())
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
