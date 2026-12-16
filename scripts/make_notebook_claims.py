@@ -27,7 +27,9 @@ S1 tách claim theo đoạn (Prompt 1 + một lượt Prompt 2, cả bản T và
 
 **Chuẩn bị:** gắn Kaggle Dataset `nddttt/vimedqa-data` (Add Input). Nếu có `llm_cache.sqlite` hay thư mục `claims/` của lần chạy trước trong một dataset đã gắn thì notebook dùng lại.
 
-**Chạy:** Accelerator **GPU T4**, Internet **On** → **Save Version → Save & Run All**. Mặc định: 20 câu val (seed 42, cùng 20 câu với `run_baseline --limit 20`), top-5 và top-10, cả hai bản prompt. Đây là lượt cho mốc 17/12.
+**Chạy:** Accelerator **GPU T4 x2**, Internet **On** → **Save Version → Save & Run All**. Mặc định: 20 câu val (seed 42, cùng 20 câu với `run_baseline --limit 20`), top-5 và top-10, cả hai bản prompt. Đây là lượt cho mốc 17/12.
+
+**Nhiều GPU:** S1, S2 tự dùng mọi GPU thấy được (`--gpus auto`): mỗi GPU một tiến trình vLLM, chia đoạn (S1) hoặc claim (S2), cùng ghi vào một cache; tiến trình chính đọc lại cache để ghi kết quả. S3 nhỏ, chạy một GPU.
 
 **Xong thì:** tải `claims_outputs.zip` ở tab Output. **Nếu lỗi:** ô lỗi in đoạn `Traceback` đầu tiên; đủ log ở `outputs/*.log`.
 
@@ -51,6 +53,7 @@ import cutlass
 !mkdir -p /kaggle/working/src/claims /kaggle/working/scripts /kaggle/working/outputs
 !touch /kaggle/working/src/__init__.py /kaggle/working/src/claims/__init__.py /kaggle/working/scripts/__init__.py  # file rỗng: %%writefile không nhận ô rỗng
 %cd /kaggle/working
+!nvidia-smi -L
 """)
     nb.md("## Code từ repo")
     for rel in EMBEDDED:

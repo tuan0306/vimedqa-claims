@@ -7,6 +7,11 @@
 
 S3 phải chạy ở tiến trình riêng: vLLM giữ khoảng 90% VRAM tới khi tiến trình kết thúc.
 
+Nhiều GPU (--gpus auto, mặc định): S1, S2 chia việc cho mỗi GPU một tiến trình vLLM (CUDA_VISIBLE_DEVICES riêng):
+S1 chia theo đoạn, S2 chia theo claim. Worker chỉ sinh output và ghi vào cache SQLite dùng chung (chế độ WAL); sau đó
+tiến trình chính đọc lại toàn bộ từ cache (cache_only) để dựng kết quả, ghi file và báo cáo. Vì vậy chỉ một nơi ghi
+file, và output là đúng nội dung cache, như mọi lượt chạy khác. Một GPU hoặc không có GPU: chạy trong tiến trình chính.
+
 Đoạn đầu vào (bắt buộc dùng chung với baseline, để so sánh công bằng):
     --top 5:  <data-dir>/retrieved_<split>.jsonl           (B2)
     --top 10: 10 đoạn đầu của <data-dir>/runs/rerank_<split>.jsonl  (B2-10)
@@ -27,8 +32,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import random
 import statistics
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -83,9 +91,70 @@ def upsert(path: Path, rows: list[dict], key: str) -> int:
     return write_jsonl(merged.values(), path)
 
 
-def measure(llm, step: str, fn):
-    """Chạy fn, trả về (kết quả, số đo tốc độ). Token tính trên các lời gọi mới sinh (không tính phần lấy từ cache)."""
+def detect_gpus() -> list[str]:
+    """Mã các GPU dùng được: theo CUDA_VISIBLE_DEVICES nếu đã đặt, không thì theo nvidia-smi. Không gọi torch, để tiến
+    trình chính không chiếm bộ nhớ GPU của worker."""
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if vis is not None:
+        return [x.strip() for x in vis.split(",") if x.strip() and x.strip() != "-1"]
+    try:
+        out = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    return [str(i) for i, line in enumerate(l for l in out.splitlines() if l.startswith("GPU "))]
+
+
+def shard(items: list, n: int) -> list[list]:
+    """Chia đều theo kiểu xen kẽ (phần tử i vào phần i mod n), bỏ phần rỗng."""
+    return [part for part in (items[i::n] for i in range(n)) if part]
+
+
+def _launch_workers(jobs: list[dict], gpus: list[str], log_prefix: Path) -> None:
+    """Chạy mỗi việc ở một tiến trình riêng trên một GPU, chờ tất cả; tiến trình nào lỗi thì dừng, in cuối log của nó."""
+    log_prefix.parent.mkdir(parents=True, exist_ok=True)
+    procs = []
+    for i, (job, gpu) in enumerate(zip(jobs, gpus)):
+        job_path, log_path = Path(f"{log_prefix}_w{i}.json"), Path(f"{log_prefix}_w{i}.log")
+        job_path.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+        log_f = log_path.open("w", encoding="utf-8")
+        env = os.environ | {"CUDA_VISIBLE_DEVICES": gpu}
+        cmd = [sys.executable, "-m", "scripts.run_claims", "--worker", str(job_path)]
+        procs.append((subprocess.Popen(cmd, env=env, stdout=log_f, stderr=subprocess.STDOUT), log_f, log_path))
+        log.info("Worker %d trên GPU %s: %d việc, log ở %s", i, gpu, len(job["items"]), log_path)
+    failed = []
+    for proc, log_f, log_path in procs:
+        rc = proc.wait()
+        log_f.close()
+        if rc:
+            failed.append((rc, log_path))
+    for rc, log_path in failed:
+        tail = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
+        log.error("Worker lỗi (mã %d), cuối %s:\n%s", rc, log_path, tail)
+    if failed:
+        raise SystemExit(f"{len(failed)}/{len(procs)} worker lỗi; phần đã sinh vẫn nằm trong cache, chạy lại để tiếp")
+
+
+def run_worker(job_path: Path) -> None:
+    """Một worker: sinh output cho phần việc của mình bằng vLLM, ghi vào cache chung. Không ghi file kết quả."""
+    from src.llm import LLM
+
+    job = json.loads(job_path.read_text(encoding="utf-8"))
+    llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN)
+    if job["step"] == "s1":
+        chunk_of = {c["chunk_id"]: c for c in read_jsonl(Path(job["data_dir"]) / "chunks.jsonl")}
+        extract_claims(llm, [chunk_of[c] for c in job["items"]], tuple(job["variants"]))
+    else:
+        keyword_of = dict(job["items"])
+        extract_triples(llm, list(keyword_of), keyword_of)
+    log.info("Worker xong %s: %d việc. Cache: %s", job["step"], len(job["items"]), llm.usage())
+
+
+def measure(llm, step: str, fn, warm=None):
+    """Chạy fn, trả về (kết quả, số đo tốc độ). Token tính trên các lời gọi mới sinh (không tính phần lấy từ cache).
+    warm: nếu có, chạy trước fn để sinh output song song (worker); thời gian và token tính cả phần này."""
     before, t0 = llm.usage(), time.time()
+    if warm:
+        warm()
     res = fn()
     sec, after = time.time() - t0, llm.usage()
     new = {k: after[k] - before[k] for k in after}
@@ -97,8 +166,10 @@ def measure(llm, step: str, fn):
     return res, speed
 
 
-def run_s1(llm, chunks: list[dict], variants: list[str], claims_dir: Path) -> dict:
-    res, speed = measure(llm, "S1", lambda: extract_claims(llm, chunks, tuple(variants)))
+def run_s1(llm, chunks: list[dict], variants: list[str], claims_dir: Path, parallel=None) -> dict:
+    """parallel: None (một tiến trình) hoặc hàm (step, items) -> None chạy worker trên nhiều GPU trước khi đọc cache."""
+    warm = parallel and (lambda: parallel("s1", [c["chunk_id"] for c in chunks]))
+    res, speed = measure(llm, "S1", lambda: extract_claims(llm, chunks, tuple(variants)), warm)
     kw_of = {c["chunk_id"]: c["keyword"] for c in chunks}
     report = {"speed": speed}
     for v in variants:
@@ -119,21 +190,22 @@ def run_s1(llm, chunks: list[dict], variants: list[str], claims_dir: Path) -> di
     return report
 
 
-def run_s2(llm, chunks: list[dict], variants: list[str], claims_dir: Path) -> dict:
+def run_s2(llm, chunks: list[dict], variants: list[str], claims_dir: Path, parallel=None) -> dict:
     keyword_of: dict[str, str] = {}
     for v in variants:
         claims_of = load_claims(claims_dir, v, [c["chunk_id"] for c in chunks])
         for c in chunks:  # keyword của đoạn nguồn đầu tiên (thứ tự đoạn của lượt chạy, rồi T trước không-T)
             for t in claims_of[c["chunk_id"]]["claims"]:
                 keyword_of.setdefault(t, c["keyword"])
-    res, speed = measure(llm, "S2", lambda: extract_triples(llm, list(keyword_of), keyword_of))
+    warm = parallel and (lambda: parallel("s2", list(keyword_of.items())))
+    res, speed = measure(llm, "S2", lambda: extract_triples(llm, list(keyword_of), keyword_of), warm)
     by_source = {s: sum(r["source"] == s for r in res.values()) for s in TRIPLE_SOURCES}
     report = {"speed": speed, "claims": len(res), "by_source": by_source,
               "fallback_share": round(1 - by_source["p6"] / len(res), 4) if res else None}
     rows = upsert(claims_dir / "triples.jsonl", list(res.values()), "claim")
     log.info("S2: %s (file có %d claim)", report, rows)
     if report["fallback_share"] and report["fallback_share"] > 0.10:
-        log.warning("Hơn 10%% claim phải xuống fallback: xem lại Prompt 6 trên val (README GĐ2, mục Rủi ro)")
+        log.warning("Hơn 10% claim phải xuống fallback: xem lại Prompt 6 trên val (README GĐ2, mục Rủi ro)")
     return report
 
 
@@ -240,7 +312,13 @@ def main() -> None:
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu lấy ngẫu nhiên (seed 42, giống run_baseline).")
     p.add_argument("--cache-only", action="store_true", help="Không gọi model; thiếu cache thì báo lỗi (dùng ở local).")
     p.add_argument("--batch-size", type=int, default=64, help="Cỡ lô của bge-m3 và reranker (S3).")
+    p.add_argument("--gpus", default="auto",
+                   help="Số GPU cho S1, S2: auto (mọi GPU thấy được) hoặc một số; 1 = chạy trong tiến trình chính.")
+    p.add_argument("--worker", type=Path, help=argparse.SUPPRESS)  # nội bộ: một worker của --gpus
     args = p.parse_args()
+    if args.worker:
+        run_worker(args.worker)
+        return
     if "s3" in args.steps and len(args.steps) > 1:
         p.error("s3 chạy ở tiến trình riêng (vLLM giữ VRAM tới khi tiến trình kết thúc): gọi lại với --steps s3")
 
@@ -264,11 +342,28 @@ def main() -> None:
 
         chunk_of = {c["chunk_id"]: c for c in read_jsonl(args.data_dir / "chunks.jsonl")}
         chunks = [chunk_of[c] for c in chunk_ids]
-        llm = LLM(cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN)
+        gpus = [] if args.cache_only else detect_gpus()
+        if args.gpus != "auto":
+            if not args.gpus.isdigit() or int(args.gpus) < 1:
+                p.error("--gpus phải là auto hoặc số nguyên >= 1")
+            gpus = gpus[: int(args.gpus)]
+        parallel = None
+        if len(gpus) > 1:
+            def parallel(step, items):  # noqa: E306
+                parts = shard(items, len(gpus))
+                jobs = [{"step": step, "items": part, "variants": args.variants, "cache": str(args.cache),
+                         "data_dir": str(args.data_dir)} for part in parts]
+                _launch_workers(jobs, gpus[: len(parts)],
+                                claims_dir / "workers" / f"{step}_{args.split}_k{args.top}{suffix}")
+        log.info("GPU thấy được: %s -> %s", gpus or "không có",
+                 f"chia {len(gpus)} worker" if parallel else "chạy trong tiến trình chính")
+        # Có worker thì tiến trình chính chỉ đọc cache: mọi output đều do worker sinh
+        llm = LLM(cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN)
         if "s1" in args.steps:
-            report["s1"] = run_s1(llm, chunks, args.variants, claims_dir)
+            report["s1"] = run_s1(llm, chunks, args.variants, claims_dir, parallel)
         if "s2" in args.steps:
-            report["s2"] = run_s2(llm, chunks, args.variants, claims_dir)
+            report["s2"] = run_s2(llm, chunks, args.variants, claims_dir, parallel)
+        report["gpus"] = len(gpus) if parallel else min(len(gpus), 1)
         log.info("Cache: %s", llm.usage())
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
