@@ -33,7 +33,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(mes
 log = logging.getLogger(__name__)
 
 MIN_INTERVAL = 60 / 15 + 0.1  # 15 RPM; dư 0,1 giây để mọi cửa sổ 60 giây có tối đa 15 lần gọi
-MAX_TRANSIENT = 5  # một prompt lỗi tạm thời liên tiếp chừng này lần thì dừng lượt chạy (API có vấn đề)
+MAX_TRANSIENT = 10  # một prompt lỗi tạm thời liên tiếp chừng này lần thì dừng lượt chạy; 503 khoảng 1/3 lần gọi (16/12), với 5 thì chấm 360 lô dễ bị dừng giữa chừng
 EMPTY = {"ly_do": "câu trả lời rỗng", "nhan": "SAI", "thuc_the": "KHONG_NEU", "noi_dung": "SAI"}
 
 
