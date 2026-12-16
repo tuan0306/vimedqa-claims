@@ -83,3 +83,10 @@ def test_fix_cjk_picks_first_clean_sample_else_cuts():
     assert seen == [[[{"role": "user", "content": "b" + VI_ONLY}], [{"role": "user", "content": "c" + VI_ONLY}]]]
     assert convs[1] == [{"role": "user", "content": "b"}]  # không sửa hội thoại gốc (khóa cache vẫn theo prompt gốc)
     assert fix_cjk(convs, [("x", 1, 1)] * 3, sample) == [("x", 1, 1)] * 3 and len(seen) == 1
+
+
+def test_token_counts_from_cache(cache):
+    llm = LLM(cache_path=cache, backend=FakeBackend())
+    llm.generate(["a"], max_tokens=100)
+    assert llm.token_counts(["a", "b", "a"], max_tokens=100) == [(10, 3), None, (10, 3)]
+    assert llm.token_counts(["a"], max_tokens=200) == [None]  # khác tham số là khác khóa cache

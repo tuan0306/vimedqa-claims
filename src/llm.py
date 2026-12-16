@@ -69,10 +69,7 @@ class LLM:
         system: str = SYSTEM_PROMPT,
     ) -> list[str]:
         """Trả về câu trả lời theo đúng thứ tự prompts. Chỉ sinh những prompt chưa có trong cache."""
-        convs = [[{"role": "system", "content": system}, {"role": "user", "content": p}] for p in prompts]
-        # cjk: cách backend xử lý câu lẫn chữ CJK (xem fix_cjk); đổi cách xử lý thì phải đổi giá trị để không đọc nhầm cache cũ
-        params = {"max_tokens": max_tokens, "temperature": temperature, "cjk": "retry_vi_sample4_then_cut"}
-        keys = [self._key(c, params) for c in convs]
+        convs, params, keys = self._prepare(prompts, max_tokens, temperature, system)
 
         found = self._lookup(set(keys))
         # Prompt trùng nhau trong cùng một lần gọi chỉ sinh một lần
@@ -90,6 +87,26 @@ class LLM:
             found.update({r[0]: r[4] for r in rows})
         return [found[k] for k in keys]
 
+    def token_counts(
+        self,
+        prompts: list[str],
+        max_tokens: int = 512,
+        temperature: float = 0.0,
+        system: str = SYSTEM_PROMPT,
+    ) -> list[tuple[int, int] | None]:
+        """(số token vào, số token ra) đã lưu trong cache cho từng prompt, None nếu chưa có. Cùng tham số với generate().
+
+        Dùng để biết output nào dừng vì chạm max_tokens (bị cắt) và để đo tốc độ sinh thật.
+        """
+        _, _, keys = self._prepare(prompts, max_tokens, temperature, system)
+        found = {}
+        uniq = list(set(keys))
+        for i in range(0, len(uniq), 500):  # giới hạn số tham số của SQLite
+            chunk = uniq[i : i + 500]
+            q = f"SELECT key, in_tokens, out_tokens FROM cache WHERE key IN ({','.join('?' * len(chunk))})"
+            found.update({k: (n_in, n_out) for k, n_in, n_out in self._db.execute(q, chunk)})
+        return [found.get(k) for k in keys]
+
     def usage(self) -> dict:
         """Tổng số lời gọi và token trong cache, để báo cáo chi phí."""
         n, n_in, n_out = self._db.execute(
@@ -97,6 +114,12 @@ class LLM:
             (self.model,),
         ).fetchone()
         return {"calls": n, "in_tokens": n_in, "out_tokens": n_out}
+
+    def _prepare(self, prompts: list[str], max_tokens: int, temperature: float, system: str):
+        convs = [[{"role": "system", "content": system}, {"role": "user", "content": p}] for p in prompts]
+        # cjk: cách backend xử lý câu lẫn chữ CJK (xem fix_cjk); đổi cách xử lý thì phải đổi giá trị để không đọc nhầm cache cũ
+        params = {"max_tokens": max_tokens, "temperature": temperature, "cjk": "retry_vi_sample4_then_cut"}
+        return convs, params, [self._key(c, params) for c in convs]
 
     def _key(self, conv: Messages, params: dict) -> str:
         payload = json.dumps([self.model, conv, params], ensure_ascii=False, sort_keys=True)
