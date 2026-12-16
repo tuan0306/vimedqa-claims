@@ -5,3 +5,4 @@ numpy
 rouge-score
 pytest
 scipy
+google-genai

@@ -30,7 +30,7 @@ Quyết định chung vẫn ở `experiment_plan.md`, việc và hạn của t�
 | Câu trả lời baseline | Drive `outputs/` (val, test) và `outputs/multihop_baselines/` | B0, B1, B2, B2-10, Bstar (+ B2g trên multi-hop) |
 | Prompt trả lời dùng chung | `src/prompts.py::answer_prompt` | Mọi cấu hình CLAIMS dùng nguyên, chỉ khác ngữ cảnh |
 | Bản nháp prompt CLAIMS | `docs/prompts_draft.md` (Đ12): Prompt 1 T v2.1 và không-T, 2, 4, 5, 6, fallback 6A/6B | **Chưa nằm trong code.** Bản T v2.1 chưa chạy thử (số đo trong file là của v2) |
-| Prompt và tiêu chí judge | `docs/judge.md`, `src/prompts.py::judge_prompt` (`judge-v1`) | Chưa chạy thử trên Gemini |
+| Prompt và tiêu chí judge | `docs/judge.md`, `src/prompts.py::judge_prompt` (`judge-v2`) | Đã chạy thử 200 câu val ngày 16/12 (`docs/judge.md`) |
 | Bọc LLM + cache | `src/llm.py` (vLLM, SQLite, `fix_cjk`) | Cache là bản gốc của kết quả |
 | Tập sạch | Drive `data/qa_errors_final.json` (106 câu lỗi) | Mọi bảng báo trên cả tập đủ và tập sạch |
 
@@ -130,6 +130,7 @@ Chạy trên **cùng 20 câu val** (seed 42, như `run_baseline --limit 20`), to
 - **T hay không-T** (theo `experiment_plan.md`): Tuấn chấm tay claim của khoảng 20 đoạn (đoạn của 20 câu này, cả hai bản), xem claim có sai so với đoạn gốc, thiếu thực thể chính hay bị cắt cụt không. Thêm hai số tự động: tỉ lệ claim có nêu `keyword` của bài (chuẩn hóa NFC, chữ thường) và điểm câu trả lời Full. Lưu ý từ 13/12: hai bản khác nhau cả ở tiêu đề lẫn cách viết prompt, nên chênh lệch đo được là gộp hai yếu tố.
 - **H:** luôn giữ (gần như không tốn thêm).
 - **Cắt hay giữ:** claim kém rõ rệt hoặc Full thua B2 rõ rệt thì cắt theo thứ tự **R → A1 → ablation T**. **Không cắt A2.**
+- **Đo hình dạng đồ thị** trên 20 câu: bậc lớn nhất của nút, số claim of interest mỗi câu, số claim trong tầng 1 và độ sâu của mỗi claim of interest. Rủi ro cần xem: bản T bắt mọi claim nêu thực thể chính, nên nút của thực thể chính có thể thành nút trung tâm nối gần hết claim của bài. Khi đó mọi claim cùng bài là láng giềng của nhau, mỗi bài chỉ còn một claim of interest, và tầng 1 gồm gần hết claim của bài. Nếu thấy hiện tượng này (ví dụ đa số câu chỉ có 1–2 claim of interest), Tuấn quyết định cách xử lý trước khi chạy val 100.
 - **Đo tốc độ thật** (token vào, token ra mỗi giây; thời gian mỗi bước), rồi tính lại bảng ngân sách bên dưới.
 
 ---
