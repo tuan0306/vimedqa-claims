@@ -452,17 +452,17 @@ Ghi chú: thông tin chỉ mang tính tham khảo."""
         "Thuốc Acecyst có thể gây buồn ngủ.",
         "Thuốc Acecyst an toàn khi dùng cho phụ nữ cho con bú.",
         "Cần tham khảo ý kiến bác sĩ trước khi sử dụng thuốc Acecyst cho phụ nữ mang thai.",
-        "**Thuốc Acecyst** cần thận trọng ở người lái xe.",
+        "Thuốc Acecyst cần thận trọng ở người lái xe.",  # bỏ in đậm giữa câu
         "Thuốc Acecyst có thể tác động lên hệ thần kinh.",
         "Không tự ý dùng thuốc Acecyst khi chưa đánh giá thai phụ.",
         "Liều dùng: theo chỉ định bác sĩ.",
         "Thuốc Acecyst dùng cho người lớn.",
         "Thuốc Acecyst có dạng gói cốm.",
         "Thuốc Acecyst giúp long đờm.",
-        "**Thuốc Acecyst** gây buồn ngủ nhẹ.",
+        "Thuốc Acecyst gây buồn ngủ nhẹ.",
         "Thuốc Acecyst",
         "Thuốc Acecyst an toàn.",
-        "**Thuốc Acecyst** dùng được cho phụ nữ cho con bú.",
+        "Thuốc Acecyst dùng được cho phụ nữ cho con bú.",
         "Thuốc Acecyst chứa acetylcystein.",
         "Thuốc Acecyst cần thận trọng khi vận hành máy móc.",
     ]
@@ -615,6 +615,16 @@ def test_parse_triple_standard_and_edge_cases():
         "OBJECT: sốt"
     )
     assert parse_triple(broken_missing_first) is None
+
+
+def test_parse_fields_strip_quotes_trailing_punct_and_inline_bold():
+    # Cùng một thực thể phải ra cùng một chuỗi, để không thành nhiều nút trước khi gộp thực thể
+    assert parse_triple('SUBJECT: "thuốc A"\nPREDICATE: gây\nOBJECT: \u201cho khan\u201d.') == ("thuốc A", "gây", "ho khan")
+    assert parse_triple("SUBJECT: thuốc A\nPREDICATE: gây;\nOBJECT: nấm C. albicans.") == ("thuốc A", "gây", "nấm C. albicans")
+    assert parse_triple("SUBJECT: thuốc A\nPREDICATE: gây\nOBJECT: .") is None
+    assert parse_entities('ENTITY_1: "thuốc A"\nENTITY_2: bệnh B.') == ("thuốc A", "bệnh B")
+    assert parse_relation("PREDICATE: gây ra.") == "gây ra"
+    assert parse_claims("CLAIM: **Thuốc A** gây ho và **sốt**.\nCLAIM: Thuốc A gây ho và sốt.") == ["Thuốc A gây ho và sốt."]
 
 
 # 8. parse_entities, parse_relation, rule_triple: mỗi hàm ít nhất một ca đúng và một ca lỗi

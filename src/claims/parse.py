@@ -68,6 +68,20 @@ def _extract_value(match: re.Match[str]) -> str:
     return val
 
 
+_QUOTE_PAIRS = ('""', "“”", "''", "``")
+
+
+def _clean_field(val: str) -> str:
+    """Làm sạch một trường triple/thực thể: bỏ ngoặc bọc cả giá trị và dấu câu cuối, để cùng một thực thể
+    không thành nhiều nút ("thuốc A" / thuốc A / thuốc A.) trước khi gộp thực thể."""
+    val = val.strip().rstrip(".;,").strip()  # dấu chấm có thể nằm ngoài ngoặc: "ho khan".
+    for pair in _QUOTE_PAIRS:
+        if len(val) >= 2 and val[0] == pair[0] and val[-1] == pair[1] and pair[0] not in val[1:-1]:
+            val = val[1:-1].strip()
+            break
+    return val.rstrip(".;,").strip()
+
+
 def chunk_body(chunk: dict) -> str:
     """Tách phần thân đoạn, bỏ tiền tố tiêu đề mà `src/data.py::_format_chunk_text` đã ghép."""
     header_parts = [p for p in (chunk["heading"], chunk["section_title"]) if p]
@@ -87,7 +101,7 @@ def parse_claims(output: str) -> list[str]:
         m = _CLAIM_RE.match(_strip_line_wrapper(line))
         if not m:
             continue
-        val = _extract_value(m)
+        val = _extract_value(m).replace("**", "").strip()  # in đậm giữa câu làm lệch so trùng và vector claim
         if val and val not in seen:
             seen.add(val)
             claims.append(val)
@@ -109,7 +123,7 @@ def parse_triple(output: str) -> tuple[str, str, str] | None:
         key = m.group("key").upper()
         if key in fields:
             break
-        fields[key] = _extract_value(m)
+        fields[key] = _clean_field(_extract_value(m))
     if len(fields) < 3:
         return None
     subj, pred, obj = fields["SUBJECT"], fields["PREDICATE"], fields["OBJECT"]
@@ -127,7 +141,7 @@ def parse_entities(output: str) -> tuple[str, str] | None:
             continue
         idx = int(m.group("idx"))
         if idx not in entities:
-            entities[idx] = _extract_value(m)
+            entities[idx] = _clean_field(_extract_value(m))
     if len(entities) < 2:
         return None
     first_two = [val for _, val in sorted(entities.items())[:2]]
@@ -142,7 +156,7 @@ def parse_relation(output: str) -> str | None:
         m = _PREDICATE_RE.match(_strip_line_wrapper(line))
         if not m:
             continue
-        val = _extract_value(m)
+        val = _clean_field(_extract_value(m))
         if val:
             return val
     return None
