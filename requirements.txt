@@ -4,3 +4,4 @@ bm25s
 numpy
 rouge-score
 pytest
+google-genai

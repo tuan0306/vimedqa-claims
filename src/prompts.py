@@ -50,7 +50,7 @@ def answer_prompt(question: str, context: str | None) -> str:
 
 # --- LLM-judge (Gemini 3.5 Flash-Lite). Tiêu chí và lý do: docs/judge.md. Đổi bất kỳ chữ nào dưới đây thì tăng
 # JUDGE_VERSION, vì khóa cache của nhãn gồm phiên bản này.
-JUDGE_VERSION = "judge-v1"
+JUDGE_VERSION = "judge-v2"
 JUDGE_LABELS = ("DUNG", "MOT_PHAN", "SAI")  # ĐÚNG / MỘT PHẦN / SAI; mã ASCII để đọc JSON không lệch dấu
 ENTITY_VALUES = ("DUNG", "SAI", "KHONG_NEU")
 
@@ -58,10 +58,10 @@ _JUDGE_RULES = """Bạn chấm câu trả lời cho câu hỏi y khoa tiếng Vi
 
 Nguyên tắc:
 1. Đáp án mẫu là chuẩn. Không dùng hiểu biết riêng để chấm đúng một câu trả lời khác đáp án mẫu, kể cả khi nó có thể đúng về y khoa.
-2. Ý chính là thông tin trực tiếp trả lời câu hỏi (tên chất, tên bệnh, nguyên nhân, cách xử trí, thời điểm, con số). Lời giải thích thêm và ví dụ minh họa trong đáp án mẫu không phải ý chính.
+2. Ý chính là thông tin trực tiếp trả lời câu hỏi (tên chất, tên bệnh, nguyên nhân, cách xử trí, thời điểm, con số). Lời giải thích thêm và ví dụ minh họa trong đáp án mẫu không phải ý chính. Đọc hết câu trả lời: ý chính đúng nằm ở câu nào cũng được tính, kể cả khi câu đầu nói ý khác.
 3. Chấp nhận diễn đạt khác, từ đồng nghĩa, tên tương đương (tên thông dụng, tên khoa học, viết tắt), và cách nói cụ thể hơn nhưng phù hợp với đáp án mẫu.
-4. Không xét độ dài, văn phong, chính tả. Thông tin thêm không bị trừ, trừ khi mâu thuẫn với đáp án mẫu.
-5. Câu hỏi hỏi một danh sách (các triệu chứng, các nguyên nhân...): câu trả lời chỉ cần nêu đúng khoảng một nửa số mục của đáp án mẫu trở lên, vì câu trả lời bị giới hạn 1–3 câu. Mục thêm không có trong đáp án mẫu không bị trừ.
+4. Không xét độ dài, văn phong, chính tả. Thông tin thêm không bị trừ, kể cả khi bạn cho là nó sai về y khoa; chỉ trừ khi nó mâu thuẫn trực tiếp với đáp án mẫu.
+5. Câu hỏi hỏi một danh sách (các triệu chứng, các nguyên nhân...): đếm số mục n của đáp án mẫu và số mục k của câu trả lời khớp với chúng. DUNG nếu k ≥ n/2 (ví dụ n = 5 thì cần k ≥ 3), vì câu trả lời bị giới hạn 1–3 câu; MOT_PHAN nếu k ≥ 1 nhưng k < n/2; SAI nếu k = 0. Mục thêm không có trong đáp án mẫu không bị trừ và không được đếm vào k. Với câu hỏi danh sách, ly_do ghi rõ k/n.
 6. Câu hỏi hỏi một đối tượng cụ thể (một thành phần, một bệnh, một chất): nếu câu trả lời nêu đối tượng đúng kèm thêm đối tượng khác như cũng là đáp án, thì là MOT_PHAN.
 7. Chấm từng mục độc lập, không so các câu trả lời với nhau.
 
@@ -73,6 +73,7 @@ Nhãn:
 _JUDGE_EXAMPLES = """Ví dụ minh họa (không thuộc dữ liệu cần chấm):
 - Câu hỏi: Paracetamol thuộc nhóm thuốc nào? | Đáp án mẫu: Thuốc giảm đau, hạ sốt. | Câu trả lời: Đây là thuốc hạ sốt và giảm đau thông dụng. -> DUNG (diễn đạt khác, đủ ý).
 - Câu hỏi: Thiếu sắt kéo dài gây ra điều gì? | Đáp án mẫu: Gây thiếu máu. | Câu trả lời: Gây thiếu máu thiếu sắt, khiến mệt mỏi, da xanh. -> DUNG (cụ thể hơn nhưng phù hợp).
+- Câu hỏi: Ai có nguy cơ cao bị loãng xương? | Đáp án mẫu: Phụ nữ sau mãn kinh, người cao tuổi, người hút thuốc, người ít vận động. | Câu trả lời: Người cao tuổi và người bị bệnh thận. -> MOT_PHAN (khớp 1/4 mục, dưới một nửa).
 - Câu hỏi: Thành phần nào trong thuốc cảm X gây buồn ngủ? | Đáp án mẫu: Chlorpheniramin. | Câu trả lời: Chlorpheniramin và paracetamol gây buồn ngủ. -> MOT_PHAN (nguyên tắc 6).
 - Câu hỏi: Nên làm gì trước khi dùng thực phẩm chức năng Y để giảm cân? | Đáp án mẫu: Hỏi ý kiến bác sĩ hoặc chuyên gia dinh dưỡng. | Câu trả lời: Nên tìm hiểu kỹ tác dụng phụ của Y. -> SAI (ý chính khác).
 - Câu hỏi: Vitamin D giúp hấp thu chất gì? | Đáp án mẫu: Canxi. | Câu trả lời: Không có thông tin để trả lời. -> SAI."""

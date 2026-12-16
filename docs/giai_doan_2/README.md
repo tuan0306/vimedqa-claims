@@ -30,7 +30,7 @@ Quyết định chung vẫn ở `experiment_plan.md`, việc và hạn của t�
 | Câu trả lời baseline | Drive `outputs/` (val, test) và `outputs/multihop_baselines/` | B0, B1, B2, B2-10, Bstar (+ B2g trên multi-hop) |
 | Prompt trả lời dùng chung | `src/prompts.py::answer_prompt` | Mọi cấu hình CLAIMS dùng nguyên, chỉ khác ngữ cảnh |
 | Bản nháp prompt CLAIMS | `docs/prompts_draft.md` (Đ12): Prompt 1 T v2.1 và không-T, 2, 4, 5, 6, fallback 6A/6B | **Chưa nằm trong code.** Bản T v2.1 chưa chạy thử (số đo trong file là của v2) |
-| Prompt và tiêu chí judge | `docs/judge.md`, `src/prompts.py::judge_prompt` (`judge-v1`) | Chưa chạy thử trên Gemini |
+| Prompt và tiêu chí judge | `docs/judge.md`, `src/prompts.py::judge_prompt` (`judge-v2`) | Đã chạy thử 200 câu val ngày 16/12 (`docs/judge.md`) |
 | Bọc LLM + cache | `src/llm.py` (vLLM, SQLite, `fix_cjk`) | Cache là bản gốc của kết quả |
 | Tập sạch | Drive `data/qa_errors_final.json` (106 câu lỗi) | Mọi bảng báo trên cả tập đủ và tập sạch |
 
