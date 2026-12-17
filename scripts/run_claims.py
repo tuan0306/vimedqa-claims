@@ -568,7 +568,8 @@ def run_s49(questions: list[dict], args, gpus: list[str], suffix: str, claims_di
     common = {"split": args.split, "top": args.top, "variants": args.variants, "configs": args.configs,
               "suffix": suffix, "data_dir": str(args.data_dir), "claims_dir": str(claims_dir), "coi_rank": args.coi_rank}
     if len(gpus) > 1:
-        prefix = claims_dir / "workers" / f"s49_{args.split}_k{args.top}{suffix}_{args.coi_rank}"
+        # Tên file phần/log của worker phân biệt mọi tham số của lượt (v11: lượt noT ghi đè log worker của lượt T)
+        prefix = claims_dir / "workers" / f"s49_{args.split}_k{args.top}{suffix}_{'_'.join(args.variants)}_{args.coi_rank}"
         jobs = [{"step": "s49", "items": part, "cache": str(args.cache), "out": f"{prefix}_w{i}.parts.jsonl", **common}
                 for i, part in enumerate(shard(qids, len(gpus)))]
         t0 = time.time()

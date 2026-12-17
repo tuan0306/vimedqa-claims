@@ -112,16 +112,19 @@ def args_for(top, steps, variants=VARIANTS):
     return a + (["--limit", str(LIMIT)] if LIMIT else [])
 
 suffix = f"_n{LIMIT}" if LIMIT else ""  # cùng quy ước tên file với run_claims.py
+
+def variants_for(top):  # S1–S3 chỉ cho bản prompt mà S4–S9 của top này dùng (v11 tách thừa noT cho top-10)
+    return [v for v in VARIANTS if any(t == top and var == v for t, var, _, _ in S49_RUNS)]
 """)
     nb.md("## 2. S1–S2 (vLLM): tách claim và triple")
     nb.code(r"""
 for top in TOPS if RUN_S12 else []:
-    run(args_for(top, ["s1", "s2"]), f"outputs/run_s12_{SPLIT}_k{top}{suffix}.log")
+    run(args_for(top, ["s1", "s2"], variants_for(top)), f"outputs/run_s12_{SPLIT}_k{top}{suffix}.log")
 """)
     nb.md("## 3. S3 (bge-m3, reranker): tiến trình riêng, sau khi vLLM đã giải phóng GPU")
     nb.code(r"""
 for top in TOPS if RUN_S3 else []:
-    run(args_for(top, ["s3"]), f"outputs/run_s3_{SPLIT}_k{top}{suffix}.log")
+    run(args_for(top, ["s3"], variants_for(top)), f"outputs/run_s3_{SPLIT}_k{top}{suffix}.log")
 """)
     nb.md("## 4. S4–S9 (vLLM + bge-m3 + reranker): đồ thị, tóm tắt, câu trả lời")
     nb.code(r"""

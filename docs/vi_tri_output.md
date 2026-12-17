@@ -1,0 +1,42 @@
+# Vị trí output các lượt chạy
+
+Cập nhật sau **mỗi** lượt chạy: ghi đường dẫn, ngày, phiên bản Kaggle/commit, và trạng thái (dùng được / thay thế bởi lượt nào).
+`outputs/` và `data/` nằm trong `.gitignore`, nên bản dùng chung của nhóm ở Drive `NLP-final/outputs/` và `NLP-final/data/`.
+
+## Nơi lưu
+
+| Nơi | Nội dung |
+|---|---|
+| Máy Tuấn: `NLP-finalterm/outputs/` | Bản làm việc của mọi output (câu trả lời, đồ thị, judge, cache) |
+| Drive `NLP-final/outputs/` | Bản dùng chung cho nhóm, đưa lên sau mỗi mốc |
+| Kaggle kernel `nddttt/vimedqa-04-claims` | Notebook CLAIMS (`notebooks/04_claims.ipynb`); output mỗi version tải bằng `kaggle kernels output nddttt/vimedqa-04-claims -p <thư mục>` |
+| Kaggle dataset `nddttt/vimedqa-claims-cache` (riêng tư) | Cache LLM (`llm_cache.sqlite`) và `claims/` (claim, triple, vector, question_claims, báo cáo) của lượt CLAIMS mới nhất; gắn vào notebook để lượt sau dùng lại |
+| Kaggle dataset `nddttt/vimedqa-data` (riêng tư) | `data/` đầu vào: câu hỏi, đoạn, xếp hạng truy xuất |
+
+## Cấu trúc trong `outputs/`
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `<cấu hình>_<split>[_n20].jsonl` | Câu trả lời (trường như baseline). `_n20` = chạy thử 20 câu val |
+| `graphs/<cấu hình>_<split>[_n20].jsonl` | File đồ thị của A2, Full, Full-q, Full-noT, Full-10 (định dạng `docs/giai_doan_2/P10_graph.md`) |
+| `judge/<cấu hình>_<split>[_n20].jsonl` | Nhãn judge (DUNG / MOT_PHAN / SAI) mỗi câu |
+| `judge_cache.sqlite` | Cache judge (khóa: câu, câu trả lời, phiên bản prompt), dùng lại giữa mọi lượt |
+| `llm_cache.sqlite` | Cache Qwen của baseline (cache CLAIMS ở dataset Kaggle) |
+| `claims_val/` | Báo cáo S1–S9 (`report_val_k{5,10}.json`) và tín hiệu R (`r_signals_*_val.jsonl`) của val 100 |
+| `logs_v11/` | Log Kaggle v11 (val 100), kể cả log worker |
+| `claims_val_n20/` | Báo cáo S1–S9 (`report_val_k{5,10}_n20.json`) và tín hiệu R (`r_signals_*.jsonl`) của lượt 20 câu |
+| `qa_errors_final.json` | Danh sách câu lỗi dữ liệu (106/500), để tính trên tập sạch |
+
+## Nhật ký lượt chạy
+
+| Ngày | Lượt | Output | Trạng thái |
+|---|---|---|---|
+| 13–14/12 | Baseline B0, B1, B2, B2-10, B\* trên val 100, test 400 | `outputs/{B0,B1,B2,B2-10,Bstar}_{val,test}.jsonl`, bản 20 câu `*_val_n20.jsonl` | Dùng được |
+| 17/12 | CLAIMS 20 câu val, Kaggle v9 (reranker logit) | `outputs/{A1,A2,Full,H,Full-noT,Full-10}_val_n20.jsonl`, `outputs/graphs/`, `outputs/claims_val_n20/` | Dùng được (thay v7–v8, bản sigmoid) |
+| 17/12 | Full-q, H-q 20 câu val, Kaggle v10 | `outputs/{Full-q,H-q}_val_n20.jsonl`, `outputs/graphs/Full-q_val_n20.jsonl` | Dùng được |
+| 17/12 | Judge 20 câu val, mọi cấu hình | `outputs/judge/*_val_n20.jsonl` | Dùng được |
+| 17/12 | Judge baseline val 100 + test 400 (239 lượt gọi, xong 19:55) | `outputs/judge/{B0,B1,B2,B2-10,Bstar}_{val,test}.jsonl`, log `outputs/judge_baselines_1712.log` | Dùng được |
+| 17/12 | **Đưa lên Drive:** `NLP-final/outputs/ket_qua_1712.zip` (ID `1813atJx4W5bhXTXH6Gz-Tiz7jjAXqwET`, 46 file): nhãn judge baseline val/test và 20 câu, `judge_cache.sqlite`, câu trả lời + đồ thị CLAIMS 20 câu, `claims_val_n20/`, `d10_decisions.json`, `multihop_claude_grade.json`; README trong zip | Dùng được |
+| 17/12 | CLAIMS val 100 đủ cấu hình, Kaggle v11 (commit `f734e15`, xong 21:20) | `outputs/{A1,A2,Full,H,Full-q,H-q,Full-noT,Full-10}_val.jsonl`, `outputs/graphs/*_val.jsonl`, báo cáo + tín hiệu R `outputs/claims_val/`, log `outputs/logs_v11/`; cache + claim: dataset Kaggle `vimedqa-claims-cache` bản v11 | Dùng được |
+| 17/12 | Judge CLAIMS val 100 (90 lượt gọi, xong 21:57) | `outputs/judge/{A1,A2,Full,H,Full-q,H-q,Full-noT,Full-10}_val.jsonl`, log `outputs/judge_claims_val_1712.log`; phân tích: `python -m scripts.analyze_val` | Dùng được |
+| 17/12 | **Đưa lên Drive:** `NLP-final/outputs/ket_qua_val100_1712.zip` (ID `1pgJfQaTsEN_xCSg_SU3B2E3-Hd4Bsy4i`, 76 file): câu trả lời, đồ thị, nhãn judge val 100 (CLAIMS + baseline), `claims_val/`, `logs_v11/`, `judge_cache.sqlite` mới nhất (thay bản trong `ket_qua_1712.zip`) | Dùng được |

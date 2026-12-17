@@ -61,13 +61,13 @@ câu trả lời ──[evaluate.py | run_judge.py]──> độ đo, nhãn     
 | A2 | top-5 | Cùng claim of interest với Full; mỗi claim of interest: toàn bộ claim trong thành phần liên thông của nó, **tóm tắt một lần** (prompt phẳng, Tuấn viết); nối theo thứ tự xếp hạng | val, test, multi-hop |
 | Full | top-5 | Tóm tắt theo tầng của mỗi claim of interest, nối theo thứ tự xếp hạng | val, test, multi-hop |
 | H | top-5 | Tóm tắt của Full **+ đoạn top-1** của B2 | val, test, multi-hop |
-| R | — | Chọn câu trả lời của B2 hoặc Full/H theo điểm reranker (bản tóm tắt so với đoạn top-1). Quy tắc và ngưỡng chốt trên val, áp nguyên lên test. **Không gọi LLM** | val, test, multi-hop |
-| Full-10 | top-10 | Như Full | val 100, test 200 (50 câu mỗi chủ đề, seed 42), multi-hop |
+| R | — | **Khóa 17/12: R(H)** = câu trả lời H nếu (điểm reranker câu hỏi–nội dung Full) − (điểm câu hỏi–đoạn top-1) > **1,332**, không thì B2; câu không có tóm tắt lấy B2. Ngưỡng chốt trên val 100, áp nguyên lên test và multi-hop. **Không gọi LLM** | val, test, multi-hop |
+| Full-10 | top-10 | Như Full | **chỉ val 100** (cắt khỏi test và multi-hop ngày 17/12: kém Full trên val, B2-10 không hơn B2; multi-hop chỉ chạy nếu còn quota) |
 | Fullg | B2g (2 đoạn bằng chứng + 3 đoạn B2) | Như Full | multi-hop (cặp với B2g) |
 | Full không-T | top-5 | Như Full, claim tách bằng Prompt 1 bản không-T | chỉ val (ablation T) |
-| Full-q, H-q | top-5 | Như Full, H, nhưng claim of interest xếp theo **điểm S3** (claim–câu hỏi) thay cho điểm tóm tắt thử; bỏ S5–S6. Cải tiến của nhóm (thêm 17/12), lý do ở quyết định 9 | val, test (chốt sau val 100) |
+| Full-q, H-q | top-5 | Như Full, H, nhưng claim of interest xếp theo **điểm S3** (claim–câu hỏi) thay cho điểm tóm tắt thử; bỏ S5–S6. Cải tiến của nhóm (thêm 17/12), lý do ở quyết định 9 | **Full-q: val, test, multi-hop. H-q: chỉ val** (kém H có ý nghĩa trên val 100, p = 0,04) |
 
-A1, A2, Full, H, Full-10, Fullg dùng claim **bản T** nếu T thắng ở mốc 17/12.
+A1, A2, Full, H, Full-q, Full-10, Fullg dùng claim **bản T** (giữ T ngày 17/12: Full-noT hơn Full trên val 100 nhưng không có ý nghĩa, p = 0,14; quy tắc đặt trước chỉ xem lại khi thua rõ rệt). Kết quả val 100 và toàn bộ quyết định khóa trước khi chạy test: `experiment_plan.md`, mục Mốc quyết định.
 
 ### Quyết định kỹ thuật (chốt 14/12)
 
@@ -123,6 +123,8 @@ Thay đổi một quyết định sau ngày này phải ghi lý do ở đây. M�
 ## Lịch và việc từng người
 
 Hôm nay 14/12 (thứ Hai). Họp Chủ nhật 20/12.
+
+**Cập nhật 17/12 tối:** việc của Tuấn ngày 18–20/12 trên val đã xong sớm: P10 merge (PR #22), S4–S9 merge (PR #23), val 100 đủ cấu hình (Kaggle v11), judge mọi baseline (val, test) và CLAIMS trên val, quy tắc R và danh sách cấu hình chạy test đã khóa (`experiment_plan.md`, mục Mốc quyết định). Phong bắt đầu P8 được ngay (file đồ thị `outputs/graphs/*_val.jsonl`). Việc tiếp theo của Tuấn: chuẩn bị multi-hop (Fullg, dữ liệu multi-hop lên Kaggle, notebook sinh lại baseline multi-hop bằng vLLM 0.34.0), rồi chạy test 400.
 
 | Ngày | Tuấn | Phong | Điền | Nhật |
 |---|---|---|---|---|
