@@ -158,5 +158,52 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
     - **Hình dạng đồ thị** (T, top-5): trung bình 3,9 claim of interest/câu, 5/20 câu có ≤2; bậc nút lớn nhất trung bình 20 (noT: 13), nên có nút trung tâm nhưng chưa tới mức báo động. Top-10: nén KMeans chạy ở 5/20 câu.
     - **Lỗi điển hình của Full:** câu hỏi có đáp án dạng danh sách bị tóm tắt làm rơi phần lớn mục (`medicine_1292`, lợi ích của Bụp giấm); claim of interest chọn khía cạnh lệch câu hỏi (`medicine_4088`, lá Dưa gang tây: chọn claim về quả, hoa, hạt); tóm tắt thêm chi tiết không có trong đoạn và lẫn chữ Latin ("Marge").
     - **Chẩn đoán Full:** claim có điểm S3 cao nhất chỉ nằm trong claim of interest ở 7/20 câu (đứng đầu 1/20), vì bước xếp lại theo tóm tắt thử ưu tiên claim chung chung cạnh nút trung tâm. **Thêm Full-q, H-q** (claim of interest xếp theo điểm S3; README GĐ2, quyết định 9); Full giữ nguyên như bài báo.
-    - **Full-q, H-q trên cùng 20 câu** (Kaggle v10): Full-q 13/2/5 (điểm judge 0,700, ĐÚNG 1 + MỘT PHẦN 0,5, so với Full 0,575), ROUGE-L 0,451 (Full 0,416); H-q 15/1/4 (0,775, H 0,750), ROUGE-L 0,558. Full → Full-q đổi nhãn 5 câu: tốt lên 4, kém đi 1 (`medicine_1292`). **Lưu ý:** hai câu tốt lên (`drug_121`, `medicine_9042`) chính là hai câu dùng để chẩn đoán, nên con số này lạc quan; val 100 (80 câu chưa xem) mới là phép thử. Full-q vẫn kém B2 (0,850).
+    - **Full-q, H-q trên cùng 20 câu** (Kaggle v10): Full-q 13/2/5 (điểm mềm 0,700, tức ĐÚNG 1 + MỘT PHẦN 0,5; độ đo chính là tỉ lệ ĐÚNG, xem mốc val 100; Full 0,575), ROUGE-L 0,451 (Full 0,416); H-q 15/1/4 (0,775, H 0,750), ROUGE-L 0,558. Full → Full-q đổi nhãn 5 câu: tốt lên 4, kém đi 1 (`medicine_1292`). **Lưu ý:** hai câu tốt lên (`drug_121`, `medicine_9042`) chính là hai câu dùng để chẩn đoán, nên con số này lạc quan; val 100 (80 câu chưa xem) mới là phép thử. Full-q vẫn kém B2 (0,850).
     - **Tốc độ** (2×T4, mỗi GPU một worker): S4–S9 top-5 đủ A1, A2, Full, H khoảng 9–10 phút cho 20 câu, trong đó khoảng 3 phút khởi động model; ước tính test 400 khoảng 2–3 giờ GPU cho S4–S9.
+- **Baseline trên val 100 và test 400** (judge, chấm 17/12; nhãn `outputs/judge/{B0,B1,B2,B2-10,Bstar}_{val,test}.jsonl`). Tỉ lệ ĐÚNG (số chính) / điểm mềm, test 400 [CI 95% của điểm mềm]: B0 0,31 / 0,357 [0,31–0,40]; B1 0,79 / 0,806; **B2 0,815 / 0,844 [0,81–0,88]**; B2-10 0,79 / 0,824; B\* 0,89 / 0,904. Test sạch (316 câu), điểm mềm: B0 0,388, B1 0,880, B2 0,910, B2-10 0,886, B\* 0,954. Thứ hạng không đổi giữa tập đủ và tập sạch. B2-10 không hơn B2 (test: kém 2 điểm).
+- **Val 100, chốt 17/12 tối** (Kaggle `vimedqa-04-claims` v11, commit `f734e15`; judge 17/12; phân tích tái lập bằng `python -m scripts.analyze_val`; vị trí file: `docs/vi_tri_output.md`). Độ đo chính là **tỉ lệ ĐÚNG** (chốt 09/12); "chưa xem" = 80 câu không thuộc mẫu 20 câu đã dùng để chẩn đoán ở mốc 17/12.
+
+  | Cấu hình | ĐÚNG / MỘT PHẦN / SAI | Tỉ lệ ĐÚNG [CI 95%] | Sạch (78) | Chưa xem (80) | Điểm mềm |
+  |---|---|---|---|---|---|
+  | B0 | 31 / 12 / 57 | 0,31 [0,23–0,41] | 0,295 | 0,300 | 0,370 |
+  | B1 | 75 / 8 / 17 | 0,75 [0,66–0,83] | 0,795 | 0,750 | 0,790 |
+  | B2 | 81 / 10 / 9 | 0,81 [0,73–0,88] | 0,821 | 0,812 | 0,860 |
+  | B2-10 | 84 / 5 / 11 | 0,84 [0,76–0,91] | 0,885 | 0,838 | 0,865 |
+  | B\* | 87 / 3 / 10 | 0,87 [0,79–0,93] | 0,897 | 0,875 | 0,885 |
+  | A1 | 76 / 4 / 20 | 0,76 [0,68–0,84] | 0,808 | 0,762 | 0,780 |
+  | A2 | 76 / 8 / 16 | 0,76 [0,67–0,84] | 0,769 | 0,787 | 0,800 |
+  | Full | 64 / 7 / 29 | 0,64 [0,55–0,73] | 0,667 | 0,662 | 0,675 |
+  | Full-q | 71 / 8 / 21 | 0,71 [0,62–0,80] | 0,718 | 0,725 | 0,750 |
+  | **H** | 83 / 2 / 15 | **0,83** [0,75–0,90] | 0,846 | 0,850 | 0,840 |
+  | H-q | 75 / 8 / 17 | 0,75 [0,66–0,83] | 0,782 | 0,750 | 0,790 |
+  | Full-noT | 73 / 6 / 21 | 0,73 [0,64–0,82] | 0,744 | 0,750 | 0,760 |
+  | Full-10 | 59 / 9 / 32 | 0,59 [0,49–0,68] | 0,641 | 0,600 | 0,635 |
+
+  So cặp (tỉ lệ ĐÚNG, 100 câu; chênh lệch [CI 95% bootstrap ghép cặp], McNemar):
+
+  | Cặp | Chênh | CI 95% | p | Đọc |
+  |---|---|---|---|---|
+  | B2 → Full | −0,17 | [−0,27; −0,08] | 0,002 | Full (bài báo) kém B2 rõ rệt; chưa xem: −0,15, p = 0,017 |
+  | B2 → H | +0,02 | [−0,05; +0,10] | 0,79 | H ngang B2 |
+  | Full → H | +0,19 | [+0,12; +0,28] | < 0,001 | Thêm đoạn top-1 bù gần hết phần mất do tóm tắt |
+  | B2 → A1 | −0,05 | [−0,13; +0,02] | 0,33 | Chuyển đoạn thành claim mất ít |
+  | A1 → A2 | 0,00 | [−0,09; +0,09] | 1,00 | Đồ thị + tóm tắt phẳng không thêm gì so với claim thô |
+  | A2 → Full | −0,12 | [−0,21; −0,02] | 0,029 | **Tóm tắt theo tầng kém tóm tắt phẳng** (phần "multi-level") |
+  | Full → Full-q | +0,07 | [0,00; +0,15] | 0,14 | Cùng chiều với chẩn đoán, chưa có ý nghĩa; chưa xem: +0,06 [−0,03; +0,16], p = 0,27 |
+  | H → H-q | −0,08 | [−0,15; −0,02] | 0,039 | H-q kém H; chưa xem: −0,10, p = 0,021 |
+  | Full → Full-noT | +0,09 | [−0,01; +0,19] | 0,14 | noT nhỉnh hơn, chưa có ý nghĩa |
+  | Full → Full-10 | −0,05 | [−0,14; +0,04] | 0,38 | Top-10 không giúp, như B2 → B2-10 (+0,03, p = 0,55) |
+
+  - **Khoảng trống trên câu một đoạn rất hẹp:** B2 0,81 so với trần B\* 0,87 (6 điểm, nhỏ hơn nửa độ rộng CI); chỉ 10/100 câu B2 chưa đúng hoàn toàn mà B\* đúng. Trên ViMedAQA, không cấu hình nào có thể hơn B2 một cách có ý nghĩa ở cỡ mẫu này. Nguyên nhân ở dữ liệu (câu hỏi đặt từ một đoạn, 80% câu nêu tên thực thể, truy xuất gần bão hòa), không ở phương pháp. Nêu rõ trong báo cáo.
+  - **Vì sao Full kém A2 (phân tích RQ3):** tách theo độ sâu kế hoạch tóm tắt, Full giảm dần (2–3 tầng: 0,74 điểm mềm, 43 câu; ≥ 4 tầng: 0,64, 49 câu) trong khi A2 không giảm (0,80; 0,83). Lỗi tích lũy khi tóm tắt chồng tóm tắt; nén KMeans chỉ xảy ra ở 1/100 câu nên không phải nguyên nhân. Đây là điểm yếu cấu trúc, không sửa bằng prompt.
+  - **Vì sao H-q kém H:** Full-q đặt claim liên quan nhất lên đầu, mà claim đó thường nằm ngay trong đoạn top-1, nên H-q chủ yếu lặp lại đoạn top-1; Full chọn các khía cạnh khác nên bổ sung cho đoạn top-1. Số đo (file đồ thị, trường `sources`): claim of interest đứng đầu thuộc đoạn top-1 ở 70/100 câu với Full-q, 40/100 với Full; tính trên mọi claim of interest: 40% so với 34%. Đây là tương quan, chưa phải chứng minh; nêu như giải thích khả dĩ.
+  - **R trên val:** quét ngưỡng theo tỉ lệ ĐÚNG, R(H) đạt 0,830 = chính H (t = 1,332, chọn H ở 34/100 câu), R(Full-q) 0,840, R(Full) không bao giờ chọn Full. Ngưỡng được chọn trên chính tập này, nên đây là số lạc quan; trần chọn tốt nhất từng câu 0,86–0,89.
+
+- **Quyết định 17/12 (Tuấn duyệt), khóa trước khi chạy test.** Nguyên tắc: val dùng để chọn, test chỉ để đánh giá một lần; mọi quy tắc và danh sách cấu hình dưới đây chốt trước khi thấy bất kỳ kết quả CLAIMS nào trên test.
+  1. **Giữ T** làm mặc định. Quy tắc đặt trước ở mục T: chỉ xem lại nếu Full-T thua Full-không-T rõ rệt. Full-noT hơn 9 điểm nhưng p = 0,14 (CI chứa 0), nên giữ; chấm tay claim (17/12) nghiêng về T. Báo Full-noT như ablation, nêu thẳng chiều chênh lệch.
+  2. **Cấu hình chạy trên test 400:** B0, B1, B2, B2-10, B\* (đã có); **A1, A2, Full, H** (chuỗi RQ1, bắt buộc); **Full-q** (cải tiến của nhóm, chưa khẳng định được trên val, test là phép thử xác nhận); **R(H)** (không tốn GPU).
+  3. **Bỏ khỏi test, báo trên val:** H-q (kém H có ý nghĩa trên val; val dùng để loại); Full-10 (kém Full trên val, và B2-10 không hơn B2 ở cả val lẫn test, nên câu hỏi "ngữ cảnh rộng" đã có câu trả lời; tiết kiệm S1–S2 top-10 cho 200 câu test); Full-noT (ablation chỉ trên val, như kế hoạch).
+  4. **R khóa:** R(H), tín hiệu = điểm reranker (logit) của câu hỏi với nội dung Full trừ điểm của đoạn top-1, ngưỡng **t = 1,332**; lớn hơn t thì lấy câu trả lời H, không thì B2; câu không có tóm tắt lấy B2. Chọn R(H) theo định nghĩa đã ghi ("Full/H"), không chọn biến thể có điểm val cao nhất (R(Full-q)), để không thêm một lần chọn theo val. Trên val R(H) không hơn H; báo trên test như thử nghiệm phụ, kể cả khi âm.
+  5. **So sánh chính trên test** (đặt trước; hiệu chỉnh Holm cho 4 phép so, các phép khác là khám phá): B2 với Full; B2 với H; A2 với Full; Full với Full-q. Báo tỉ lệ ĐÚNG, CI bootstrap ghép cặp, McNemar; trên tập đủ và tập sạch. Không viết "tốt hơn" khi phép so không qua ngưỡng sau hiệu chỉnh.
+  6. **Multi-hop 180** (RQ2, nơi đồ thị có lý do để giúp; là thí nghiệm quyết định của câu chuyện "CLAIMS giúp khi nào"): B0, B1, B2, B2-10, B\*, B2g (sinh lại bằng vLLM 0.34.0, quyết định 8 của README GĐ2), A1, A2, Full, Full-q, H, R(H) (cùng t), Fullg (cặp với B2g). Full-10 chỉ chạy nếu còn quota sau khi xong test.
+  7. **Không chỉnh thêm prompt hay tham số.** Điểm yếu còn lại (rơi mục khi đáp án dạng danh sách, tóm tắt nhiều tầng mất chi tiết, claim đáp án nằm ngoài top-10) là đặc tính của phương pháp, đưa vào phân tích lỗi.
