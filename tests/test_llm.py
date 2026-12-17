@@ -90,3 +90,13 @@ def test_token_counts_from_cache(cache):
     llm.generate(["a"], max_tokens=100)
     assert llm.token_counts(["a", "b", "a"], max_tokens=100) == [(10, 3), None, (10, 3)]
     assert llm.token_counts(["a"], max_tokens=200) == [None]  # khác tham số là khác khóa cache
+
+
+def test_generated_counts_only_this_instance(tmp_path):
+    # Hai đối tượng cùng một file cache (như hai worker): usage() đếm cả bảng, generated chỉ đếm phần mình sinh
+    cache = tmp_path / "c.sqlite"
+    a, b = LLM(cache_path=cache, backend=FakeBackend()), LLM(cache_path=cache, backend=FakeBackend())
+    a.generate(["x", "y"])
+    b.generate(["z", "x"])  # "x" lấy từ cache, không tính
+    assert a.generated["calls"] == 2 and b.generated["calls"] == 1
+    assert a.usage()["calls"] == b.usage()["calls"] == 3

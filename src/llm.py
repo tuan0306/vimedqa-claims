@@ -52,6 +52,8 @@ class LLM:
         self.cache_only = cache_only
         self._backend = backend
         self._engine_kwargs = {**DEFAULT_ENGINE_KWARGS, **engine_kwargs}
+        # Lời gọi và token do CHÍNH đối tượng này sinh (usage() đếm cả bảng cache, gồm phần tiến trình khác ghi vào)
+        self.generated = {"calls": 0, "in_tokens": 0, "out_tokens": 0}
         Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(cache_path, timeout=60)
         self._db.execute("PRAGMA journal_mode=WAL")
@@ -85,6 +87,9 @@ class LLM:
             with self._db:
                 self._db.executemany("INSERT OR REPLACE INTO cache VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
             found.update({r[0]: r[4] for r in rows})
+            self.generated["calls"] += len(rows)
+            self.generated["in_tokens"] += sum(r[5] for r in rows)
+            self.generated["out_tokens"] += sum(r[6] for r in rows)
         return [found[k] for k in keys]
 
     def token_counts(

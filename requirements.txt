@@ -6,3 +6,4 @@ rouge-score
 pytest
 scipy
 google-genai
+scikit-learn

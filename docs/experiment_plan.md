@@ -147,3 +147,14 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 **Mốc quyết định**
 - **08/12 (đã chốt 06/12):** tiếp tục. Giữ Qwen2.5-7B-Instruct-AWQ, giữ 400 câu test, dùng cả 2 GPU.
 - **17/12** (dời từ 15/12 ngày 09/12, vì bước 5–6 chưa bắt đầu và Tuấn đang ôm cả baseline lẫn CLAIMS): sau khi sửa prompt, thử CLAIMS trên khoảng 20 câu val, cả top-5 và top-10. **Đồng thời so T và không-T** (chấm tay claim trên khoảng 20 đoạn) và **chạy thử H** trên val: chọn T hay không-T làm mặc định; H luôn được giữ làm một cấu hình vì gần như không tốn thêm. Nếu claim vẫn kém (chấm tay) hoặc CLAIMS thua B2 rõ rệt thì cắt theo thứ tự R → A1 → ablation T (giữ A2), dồn thời gian vào prompt tách claim và tập multi-hop; chỉ đo thêm model khác nếu lỗi ngôn ngữ hoặc lỗi bịa vẫn còn nhiều.
+  - **Kết quả 17/12** (20 câu val, Kaggle `vimedqa-04-claims` v7–v9; câu trả lời `outputs/*_val_n20.jsonl`, đồ thị `outputs/graphs/`, nhãn judge `outputs/judge/*_val_n20.jsonl`, báo cáo và tín hiệu R `outputs/claims_val_n20/`). Judge (Gemini 3.5 Flash-Lite), số câu ĐÚNG / MỘT PHẦN / SAI:
+
+    | B0 | B1 | B2 | B2-10 | B\* | A1 | A2 | Full | Full-noT | Full-10 | H |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | 7/2/11 | 15/0/5 | 16/2/2 | 17/0/3 | 17/1/2 | 15/1/4 | 13/1/6 | 11/1/8 | 13/2/5 | 11/1/8 | 15/0/5 |
+
+    ROUGE-L: B0 0,424, B2 0,555, B2-10 0,559, A1 0,492, A2 0,459, Full 0,416, Full-noT 0,438, Full-10 0,436, H 0,559. Đọc: tóm tắt làm mất chi tiết (Full kém B2 cả hai độ đo); A1 (claim thô) gần B2; H lấy lại ngang B2 theo ROUGE-L. 20 câu nên nhiễu lớn: sửa reranker (dưới) đổi nhãn 2/20 câu ở Full và H, 5/20 ở Full-10, theo cả hai chiều. **Chưa cắt cấu hình nào**: kết luận "thua rõ rệt" để val 100 (19/12) quyết định.
+    - **Sửa trong mốc:** điểm reranker đổi sang logit (fp16 + sigmoid làm 200 điểm tóm tắt thử chỉ còn 48 giá trị khác nhau, thứ hạng claim of interest do quy tắc hòa điểm quyết định; sau sửa 188/200). Lý do và cách làm: `docs/giai_doan_2/README.md`, quyết định 9. Số ở bảng là bản sau sửa.
+    - **Hình dạng đồ thị** (T, top-5): trung bình 3,9 claim of interest/câu, 5/20 câu có ≤2; bậc nút lớn nhất trung bình 20 (noT: 13), nên có nút trung tâm nhưng chưa tới mức báo động. Top-10: nén KMeans chạy ở 5/20 câu.
+    - **Lỗi điển hình của Full:** câu hỏi có đáp án dạng danh sách bị tóm tắt làm rơi phần lớn mục (`medicine_1292`, lợi ích của Bụp giấm); claim of interest chọn khía cạnh lệch câu hỏi (`medicine_4088`, lá Dưa gang tây: chọn claim về quả, hoa, hạt); tóm tắt thêm chi tiết không có trong đoạn và lẫn chữ Latin ("Marge").
+    - **Tốc độ** (2×T4, mỗi GPU một worker): S4–S9 top-5 đủ A1, A2, Full, H khoảng 9–10 phút cho 20 câu, trong đó khoảng 3 phút khởi động model; ước tính test 400 khoảng 2–3 giờ GPU cho S4–S9.
