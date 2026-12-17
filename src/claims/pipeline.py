@@ -170,15 +170,20 @@ COMPRESS_TOKENS = 2000  # quyết định 5 (phụ lục A.5 của bài báo)
 TOKENS_PER_CLUSTER = 1500
 COMPRESS_ROUNDS = 3
 CLUSTER_MAX_TOKENS = 512
+# Cách xếp hạng claim of interest (S6). trial: theo điểm reranker của tóm tắt thử, đúng bài báo mục 3.3 (Full).
+# s3: theo điểm reranker claim–câu hỏi của S3, bỏ S5–S6 (Full-q, cải tiến của nhóm; lý do: experiment_plan.md, mốc 17/12).
+COI_RANKS = ("trial", "s3")
 
 Embed = Callable[[list[str]], np.ndarray]
 Rerank = Callable[[list[tuple[str, str]]], list[float]]
 NTokens = Callable[[str], int]
 
 
-def config_name(config: str, top: int, variant: str) -> str:
-    """Tên cấu hình trong tên file và trường config: thêm -10 với top-10 (Full-10), -noT với bản không-T (Full-noT)."""
-    return config + ("-10" if top == 10 else "") + ("-noT" if variant == "noT" else "")
+def config_name(config: str, top: int, variant: str, coi_rank: str = "trial") -> str:
+    """Tên cấu hình trong tên file và trường config: thêm -10 với top-10 (Full-10), -noT với bản không-T (Full-noT),
+    -q khi claim of interest xếp theo điểm S3 (Full-q, H-q). A1 không dùng claim of interest nên không có -q."""
+    q = "-q" if coi_rank == "s3" and config != "A1" else ""
+    return config + ("-10" if top == 10 else "") + ("-noT" if variant == "noT" else "") + q
 
 
 def _num(claim_id: str) -> int:
@@ -253,15 +258,21 @@ def trial_summaries(llm, states: list[dict]) -> None:
         s["trials"][cid] = o.strip()
 
 
-def choose_claims_of_interest(states: list[dict], rerank: Rerank) -> None:
-    """S6: chấm tóm tắt thử với câu hỏi bằng reranker rồi xếp lại top-10. S7: bỏ claim là láng giềng 1-hop của claim đã
-    giữ (graph.select_claims_of_interest) và lập kế hoạch tóm tắt theo tầng (graph.summary_plan) cho mỗi claim giữ lại.
+def choose_claims_of_interest(states: list[dict], rerank: Rerank | None, by: str = "trial") -> None:
+    """S6: xếp lại top-10 claim. S7: bỏ claim là láng giềng 1-hop của claim đã giữ (graph.select_claims_of_interest) và
+    lập kế hoạch tóm tắt theo tầng (graph.summary_plan) cho mỗi claim giữ lại.
 
-    Tóm tắt thử rỗng (model không sinh gì) thì chấm trên văn bản claim, để claim vẫn được xếp hạng.
+    by="trial" (Full, bài báo): chấm tóm tắt thử của S5 với câu hỏi bằng reranker; tóm tắt thử rỗng thì chấm trên văn
+    bản claim, để claim vẫn được xếp hạng. by="s3" (Full-q): dùng điểm claim–câu hỏi của S3, không cần S5 và reranker.
     Ghi state["coi_scores"], state["claims_of_interest"] (theo thứ hạng) và state["plans"].
     """
+    if by not in COI_RANKS:
+        raise ValueError(f"Cách xếp hạng claim of interest không hợp lệ: {by}")
     jobs = [(s, cid) for s in states for cid in s["top_claims"]]
-    scores = rerank([(s["question"], s["trials"][cid] or s["by_id"][cid]["text"]) for s, cid in jobs]) if jobs else []
+    if by == "s3":
+        scores = [s["by_id"][cid]["score"] for s, cid in jobs]
+    else:
+        scores = rerank([(s["question"], s["trials"][cid] or s["by_id"][cid]["text"]) for s, cid in jobs]) if jobs else []
     for s in states:
         s["coi_scores"] = {}
     for (s, cid), x in zip(jobs, scores):

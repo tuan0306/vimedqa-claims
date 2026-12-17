@@ -65,6 +65,7 @@ câu trả lời ──[evaluate.py | run_judge.py]──> độ đo, nhãn     
 | Full-10 | top-10 | Như Full | val 100, test 200 (50 câu mỗi chủ đề, seed 42), multi-hop |
 | Fullg | B2g (2 đoạn bằng chứng + 3 đoạn B2) | Như Full | multi-hop (cặp với B2g) |
 | Full không-T | top-5 | Như Full, claim tách bằng Prompt 1 bản không-T | chỉ val (ablation T) |
+| Full-q, H-q | top-5 | Như Full, H, nhưng claim of interest xếp theo **điểm S3** (claim–câu hỏi) thay cho điểm tóm tắt thử; bỏ S5–S6. Cải tiến của nhóm (thêm 17/12), lý do ở quyết định 9 | val, test (chốt sau val 100) |
 
 A1, A2, Full, H, Full-10, Fullg dùng claim **bản T** nếu T thắng ở mốc 17/12.
 
@@ -114,6 +115,7 @@ Thay đổi một quyết định sau ngày này phải ghi lý do ở đây. M�
    - **Output LLM rỗng** (tóm tắt thử, tóm tắt tầng, tóm tắt phẳng) thì dùng văn bản claim; tóm tắt cụm rỗng thì nối các thành viên. Câu không tách được claim nào: A1, A2, Full dùng prompt không ngữ cảnh (như B0), H chỉ còn đoạn top-1.
    - **Thứ tự khi hòa điểm:** theo số thứ tự claim (c2 trước c10). Láng giềng trong một tầng theo `graph.summary_plan`.
    - **Điểm reranker là logit, không qua sigmoid** (S3 claim–câu hỏi, S6 tóm tắt thử, tín hiệu R; sửa 17/12). *Lý do:* reranker chạy fp16, áp sigmoid thì điểm sát 1 bị làm tròn: ở lượt Kaggle v7, 200 điểm tóm tắt thử chỉ có 48 giá trị khác nhau, 51 điểm bằng đúng 1,0, nên thứ hạng claim of interest thực chất do quy tắc hòa điểm quyết định. Sigmoid đơn điệu nên logit giữ nguyên thứ tự. Ngưỡng của R (nếu dùng) chốt trên thang logit.
+   - **Thêm Full-q, H-q** (`--coi-rank s3`, 17/12). *Lý do:* trên 20 câu val, bước xếp lại claim of interest theo tóm tắt thử (bài báo mục 3.3) giữ claim có điểm S3 cao nhất làm claim of interest chỉ ở 7/20 câu (đứng đầu 1/20). Claim trúng đáp án thường là láng giềng của nút trung tâm của bài, nên bị loại nhường cho một claim chung chung có tóm tắt thử điểm cao hơn; tóm tắt theo tầng của claim đó rồi làm rơi chi tiết đáp án (`medicine_9042`: "quả sung chín màu đỏ nâu", S3 = 8,1, bị loại; Full trả lời "tím đen" lấy từ quả si). Bài báo đánh giá trắc nghiệm, chỉ cần ý chính; ViMedAQA là câu hỏi mở cần chi tiết. Full giữ nguyên làm bản cài đúng bài báo; Full-q là cải tiến của nhóm, báo cáo riêng. Mô phỏng trên đồ thị 20 câu: số claim of interest gần như không đổi (3,9 so với 3,8), nên chi phí S8 tương đương; bỏ S5 tiết kiệm 10 lời gọi mỗi câu. Chọn cấu hình CLAIMS chính sau val 100, không chọn theo 20 câu.
    - **Tín hiệu cho R** ghi ở `outputs/claims/r_signals_<cấu hình>_<split>.jsonl`: điểm reranker của câu hỏi với nội dung Full (các tóm tắt nối lại) và với đoạn top-1, tính trong cùng lượt s4-s9.
 
 ---
@@ -168,7 +170,7 @@ Chạy trên **cùng 20 câu val** (seed 42, như `run_baseline --limit 20`), to
 
 ## Định dạng đầu ra (chốt trước khi code)
 
-- **Câu trả lời:** `outputs/<cấu hình>_<split>.jsonl`, **cùng các trường với baseline** (`question_idx`, `topic`, `question`, `reference`, `config`, `chunk_ids`, `context`, `prediction`), để `evaluate.py` và `run_judge.py` xử lý mọi cấu hình như nhau. Chạy thử thêm hậu tố `_n20`. Tên cấu hình: `A1`, `A2`, `Full`, `H`, `R`, `Full-10`, `Fullg`, `Full-noT`.
+- **Câu trả lời:** `outputs/<cấu hình>_<split>.jsonl`, **cùng các trường với baseline** (`question_idx`, `topic`, `question`, `reference`, `config`, `chunk_ids`, `context`, `prediction`), để `evaluate.py` và `run_judge.py` xử lý mọi cấu hình như nhau. Chạy thử thêm hậu tố `_n20`. Tên cấu hình: `A1`, `A2`, `Full`, `H`, `R`, `Full-10`, `Fullg`, `Full-noT`, `Full-q`, `H-q`.
 - **Claim theo đoạn:** `outputs/claims/claims_<T|noT>.jsonl`: `chunk_id`, `claims` (danh sách văn bản, sau Prompt 1 và Prompt 2).
 - **Triple theo claim:** `outputs/claims/triples.jsonl`: `claim` (văn bản), `subject`, `predicate`, `object`, `source` (`p6` / `6a` / `6b` / `rule`).
 - **Đồ thị theo câu:** `outputs/graphs/<cấu hình>_<split>.jsonl`, định dạng ở `P10_graph.md`. **Chốt ngày 17/12** cùng PR P10, trước mốc 18/12 mà P8 và Đ7/N5 cần.

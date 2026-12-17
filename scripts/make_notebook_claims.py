@@ -40,8 +40,10 @@ SPLIT = "val"
 LIMIT = 20          # None: chạy đủ tập
 TOPS = [5, 10]      # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
 VARIANTS = ["T", "noT"]  # noT chỉ chạy trên val (ablation)
-# S4–S9: (top, bản prompt, cấu hình). Full-noT là ablation T (chỉ val); top-10 chỉ chạy Full (Full-10)
-S49_RUNS = [(5, "T", ["A1", "A2", "Full", "H"]), (5, "noT", ["Full"]), (10, "T", ["Full"])]
+# S4–S9: (top, bản prompt, cách xếp claim of interest, cấu hình). trial: bài báo (Full, H); s3: theo điểm S3 (Full-q, H-q).
+# Full-noT là ablation T (chỉ val); top-10 chỉ chạy Full (Full-10)
+S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full", "H"]),
+            (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"])]
 RUN_S12 = True      # False: bỏ qua S1–S2, dùng claims/ và cache đã gắn từ dataset
 RUN_S3 = True       # False: bỏ qua S3, dùng question_claims_* và vector đã gắn từ dataset
 """)
@@ -123,10 +125,10 @@ for top in TOPS if RUN_S3 else []:
 """)
     nb.md("## 4. S4–S9 (vLLM + bge-m3 + reranker): đồ thị, tóm tắt, câu trả lời")
     nb.code(r"""
-for top, variant, configs in S49_RUNS:
+for top, variant, rank, configs in S49_RUNS:
     if variant in VARIANTS and top in TOPS:
-        run(args_for(top, ["s4-s9"], [variant]) + ["--configs", *configs],
-            f"outputs/run_s49_{SPLIT}_k{top}_{variant}{suffix}.log")
+        run(args_for(top, ["s4-s9"], [variant]) + ["--configs", *configs, "--coi-rank", rank],
+            f"outputs/run_s49_{SPLIT}_k{top}_{variant}_{rank}{suffix}.log")
 """)
     nb.md("## 5. Xem nhanh kết quả")
     nb.code(r"""

@@ -300,11 +300,25 @@ def test_compress_children_kmeans_then_drop_lowest(tmp_path):
     assert backend.calls == [2]  # chỉ vòng 1 gọi LLM; vòng 2, 3 toàn cụm một phần tử
 
 
+def test_coi_ranked_by_s3_score_skips_trials_and_reranker():
+    # Full-q: điểm S3 c0 0,9 > c2 0,7 > c1 0,5; c1 là láng giềng của c0 nên bị loại. Không cần S5 (không có "trials")
+    # và không gọi reranker.
+    s = _graph()
+    P.choose_claims_of_interest([s], None, by="s3")
+    assert s["coi_scores"] == {"c0": 0.9, "c2": 0.7, "c1": 0.5}
+    assert s["claims_of_interest"] == ["c0", "c2"]
+    assert s["plans"]["c0"] == [[("c1", [])], [("c0", ["c1"])]]
+    with pytest.raises(ValueError):
+        P.choose_claims_of_interest([s], None, by="s6")
+
+
 def test_build_context_without_claims_and_config_names():
     s = P.build_question_graph({**ROW, "claims": []}, {}, None, None)
     s |= {"claims_of_interest": [], "summaries": {}, "flat_summaries": {}}
     assert P.build_context(s, "A1", "đoạn") is None and P.build_context(s, "Full", "đoạn") is None
     assert P.build_context(s, "H", "đoạn") == "[1] đoạn"
     assert P.config_name("Full", 10, "T") == "Full-10" and P.config_name("A2", 5, "noT") == "A2-noT"
+    assert P.config_name("Full", 5, "T", "s3") == "Full-q" and P.config_name("H", 10, "T", "s3") == "H-10-q"
+    assert P.config_name("A1", 5, "T", "s3") == "A1"  # A1 không dùng claim of interest
     with pytest.raises(ValueError):
         P.build_context(s, "B2", "đoạn")

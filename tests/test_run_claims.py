@@ -219,7 +219,7 @@ def s49_setup(tmp_path, monkeypatch):
 def _s49_args(tmp_path, data, cache):
     import argparse
     return argparse.Namespace(split="val", top=5, variants=["T"], configs=list(R.CONFIGS), data_dir=data,
-                              out_dir=tmp_path / "out", cache=cache, cache_only=False)
+                              out_dir=tmp_path / "out", cache=cache, cache_only=False, coi_rank="trial")
 
 
 def test_s49_two_workers_match_single_process(s49_setup, monkeypatch):
@@ -254,6 +254,41 @@ def test_s49_two_workers_match_single_process(s49_setup, monkeypatch):
     sig = read_jsonl(tmp_path / "out" / "claims" / "r_signals_Full_val.jsonl")
     assert [r["question_idx"] for r in sig] == ["q0", "q1", "q2", "q3"]
     assert sig[0]["top1_score"] == len("Bài 0\nMục\n\nĐoạn 0.") and sig[0]["full_score"] > 0
+
+
+def test_s49_coi_rank_s3_two_workers(s49_setup, monkeypatch):
+    # Full-q, H-q: không gọi tóm tắt thử (S5); tên file, file đồ thị, tín hiệu R và mục báo cáo đều mang hậu tố -q,
+    # nên không ghi đè kết quả của Full, H khi chạy chung thư mục.
+    tmp_path, data, claims_dir, qs = s49_setup
+    prompts = []
+
+    def backend(convs, max_tokens, temperature):
+        prompts.extend(c[-1]["content"] for c in convs)
+        return s49_backend(convs, max_tokens, temperature)
+
+    def in_process(jobs, gpus, prefix):
+        assert "_s3" in str(prefix)  # file phần của worker không trùng với lượt trial
+        for i, job in enumerate(jobs):
+            path = tmp_path / f"s49q_w{i}.json"
+            path.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+            R.run_worker(path)
+
+    class RecordingLLM(LLM):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, backend=backend, **kw)
+
+    monkeypatch.setattr(R, "_launch_workers", in_process)
+    monkeypatch.setattr(src.llm, "LLM", RecordingLLM)
+    args = _s49_args(tmp_path, data, tmp_path / "q.sqlite")
+    args.configs, args.coi_rank = ["Full", "H"], "s3"
+    rep = R.run_s49(qs, args, ["0", "1"], "", claims_dir)
+    assert prompts and not any(p.startswith("Hãy viết") for p in prompts)  # không có Prompt 4 (tóm tắt thử)
+    out = tmp_path / "out"
+    assert sorted(p.name for p in out.glob("*_val.jsonl")) == ["Full-q_val.jsonl", "H-q_val.jsonl"]
+    assert [p.name for p in (out / "graphs").iterdir()] == ["Full-q_val.jsonl"]
+    g = read_jsonl(out / "graphs" / "Full-q_val.jsonl")[0]
+    assert g["config"] == "Full-q" and g["claims_of_interest"][0] == max(g["coi_scores"], key=g["coi_scores"].get)
+    assert (out / "claims" / "r_signals_Full-q_val.jsonl").exists() and "T-q" in rep and "T" not in rep
 
 
 def test_s49_requires_s3_outputs(s49_setup):
