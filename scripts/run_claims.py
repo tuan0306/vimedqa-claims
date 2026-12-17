@@ -633,7 +633,7 @@ def main() -> None:
     chunk_ids = list(dict.fromkeys(c for q in questions for c in ranking[q["question_idx"]]))
     claims_dir = args.out_dir / "claims"
     suffix = f"_n{args.limit}" if args.limit else ""
-    log.info("%s, top-%d: %d câu, %d đoạn khác nhau, bản %s, bước %s", args.split, args.top, len(questions),
+    log.info("%s, top-%s: %d câu, %d đoạn khác nhau, bản %s, bước %s", args.split, args.top, len(questions),
              len(chunk_ids), args.variants, args.steps)
 
     report_path = claims_dir / f"report_{args.split}_k{args.top}{suffix}.json"
