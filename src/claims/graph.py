@@ -130,7 +130,8 @@ def cluster_entities(
     unit = _unit_rows(emb, n)
 
     norm_names = [normalize_claim(name) for name in names]
-    numeric_flags = [is_numeric_entity(name) for name in names]
+    # Xét số trên tên đã chuẩn hóa để tên giống hệt sau chuẩn hóa luôn cùng cụm ("12a" và "12a.").
+    numeric_flags = [is_numeric_entity(name) for name in norm_names]
 
     unique_non_num_norms: list[str] = []
     unique_non_num_embs: list[np.ndarray] = []

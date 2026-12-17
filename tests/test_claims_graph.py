@@ -112,6 +112,12 @@ def test_cluster_entities_cosine_numeric_and_ordering() -> None:
     assert clusters == [0, 0, 1, 2, 3, 2, 0]
 
 
+def test_cluster_entities_numeric_check_uses_normalized_name() -> None:
+    # "12a." có 2/4 chữ số (không phải số) nhưng "12a" có 2/3 (là số); cùng tên sau chuẩn hóa nên phải cùng cụm.
+    emb = np.array([[1.0, 0.0], [1.0, 0.0]])
+    assert cluster_entities(["12a", "12a."], emb) == [0, 0]
+
+
 def test_cluster_entities_zero_or_one_non_numeric_skips_linkage() -> None:
     # 0 thực thể không phải số
     emb_num = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])
