@@ -51,7 +51,7 @@ câu trả lời ──[evaluate.py | run_judge.py]──> độ đo, nhãn     
 
 - **S1, S2 chạy theo đoạn và theo claim, không theo câu hỏi.** Claim của một đoạn được tách một lần, dùng chung cho mọi câu hỏi và mọi cấu hình có đoạn đó (cache LLM lo việc này). Triple tách một lần cho mỗi claim (khóa theo văn bản claim).
 - **Mỗi bước LLM là một lần `llm.generate()` cho mọi câu của lượt chạy** (quy tắc của dự án). S8 là vòng lặp theo độ sâu: mỗi vòng gom mọi (câu hỏi, claim of interest) cùng độ sâu vào một lần gọi.
-- **Bước GPU không phải LLM (S3, S6, nén KMeans)** dùng `bge-m3` và `bge-reranker-v2-m3` như bước 3. Trên Kaggle 2×T4: vLLM ở GPU 0, embedding và reranker ở GPU 1. Trên Colab 1×T4: giảm `gpu_memory_utilization` của vLLM xuống khoảng 0,75, hoặc chạy hai bước trong hai tiến trình. Đặt `JAX_PLATFORMS=cpu` (14/12: JAX có sẵn trên Colab chiếm VRAM làm reranker hết bộ nhớ).
+- **Bước GPU không phải LLM (S3, S6, nén KMeans)** dùng `bge-m3` và `bge-reranker-v2-m3` như bước 3. S3 chạy ở tiến trình riêng. S4–S9 (`--steps s4-s9`): trên Kaggle 2×T4 chia **câu hỏi** cho mỗi GPU một worker, mỗi worker chạy vLLM (`gpu_memory_utilization` 0,70; 0,75 làm hết bộ nhớ khi nạp bge-m3 ở v7) cùng bge-m3 và reranker (nạp fp16 từ CPU) trên chính GPU đó, nên cả hai GPU cùng làm mọi bước (sửa 17/12; bản cũ để vLLM ở GPU 0, model phụ ở GPU 1 thì GPU 1 gần như ngồi chờ). Trên Colab 1×T4: cùng cách đó trong tiến trình chính. Đặt `JAX_PLATFORMS=cpu` (14/12: JAX có sẵn trên Colab chiếm VRAM làm reranker hết bộ nhớ).
 
 ### Định nghĩa các cấu hình (khớp `experiment_plan.md`)
 
@@ -65,6 +65,7 @@ câu trả lời ──[evaluate.py | run_judge.py]──> độ đo, nhãn     
 | Full-10 | top-10 | Như Full | val 100, test 200 (50 câu mỗi chủ đề, seed 42), multi-hop |
 | Fullg | B2g (2 đoạn bằng chứng + 3 đoạn B2) | Như Full | multi-hop (cặp với B2g) |
 | Full không-T | top-5 | Như Full, claim tách bằng Prompt 1 bản không-T | chỉ val (ablation T) |
+| Full-q, H-q | top-5 | Như Full, H, nhưng claim of interest xếp theo **điểm S3** (claim–câu hỏi) thay cho điểm tóm tắt thử; bỏ S5–S6. Cải tiến của nhóm (thêm 17/12), lý do ở quyết định 9 | val, test (chốt sau val 100) |
 
 A1, A2, Full, H, Full-10, Fullg dùng claim **bản T** nếu T thắng ở mốc 17/12.
 
@@ -104,6 +105,18 @@ Thay đổi một quyết định sau ngày này phải ghi lý do ở đây. M�
    - **Phải dùng file cache mới** (`outputs/llm_cache_multihop_v034.sqlite`), vì khóa cache của `src/llm.py` chỉ gồm model, prompt và tham số, không có phiên bản vLLM; dùng lại cache cũ sẽ trả về đúng output của 0.35.0.
    - Giữ bản 0.35.0 trên Drive làm lưu trữ. Đồng thời so hai bản để ghi vào báo cáo mức chênh do phiên bản.
    - *Lý do:* các phép so cặp trên multi-hop (B2 với Full, B2g với Fullg) phải cùng phiên bản vLLM, nếu không thì chênh lệch không chỉ đến từ phương pháp. Sinh lại rẻ hơn nhiều so với việc phải giải thích trong báo cáo.
+
+
+9. **Chi tiết cài S4–S9 (17/12, `src/claims/pipeline.py`).** Bài báo không nói, nhóm chọn:
+   - **Danh sách claim dài cắt ở `MAX_CONTEXT_CHARS` (16.000 ký tự, như baseline), xếp theo điểm reranker claim–câu hỏi giảm dần:** láng giềng 1-hop trong Prompt 4, toàn bộ claim của A1, claim của thành phần liên thông trong prompt phẳng A2. *Lý do:* claim chạm vào một nút trung tâm có thể có hàng trăm láng giềng, vượt `max_model_len` 8192; cắt theo điểm giữ claim liên quan nhất.
+   - **Nén KMeans: cụm chỉ một phần tử giữ nguyên, không gọi Prompt 5.** *Lý do:* tóm tắt lại một văn bản không gộp được gì, chỉ thêm rủi ro mất chi tiết và tốn lời gọi. Mọi phần khác giữ đúng quyết định 5.
+   - **A2:** prompt phẳng (`src/prompts.py::flat_prompt`) giữ nguyên 5 quy tắc của Prompt 5, chỉ đổi đầu vào thành "các mệnh đề liên quan"; cùng claim of interest, cùng tập claim và cùng giới hạn token ra (384) với Full, nên A2 so với Full chỉ khác cấu trúc tầng. Claim of interest không có láng giềng thì tóm tắt là chính nó, ở cả A2 lẫn Full.
+   - **H:** tóm tắt của Full trước, đoạn top-1 cuối; đoạn luôn giữ, phần tóm tắt cắt cho vừa `MAX_CONTEXT_CHARS`.
+   - **Output LLM rỗng** (tóm tắt thử, tóm tắt tầng, tóm tắt phẳng) thì dùng văn bản claim; tóm tắt cụm rỗng thì nối các thành viên. Câu không tách được claim nào: A1, A2, Full dùng prompt không ngữ cảnh (như B0), H chỉ còn đoạn top-1.
+   - **Thứ tự khi hòa điểm:** theo số thứ tự claim (c2 trước c10). Láng giềng trong một tầng theo `graph.summary_plan`.
+   - **Điểm reranker là logit, không qua sigmoid** (S3 claim–câu hỏi, S6 tóm tắt thử, tín hiệu R; sửa 17/12). *Lý do:* reranker chạy fp16, áp sigmoid thì điểm sát 1 bị làm tròn: ở lượt Kaggle v7, 200 điểm tóm tắt thử chỉ có 48 giá trị khác nhau, 51 điểm bằng đúng 1,0, nên thứ hạng claim of interest thực chất do quy tắc hòa điểm quyết định. Sigmoid đơn điệu nên logit giữ nguyên thứ tự. Ngưỡng của R (nếu dùng) chốt trên thang logit.
+   - **Thêm Full-q, H-q** (`--coi-rank s3`, 17/12). *Lý do:* trên 20 câu val, bước xếp lại claim of interest theo tóm tắt thử (bài báo mục 3.3) giữ claim có điểm S3 cao nhất làm claim of interest chỉ ở 7/20 câu (đứng đầu 1/20). Claim trúng đáp án thường là láng giềng của nút trung tâm của bài, nên bị loại nhường cho một claim chung chung có tóm tắt thử điểm cao hơn; tóm tắt theo tầng của claim đó rồi làm rơi chi tiết đáp án (`medicine_9042`: "quả sung chín màu đỏ nâu", S3 = 8,1, bị loại; Full trả lời "tím đen" lấy từ quả si). Bài báo đánh giá trắc nghiệm, chỉ cần ý chính; ViMedAQA là câu hỏi mở cần chi tiết. Full giữ nguyên làm bản cài đúng bài báo; Full-q là cải tiến của nhóm, báo cáo riêng. Mô phỏng trên đồ thị 20 câu: số claim of interest gần như không đổi (3,9 so với 3,8), nên chi phí S8 tương đương; bỏ S5 tiết kiệm 10 lời gọi mỗi câu. Chọn cấu hình CLAIMS chính sau val 100, không chọn theo 20 câu.
+   - **Tín hiệu cho R** ghi ở `outputs/claims/r_signals_<cấu hình>_<split>.jsonl`: điểm reranker của câu hỏi với nội dung Full (các tóm tắt nối lại) và với đoạn top-1, tính trong cùng lượt s4-s9.
 
 ---
 
@@ -157,7 +170,7 @@ Chạy trên **cùng 20 câu val** (seed 42, như `run_baseline --limit 20`), to
 
 ## Định dạng đầu ra (chốt trước khi code)
 
-- **Câu trả lời:** `outputs/<cấu hình>_<split>.jsonl`, **cùng các trường với baseline** (`question_idx`, `topic`, `question`, `reference`, `config`, `chunk_ids`, `context`, `prediction`), để `evaluate.py` và `run_judge.py` xử lý mọi cấu hình như nhau. Chạy thử thêm hậu tố `_n20`. Tên cấu hình: `A1`, `A2`, `Full`, `H`, `R`, `Full-10`, `Fullg`, `Full-noT`.
+- **Câu trả lời:** `outputs/<cấu hình>_<split>.jsonl`, **cùng các trường với baseline** (`question_idx`, `topic`, `question`, `reference`, `config`, `chunk_ids`, `context`, `prediction`), để `evaluate.py` và `run_judge.py` xử lý mọi cấu hình như nhau. Chạy thử thêm hậu tố `_n20`. Tên cấu hình: `A1`, `A2`, `Full`, `H`, `R`, `Full-10`, `Fullg`, `Full-noT`, `Full-q`, `H-q`.
 - **Claim theo đoạn:** `outputs/claims/claims_<T|noT>.jsonl`: `chunk_id`, `claims` (danh sách văn bản, sau Prompt 1 và Prompt 2).
 - **Triple theo claim:** `outputs/claims/triples.jsonl`: `claim` (văn bản), `subject`, `predicate`, `object`, `source` (`p6` / `6a` / `6b` / `rule`).
 - **Đồ thị theo câu:** `outputs/graphs/<cấu hình>_<split>.jsonl`, định dạng ở `P10_graph.md`. **Chốt ngày 17/12** cùng PR P10, trước mốc 18/12 mà P8 và Đ7/N5 cần.

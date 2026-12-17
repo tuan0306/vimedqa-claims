@@ -1,11 +1,23 @@
-"""CLAIMS S1–S3: tách claim theo đoạn, triple theo claim, rồi vector bge-m3 và điểm reranker claim–câu hỏi.
+"""CLAIMS S1–S9: claim theo đoạn, triple theo claim, vector và điểm reranker, rồi đồ thị, tóm tắt và câu trả lời.
 
-Đặc tả: docs/giai_doan_2/README.md (pipeline S1–S3, quyết định 1–4, "Định dạng đầu ra"). Chạy trên Kaggle (GPU):
+Đặc tả: docs/giai_doan_2/README.md (pipeline S1–S9, quyết định 1–7, "Định dạng đầu ra"). Chạy trên Kaggle (GPU):
     python -m scripts.run_claims --split val --limit 20 --steps s1 s2          # vLLM
     python -m scripts.run_claims --split val --limit 20 --steps s3             # bge-m3 + reranker, tiến trình riêng
+    python -m scripts.run_claims --split val --limit 20 --steps s4-s9          # đồ thị → tóm tắt → trả lời, tiến trình riêng
     python -m scripts.run_claims --split val --limit 20 --top 10 --steps s1 s2 # top-10 (Full-10); đoạn chung dùng lại cache
+    python -m scripts.run_claims --split val --limit 20 --top 10 --variants T --steps s4-s9 --configs Full
+    python -m scripts.run_claims --split val --limit 20 --variants T --steps s4-s9 --configs Full H --coi-rank s3  # Full-q, H-q
 
-S3 phải chạy ở tiến trình riêng: vLLM giữ khoảng 90% VRAM tới khi tiến trình kết thúc.
+S3 và s4-s9 phải chạy ở tiến trình riêng: vLLM giữ VRAM tới khi tiến trình kết thúc.
+
+s4-s9 (S4 đồ thị, S5 tóm tắt thử, S6 reranker, S7 claim of interest và các tầng, S8 tóm tắt theo tầng có nén KMeans,
+tóm tắt phẳng A2, S9 trả lời; --coi-rank s3 bỏ S5–S6, xếp claim of interest theo điểm S3): nhiều GPU thì chia CÂU HỎI cho mỗi GPU một worker; mỗi worker chạy vLLM
+(gpu_memory_utilization S49_VLLM_MEM) cùng bge-m3, reranker trên chính GPU đó, làm trọn S4–S9 cho phần câu hỏi của nó
+và ghi kết quả ra một file phần; tiến trình chính gộp các phần, ghi file và báo cáo. Một GPU: chạy trong tiến trình chính.
+Ghi ra (tên cấu hình theo src/claims/pipeline.py::config_name, vd Full, Full-10, Full-noT, Full-q):
+    <out-dir>/<cấu hình>_<split>[_n<limit>].jsonl          câu trả lời, cùng các trường với baseline
+    <out-dir>/graphs/<cấu hình>_<split>[_n<limit>].jsonl   file đồ thị (A2, Full), định dạng ở P10_graph.md
+    report_<split>_k<top>[_n<limit>].json, mục s4_s9       hình dạng đồ thị, tốc độ từng bước, thống kê câu trả lời
 
 Nhiều GPU (--gpus auto, mặc định): S1, S2 chia việc cho mỗi GPU một tiến trình vLLM (CUDA_VISIBLE_DEVICES riêng).
 Chạy cả s1 s2: chia theo đoạn, mỗi worker làm S1 rồi S2 trên claim của các đoạn của nó, để mỗi GPU chỉ khởi động vLLM
@@ -44,24 +56,43 @@ from pathlib import Path
 import numpy as np
 
 from src.claims.pipeline import (
+    COI_RANKS,
+    CONFIGS,
+    GRAPH_CONFIGS,
     TRIPLE_SOURCES,
     VARIANTS,
+    answer,
+    build_context,
+    build_question_graph,
+    choose_claims_of_interest,
+    config_name,
     extract_claims,
     extract_triples,
+    flat_summaries,
+    graph_shape,
     keyword_rate,
+    layer_summaries,
     question_claims,
+    question_record,
+    trial_summaries,
 )
 from src.data import load_multihop, read_jsonl, write_jsonl
 from src.llm import CJK_TEXT
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # HuggingFace in mỗi yêu cầu HTTP ở mức INFO, làm ngập log
 
 SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": None}  # multihop: load_multihop
 RANKINGS = {5: "retrieved_{split}.jsonl", 10: "runs/rerank_{split}.jsonl"}
 MAX_MODEL_LEN = 8192  # Prompt 2 gồm cả đoạn lẫn danh sách claim lượt 1; giống baseline
 EMB_MODEL = "BAAI/bge-m3"  # cùng model và cách nạp với scripts/run_retrieval.py
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+# s4-s9: vLLM chung GPU với bge-m3 và reranker (fp16, khoảng 1,1 GB mỗi model). Đo trên T4 (v7, 17/12): đặt 0,75 thì
+# vLLM giữ thực tế 11,5 GB, còn 3 GB không đủ cho hai model phụ khi nạp. 0,70 vẫn để KV cache khoảng 3 GB (prompt
+# dài nhất khoảng 3k token).
+S49_VLLM_MEM = 0.70
+AUX_BATCH = 16  # cỡ lô của bge-m3 và reranker khi chung GPU với vLLM (S3 chạy riêng thì dùng --batch-size)
 
 
 def load_questions(data_dir: Path, split: str, limit: int | None) -> list[dict]:
@@ -140,6 +171,15 @@ def run_worker(job_path: Path) -> None:
     from src.llm import LLM
 
     job = json.loads(job_path.read_text(encoding="utf-8"))
+    if job["step"] == "s49":
+        llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN, gpu_memory_utilization=S49_VLLM_MEM)
+        parts, speed = process_questions(set(job["items"]), job["split"], job["top"], job["variants"], job["configs"],
+                                         job["suffix"], Path(job["data_dir"]), Path(job["claims_dir"]), llm,
+                                         AuxModels(), job["coi_rank"])
+        write_jsonl(parts, Path(job["out"]))
+        Path(job["out"]).with_suffix(".speed.json").write_text(json.dumps(speed), encoding="utf-8")
+        log.info("Worker xong s49: %d câu. Cache: %s", len(job["items"]), llm.usage())
+        return
     llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN)
     if job["step"] in ("s1", "s12"):
         chunk_of = {c["chunk_id"]: c for c in read_jsonl(Path(job["data_dir"]) / "chunks.jsonl")}
@@ -159,14 +199,17 @@ def run_worker(job_path: Path) -> None:
     log.info("Worker xong %s: %d việc. Cache: %s", job["step"], len(job["items"]), llm.usage())
 
 
-def measure(llm, step: str, fn, warm=None):
+def measure(llm, step: str, fn, warm=None, own: bool = False):
     """Chạy fn, trả về (kết quả, số đo tốc độ). Token tính trên các lời gọi mới sinh (không tính phần lấy từ cache).
-    warm: nếu có, chạy trước fn để sinh output song song (worker); thời gian và token tính cả phần này."""
-    before, t0 = llm.usage(), time.time()
+    warm: nếu có, chạy trước fn để sinh output song song (worker); thời gian và token tính cả phần này (đếm theo cache).
+    own: chỉ đếm lời gọi do chính llm này sinh (llm.generated), dùng trong worker s4-s9: các worker cùng ghi một cache
+    nên chênh lệch của cả bảng cache sẽ cộng lẫn phần của worker khác."""
+    count = (lambda: dict(llm.generated)) if own else llm.usage
+    before, t0 = count(), time.time()
     if warm:
         warm()
     res = fn()
-    sec, after = time.time() - t0, llm.usage()
+    sec, after = time.time() - t0, count()
     new = {k: after[k] - before[k] for k in after}
     speed = {"seconds": round(sec, 1), "new_calls": new["calls"], "in_tokens": new["in_tokens"],
              "out_tokens": new["out_tokens"],
@@ -252,7 +295,7 @@ class EmbStore:
 
 def run_s3(questions, ranking, variants, claims_dir: Path, split: str, top: int, suffix: str, batch_size: int) -> dict:
     import torch
-    from sentence_transformers import CrossEncoder, SentenceTransformer
+    from sentence_transformers import SentenceTransformer
 
     assert torch.cuda.is_available(), "Cần GPU cho bge-m3 và reranker"
     chunk_ids = list(dict.fromkeys(c for q in questions for c in ranking[q["question_idx"]]))
@@ -282,11 +325,10 @@ def run_s3(questions, ranking, variants, claims_dir: Path, split: str, top: int,
     torch.cuda.empty_cache()
 
     t0 = time.time()
-    reranker = CrossEncoder(RERANK_MODEL, device="cuda", max_length=1024)
-    reranker.model.half()
+    reranker = Reranker("cuda", batch_size)
     q_text = {q["question_idx"]: q["question"] for q in questions}
     pairs = list(dict.fromkeys((qi, c["text"]) for qc in per_variant.values() for qi, cl in qc.items() for c in cl))
-    scores = reranker.predict([(q_text[qi], t) for qi, t in pairs], batch_size=batch_size, show_progress_bar=False)
+    scores = reranker([(q_text[qi], t) for qi, t in pairs])
     score_of = {p: round(float(s), 6) for p, s in zip(pairs, scores)}
     t_rerank = time.time() - t0
 
@@ -308,6 +350,244 @@ def run_s3(questions, ranking, variants, claims_dir: Path, split: str, top: int,
     return report
 
 
+class Reranker:
+    """bge-reranker-v2-m3 gọi thẳng qua transformers (cách dùng trong model card), trả về LOGIT, không qua sigmoid.
+
+    Lý do (v7, 17/12): model chạy fp16 mà áp sigmoid thì điểm sát 1 bị làm tròn về vài bậc của fp16; 200 điểm tóm tắt
+    thử chỉ có 48 giá trị khác nhau, 51 điểm bằng đúng 1,0, nên thứ hạng claim of interest do quy tắc hòa điểm quyết
+    định. Sigmoid đơn điệu nên logit giữ nguyên thứ tự mà không bão hòa. Dùng chung cho S3 và S6, cùng một thang điểm.
+    Nạp trên CPU rồi đưa bản fp16 lên GPU (không giữ bản fp32 trên GPU cạnh vLLM). Cặp dài quá 1.024 token bị cắt.
+    """
+
+    def __init__(self, device: str, batch_size: int):
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        self.tok = AutoTokenizer.from_pretrained(RERANK_MODEL)
+        model = AutoModelForSequenceClassification.from_pretrained(RERANK_MODEL)
+        self.model = (model.half() if device == "cuda" else model).to(device).eval()
+        self.device, self.batch_size = device, batch_size
+
+    def __call__(self, pairs: list[tuple[str, str]]) -> list[float]:
+        import torch
+
+        out = [0.0] * len(pairs)
+        order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][0]) + len(pairs[i][1]))  # lô cùng cỡ, ít đệm
+        with torch.inference_mode():
+            for b in range(0, len(order), self.batch_size):
+                idx = order[b:b + self.batch_size]
+                enc = self.tok([pairs[i][0] for i in idx], [pairs[i][1] for i in idx], padding=True, truncation=True,
+                               max_length=1024, return_tensors="pt").to(self.device)
+                for i, x in zip(idx, self.model(**enc).logits.view(-1).float().tolist()):
+                    out[i] = x
+        return out
+
+
+class AuxModels:
+    """bge-m3, bge-reranker-v2-m3 và tokenizer của Qwen cho s4-s9. Nạp ở lần dùng đầu tiên, tức sau khi vLLM đã giữ phần
+    VRAM của nó ở S5, trên GPU của tiến trình; không có GPU thì chạy CPU (chậm, chỉ để thử ở local). Model và cách nạp
+    giống S3, để điểm reranker của tóm tắt thử cùng thang với điểm claim–câu hỏi."""
+
+    def __init__(self, batch_size: int = AUX_BATCH):
+        self.batch_size = batch_size
+        self._emb = self._rer = self._tok = None
+
+    @staticmethod
+    def _device() -> str:
+        import torch
+
+        return "cuda" if torch.cuda.is_available() else "cpu"
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        if self._emb is None:
+            from sentence_transformers import SentenceTransformer
+
+            # Nạp trên CPU rồi mới đưa bản fp16 lên GPU: nạp thẳng lên GPU thì có lúc giữ bản fp32 (khoảng 2,2 GB)
+            # và hết bộ nhớ cạnh vLLM (v7 ngày 17/12, top-10)
+            self._emb = SentenceTransformer(EMB_MODEL, device="cpu")
+            if self._device() == "cuda":
+                self._emb.half().to("cuda")
+            self._emb.max_seq_length = 512
+        return self._emb.encode(texts, batch_size=self.batch_size, normalize_embeddings=True, convert_to_numpy=True,
+                                show_progress_bar=False).astype(np.float32)
+
+    def rerank(self, pairs: list[tuple[str, str]]) -> list[float]:
+        if not pairs:
+            return []
+        if self._rer is None:
+            self._rer = Reranker(self._device(), self.batch_size)
+        return self._rer(pairs)
+
+    def n_tokens(self, text: str) -> int:
+        if self._tok is None:
+            from transformers import AutoTokenizer
+
+            from src.llm import DEFAULT_MODEL
+
+            self._tok = AutoTokenizer.from_pretrained(DEFAULT_MODEL)
+        return len(self._tok.encode(text, add_special_tokens=False))
+
+
+def vec_lookup(store: EmbStore):
+    """Hàm tra vector đã lưu ở S3 theo văn bản (float32); thiếu văn bản nào thì dừng, báo chạy s3 trước."""
+    pos = {t: i for i, t in enumerate(store.texts)}
+
+    def get(texts: list[str]) -> np.ndarray:
+        missing = [t for t in texts if t not in pos]
+        if missing:
+            raise SystemExit(f"{store.npy}: thiếu vector của {len(missing)} văn bản (chạy --steps s3 trước), "
+                             f"ví dụ {missing[:2]}")
+        return store.emb[[pos[t] for t in texts]].astype(np.float32)
+
+    return get
+
+
+def process_questions(qids: set[str], split: str, top: int, variants: list[str], configs: list[str], suffix: str,
+                      data_dir: Path, claims_dir: Path, llm, aux, coi_rank: str = "trial") -> tuple[list[dict], dict]:
+    """S4–S9 cho các câu hỏi có question_idx trong qids; câu hỏi của mọi bản prompt gom chung trong từng lần gọi LLM.
+
+    aux: đối tượng có embed, rerank, n_tokens (AuxModels, hoặc bản giả trong test). Trả về (các phần kết quả, mỗi phần
+    một cặp (bản prompt, câu hỏi): câu trả lời, bản ghi đồ thị và hình dạng đồ thị; số đo tốc độ từng bước).
+    """
+    triple_of = {r["claim"]: r for r in read_jsonl(claims_dir / "triples.jsonl")}
+    claim_vec = vec_lookup(EmbStore(claims_dir / "emb" / "claims"))
+    entity_vec = vec_lookup(EmbStore(claims_dir / "emb" / "entities"))
+    speed: dict[str, dict] = {}
+
+    t0 = time.time()
+    states = []
+    for v in variants:
+        path = claims_dir / f"question_claims_{v}_{split}_k{top}{suffix}.jsonl"
+        if not path.exists():
+            raise SystemExit(f"Thiếu {path} (chạy --steps s3 với cùng --split --top --limit trước)")
+        rows = [r for r in read_jsonl(path) if r["question_idx"] in qids]
+        if len(rows) != len(qids):
+            raise SystemExit(f"{path} có {len(rows)}/{len(qids)} câu cần chạy (chạy lại --steps s3)")
+        states += [build_question_graph(r, triple_of, claim_vec, entity_vec) | {"variant": v} for r in rows]
+    speed["S4"] = {"seconds": round(time.time() - t0, 1)}
+    log.info("S4: %d đồ thị (%d bản prompt) trong %.1f giây", len(states), len(variants), speed["S4"]["seconds"])
+
+    if any(c != "A1" for c in configs):
+        if coi_rank == "trial":
+            _, speed["S5"] = measure(llm, "S5 tóm tắt thử", lambda: trial_summaries(llm, states), own=True)
+        t0 = time.time()
+        choose_claims_of_interest(states, aux.rerank, coi_rank)
+        speed["S6_S7"] = {"seconds": round(time.time() - t0, 1)}
+        log.info("S6–S7: %s", speed["S6_S7"])
+    if {"Full", "H"} & set(configs):
+        _, speed["S8"] = measure(llm, "S8 tóm tắt theo tầng",
+                                 lambda: layer_summaries(llm, states, aux.n_tokens, aux.embed, aux.rerank), own=True)
+    if "A2" in configs:
+        _, speed["A2"] = measure(llm, "A2 tóm tắt phẳng", lambda: flat_summaries(llm, states), own=True)
+
+    top1 = {}
+    if {"Full", "H"} & set(configs):
+        need = {s["chunk_ids"][0] for s in states}
+        top1 = {c["chunk_id"]: c["text"] for c in read_jsonl(data_dir / "chunks.jsonl") if c["chunk_id"] in need}
+    jobs = [(s, c) for s in states for c in configs]
+    contexts = [build_context(s, c, top1.get(s["chunk_ids"][0], "")) for s, c in jobs]
+    preds, speed["S9"] = measure(llm, "S9 trả lời", lambda: answer(llm, [s["question"] for s, _ in jobs], contexts), own=True)
+
+    # Tín hiệu cho R (README GĐ2, bảng cấu hình): điểm reranker của câu hỏi với nội dung Full (các tóm tắt nối lại, không
+    # đánh số) và với đoạn top-1 của B2. Tính ngay ở đây để lượt val có đủ dữ liệu chốt quy tắc R mà không chạy lại.
+    r_signals = {}
+    if top1:
+        full_text = {id(s): "\n\n".join(s["summaries"][k] for k in s["claims_of_interest"]) for s in states}
+        pairs = [(s["question"], t) for s in states for t in (full_text[id(s)], top1[s["chunk_ids"][0]]) if t]
+        score = iter(aux.rerank(pairs))
+        for s in states:
+            r_signals[id(s)] = {"full_score": round(next(score), 6) if full_text[id(s)] else None,
+                                "top1_score": round(next(score), 6)}
+
+    parts = {id(s): {"variant": s["variant"], "question_idx": s["question_idx"], "shape": graph_shape(s),
+                     "answers": {}, "records": {}, "r_signals": r_signals.get(id(s))} for s in states}
+    for (s, c), ctx, pred in zip(jobs, contexts, preds):
+        part = parts[id(s)]
+        part["answers"][c] = {"chunk_ids": s["chunk_ids"], "context": ctx, "prediction": pred}
+        if c in GRAPH_CONFIGS:
+            part["records"][c] = question_record(s, c, config_name(c, top, s["variant"], coi_rank))
+    return list(parts.values()), speed
+
+
+def _stats(xs: list) -> dict | None:
+    return {"mean": round(statistics.mean(xs), 2), "median": statistics.median(xs), "max": max(xs)} if xs else None
+
+
+def write_s49(parts: list[dict], questions: list[dict], split: str, top: int, suffix: str, variants: list[str],
+              configs: list[str], out_dir: Path, speed: dict, coi_rank: str = "trial") -> dict:
+    """Ghi câu trả lời (cùng trường với baseline, theo thứ tự câu hỏi) và file đồ thị; trả về mục s4_s9 của báo cáo."""
+    got = {(p["variant"], p["question_idx"]): p for p in parts}
+    missing = [(v, q["question_idx"]) for v in variants for q in questions if (v, q["question_idx"]) not in got]
+    if missing:
+        raise SystemExit(f"Thiếu kết quả của {len(missing)} câu, ví dụ {missing[:3]}")
+    report: dict = {"speed": speed}
+    for v in variants:
+        ps = [got[(v, q["question_idx"])] for q in questions]
+        for c in configs:
+            name = config_name(c, top, v, coi_rank)
+            rows = [{"question_idx": q["question_idx"], "topic": q["topic"], "question": q["question"],
+                     "reference": q["answer"], "config": name, **p["answers"][c]} for q, p in zip(questions, ps)]
+            path = out_dir / f"{name}_{split}{suffix}.jsonl"
+            write_jsonl(rows, path)
+            lens = [len(r["prediction"]) for r in rows]
+            ctx = [len(r["context"]) for r in rows if r["context"] is not None]
+            report.setdefault("answers", {})[name] = {
+                "file": str(path), "prediction_chars": _stats(lens), "empty": sum(n == 0 for n in lens),
+                "cjk": sum(bool(CJK_TEXT.search(r["prediction"])) for r in rows),
+                "context_chars": _stats(ctx), "no_context": len(rows) - len(ctx)}
+            if c in GRAPH_CONFIGS:
+                gpath = out_dir / "graphs" / f"{name}_{split}{suffix}.jsonl"
+                write_jsonl([p["records"][c] for p in ps], gpath)
+            log.info("%-10s -> %s: %s", name, path, report["answers"][name])
+        if ps and ps[0]["r_signals"] is not None:
+            name = config_name("Full", top, v, coi_rank)
+            write_jsonl([{"question_idx": q["question_idx"], "config": name, **p["r_signals"]}
+                         for q, p in zip(questions, ps)], out_dir / "claims" / f"r_signals_{name}_{split}{suffix}.jsonl")
+        sh = [p["shape"] for p in ps]
+        coi = [x["claims_of_interest"] for x in sh]
+        report[v + ("-q" if coi_rank == "s3" else "")] = {
+            "raw_claims": _stats([x["raw_claims"] for x in sh]), "claims_after_dedup": _stats([x["claims"] for x in sh]),
+            "merged_duplicates": sum(x["raw_claims"] - x["claims"] for x in sh),
+            "nodes": _stats([x["nodes"] for x in sh]), "edges": _stats([x["edges"] for x in sh]),
+            "max_node_degree": _stats([x["max_node_degree"] for x in sh]),
+            "claims_of_interest": _stats(coi), "questions_with_at_most_2_coi": sum(n <= 2 for n in coi),
+            "depth": _stats([d for x in sh for d in x["depth"]]),
+            "layer1": _stats([n for x in sh for n in x["layer1"]]),
+            "component": _stats([n for x in sh for n in x["component"]]),
+            "compressed_questions": sum(x["compressed"] for x in sh),
+        }
+        log.info("Đồ thị %s (claim of interest xếp theo %s): %s", v, coi_rank, report[v + ("-q" if coi_rank == "s3" else "")])
+        if coi and sum(n <= 2 for n in coi) > len(coi) / 2:
+            log.warning("Đa số câu chỉ có 1–2 claim of interest: có thể có nút trung tâm (README GĐ2, mốc 17/12)")
+    return report
+
+
+def run_s49(questions: list[dict], args, gpus: list[str], suffix: str, claims_dir: Path) -> dict:
+    """s4-s9: nhiều GPU thì chia câu hỏi cho mỗi GPU một worker (vLLM + bge-m3 + reranker trên cùng GPU); một GPU thì
+    chạy trong tiến trình chính."""
+    qids = [q["question_idx"] for q in questions]
+    common = {"split": args.split, "top": args.top, "variants": args.variants, "configs": args.configs,
+              "suffix": suffix, "data_dir": str(args.data_dir), "claims_dir": str(claims_dir), "coi_rank": args.coi_rank}
+    if len(gpus) > 1:
+        prefix = claims_dir / "workers" / f"s49_{args.split}_k{args.top}{suffix}_{args.coi_rank}"
+        jobs = [{"step": "s49", "items": part, "cache": str(args.cache), "out": f"{prefix}_w{i}.parts.jsonl", **common}
+                for i, part in enumerate(shard(qids, len(gpus)))]
+        t0 = time.time()
+        _launch_workers(jobs, gpus[: len(jobs)], prefix)
+        parts = [p for j in jobs for p in read_jsonl(Path(j["out"]))]
+        speed = {"seconds": round(time.time() - t0, 1), "workers": [
+            json.loads(Path(j["out"]).with_suffix(".speed.json").read_text(encoding="utf-8")) for j in jobs]}
+    else:
+        from src.llm import LLM
+
+        llm = LLM(cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN,
+                  gpu_memory_utilization=S49_VLLM_MEM)
+        parts, speed = process_questions(set(qids), args.split, args.top, args.variants, args.configs, suffix,
+                                         args.data_dir, claims_dir, llm, AuxModels(), args.coi_rank)
+        log.info("Cache: %s", llm.usage())
+    return write_s49(parts, questions, args.split, args.top, suffix, args.variants, args.configs, args.out_dir, speed,
+                     args.coi_rank)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="CLAIMS S1–S3.", formatter_class=argparse.RawDescriptionHelpFormatter,
                                 epilog=__doc__)
@@ -318,7 +598,11 @@ def main() -> None:
     p.add_argument("--top", type=int, choices=sorted(RANKINGS), default=5)
     p.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS),
                    help="Bản Prompt 1/2: T (neo tiêu đề) và noT (ablation, chỉ chạy trên val).")
-    p.add_argument("--steps", nargs="+", choices=("s1", "s2", "s3"), default=["s1", "s2"])
+    p.add_argument("--steps", nargs="+", choices=("s1", "s2", "s3", "s4-s9"), default=["s1", "s2"])
+    p.add_argument("--configs", nargs="+", choices=CONFIGS, default=list(CONFIGS),
+                   help="Cấu hình CLAIMS cho s4-s9 (A1 chỉ claim, A2 tóm tắt phẳng, Full theo tầng, H = Full + đoạn top-1).")
+    p.add_argument("--coi-rank", choices=COI_RANKS, default="trial",
+                   help="s4-s9: xếp claim of interest theo tóm tắt thử (trial, bài báo) hoặc điểm S3 (s3, ra Full-q, H-q).")
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu lấy ngẫu nhiên (seed 42, giống run_baseline).")
     p.add_argument("--cache-only", action="store_true", help="Không gọi model; thiếu cache thì báo lỗi (dùng ở local).")
     p.add_argument("--batch-size", type=int, default=64, help="Cỡ lô của bge-m3 và reranker (S3).")
@@ -329,8 +613,10 @@ def main() -> None:
     if args.worker:
         run_worker(args.worker)
         return
-    if "s3" in args.steps and len(args.steps) > 1:
-        p.error("s3 chạy ở tiến trình riêng (vLLM giữ VRAM tới khi tiến trình kết thúc): gọi lại với --steps s3")
+    for alone in ("s3", "s4-s9"):
+        if alone in args.steps and len(args.steps) > 1:
+            p.error(f"{alone} chạy ở tiến trình riêng (vLLM giữ VRAM tới khi tiến trình kết thúc): gọi lại với "
+                    f"--steps {alone}")
 
     questions = load_questions(args.data_dir, args.split, args.limit)
     ranking = load_ranking(args.data_dir, args.split, args.top, questions)
@@ -344,19 +630,30 @@ def main() -> None:
     report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
     report |= {"split": args.split, "top": args.top, "questions": len(questions), "chunks": len(chunk_ids)}
 
+    gpus = [] if args.cache_only else detect_gpus()
+    if args.gpus != "auto":
+        if not args.gpus.isdigit() or int(args.gpus) < 1:
+            p.error("--gpus phải là auto hoặc số nguyên >= 1")
+        gpus = gpus[: int(args.gpus)]
+
     if "s3" in args.steps:
         report["s3"] = run_s3(questions, ranking, args.variants, claims_dir, args.split, args.top, suffix,
                               args.batch_size)
+    elif "s4-s9" in args.steps:
+        log.info("s4-s9: cấu hình %s, %s", args.configs,
+                 f"chia {len(gpus)} worker" if len(gpus) > 1 else "chạy trong tiến trình chính")
+        res = run_s49(questions, args, gpus, suffix, claims_dir)
+        # Lượt T và lượt noT cùng top ghi chung một file báo cáo: gộp theo bản prompt, không ghi đè
+        s49 = report.setdefault("s4_s9", {})
+        s49.setdefault("answers", {}).update(res.pop("answers", {}))
+        s49.setdefault("speed", {})["_".join(args.variants) + ("-q" if args.coi_rank == "s3" else "")] = \
+            res.pop("speed") | {"gpus": len(gpus)}
+        s49.update(res)
     else:
         from src.llm import LLM
 
         chunk_of = {c["chunk_id"]: c for c in read_jsonl(args.data_dir / "chunks.jsonl")}
         chunks = [chunk_of[c] for c in chunk_ids]
-        gpus = [] if args.cache_only else detect_gpus()
-        if args.gpus != "auto":
-            if not args.gpus.isdigit() or int(args.gpus) < 1:
-                p.error("--gpus phải là auto hoặc số nguyên >= 1")
-            gpus = gpus[: int(args.gpus)]
         parallel = None
         if len(gpus) > 1:
             def parallel(step, items):  # noqa: E306

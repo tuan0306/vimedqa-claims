@@ -137,6 +137,7 @@ CLAIM_MAX_TOKENS = 768  # Prompt 1
 GLEAN_MAX_TOKENS = 512  # Prompt 2
 COI_MAX_TOKENS = 256  # Prompt 4
 LAYER_MAX_TOKENS = 384  # Prompt 5 (pipeline tự dùng 512 khi tóm tắt cụm lúc nén KMeans)
+FLAT_MAX_TOKENS = LAYER_MAX_TOKENS  # A2: cùng giới hạn token ra với tóm tắt của Full, để chỉ khác cấu trúc tầng
 TRIPLE_MAX_TOKENS = 96  # Prompt 6, 6A, 6B-1, 6B-2
 
 _COI_NO_NEIGHBORS = "(Không có mệnh đề liên quan.)"
@@ -297,6 +298,25 @@ Các mệnh đề hiện tại cần được làm giàu ngữ cảnh:
 
 Bản tóm tắt:"""
 
+# A2 (tóm tắt phẳng): bài báo không có prompt này. Giữ nguyên quy tắc của Prompt 5, chỉ đổi đầu vào từ "tóm tắt tầng
+# dưới" thành "các mệnh đề liên quan" (mọi claim khác trong thành phần liên thông), để A2 so với Full chỉ khác cấu trúc.
+_FLAT_PROMPT = """Bạn được giao nhiệm vụ làm giàu ngữ cảnh và tổng hợp mệnh đề y khoa chính bằng cách tích hợp thông tin từ các mệnh đề liên quan đến nó.
+
+Mục tiêu của bản tóm tắt:
+1. BẮT BUỘC bảo toàn trọn vẹn ý nghĩa và TOÀN BỘ chi tiết chính xác của mệnh đề chính — tuyệt đối không lược bỏ hay làm tròn tên thuốc, hoạt chất, bệnh lý, liều lượng, đơn vị, độ tuổi, mốc thời gian, đối tượng và chống chỉ định.
+2. Tích hợp các thông tin hỗ trợ có liên quan từ các mệnh đề liên quan để mở rộng và củng cố mệnh đề chính.
+3. Làm rõ các mối liên kết nhân quả hoặc liên kết y khoa ngầm giữa nhiều nguồn (ví dụ: thuốc A chứa hoạt chất B gây tác dụng phụ C dẫn đến biến chứng D), nhưng CHỈ dựa trên dữ liệu đã cho, tuyệt đối không suy diễn hay thêm kiến thức ngoài văn bản.
+4. Lọc bỏ thông tin trùng lặp hoặc hoàn toàn lạc đề trong các mệnh đề liên quan; tuy nhiên, khi phân vân một chi tiết y khoa có quan trọng hay không thì ưu tiên giữ lại thay vì xóa mất.
+5. Viết 100% bằng tiếng Việt rõ ràng, chính xác, súc tích thành một đoạn văn mạch lạc (không mở đầu bằng "Bản tóm tắt như sau:", không chuyển sang tiếng Anh).
+
+Các mệnh đề liên quan:
+{related}
+
+Mệnh đề chính cần được làm giàu ngữ cảnh:
+{claim}
+
+Bản tóm tắt:"""
+
 _TRIPLE_PROMPT = """Hãy trích xuất đúng MỘT bộ ba quan hệ (RDF triple) quan trọng nhất dạng SUBJECT - PREDICATE - OBJECT từ mệnh đề y khoa tiếng Việt dưới đây để dựng đồ thị tri thức.
 
 Quy tắc BẮT BUỘC:
@@ -405,6 +425,14 @@ def layer_prompt(child_summaries: list[str], claim: str) -> str:
         context_summaries=context_summaries,
         claims=claim.strip(),
     )
+
+
+def flat_prompt(claim: str, related: list[str]) -> str:
+    """Prompt tóm tắt phẳng của A2: mệnh đề chính cùng mọi claim khác trong thành phần liên thông, tóm tắt một lần."""
+    cleaned = [r.strip() for r in related if r.strip()]
+    if not cleaned:
+        raise ValueError("related không được rỗng")
+    return _FLAT_PROMPT.format(related="\n".join(f"- {r}" for r in cleaned), claim=claim.strip())
 
 
 def triple_prompt(claim: str) -> str:
