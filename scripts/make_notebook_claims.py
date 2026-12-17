@@ -32,7 +32,7 @@ RUN_S3 = True       # False: bỏ qua S3, dùng question_claims_* và vector đ�
 # (10, "T", "trial", ["Full"]) vào S49_RUNS.
 PARAMS_MULTIHOP = r"""
 SPLIT = "multihop"
-LIMIT = 20          # None: chạy đủ 180 câu
+LIMIT = None        # 20: chạy thử (v1 ngày 17/12 đã chạy thử, ổn)
 TOPS = [5, "g"]     # g: đúng 5 đoạn của B2g (2 đoạn bằng chứng + 3 đoạn B2), ra Fullg
 VARIANTS = ["T"]
 S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full"]), ("g", "T", "trial", ["Full"])]
