@@ -179,11 +179,12 @@ Rerank = Callable[[list[tuple[str, str]]], list[float]]
 NTokens = Callable[[str], int]
 
 
-def config_name(config: str, top: int, variant: str, coi_rank: str = "trial") -> str:
-    """Tên cấu hình trong tên file và trường config: thêm -10 với top-10 (Full-10), -noT với bản không-T (Full-noT),
+def config_name(config: str, top: int | str, variant: str, coi_rank: str = "trial") -> str:
+    """Tên cấu hình trong tên file và trường config: thêm -10 với top-10 (Full-10), g với đoạn của B2g (Fullg),
+    -noT với bản không-T (Full-noT),
     -q khi claim of interest xếp theo điểm S3 (Full-q, H-q). A1 không dùng claim of interest nên không có -q."""
     q = "-q" if coi_rank == "s3" and config != "A1" else ""
-    return config + ("-10" if top == 10 else "") + ("-noT" if variant == "noT" else "") + q
+    return config + {10: "-10", "g": "g"}.get(top, "") + ("-noT" if variant == "noT" else "") + q
 
 
 def _num(claim_id: str) -> int:

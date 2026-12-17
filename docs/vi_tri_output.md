@@ -11,7 +11,8 @@ Cập nhật sau **mỗi** lượt chạy: ghi đường dẫn, ngày, phiên b�
 | Drive `NLP-final/outputs/` | Bản dùng chung cho nhóm, đưa lên sau mỗi mốc |
 | Kaggle kernel `nddttt/vimedqa-04-claims` | Notebook CLAIMS (`notebooks/04_claims.ipynb`); output mỗi version tải bằng `kaggle kernels output nddttt/vimedqa-04-claims -p <thư mục>` |
 | Kaggle dataset `nddttt/vimedqa-claims-cache` (riêng tư) | Cache LLM (`llm_cache.sqlite`) và `claims/` (claim, triple, vector, question_claims, báo cáo) của lượt CLAIMS mới nhất; gắn vào notebook để lượt sau dùng lại |
-| Kaggle dataset `nddttt/vimedqa-data` (riêng tư) | `data/` đầu vào: câu hỏi, đoạn, xếp hạng truy xuất |
+| Kaggle kernel `nddttt/vimedqa-05-multihop` | Notebook multi-hop (`notebooks/05_multihop.ipynb`): sinh lại baseline bằng vLLM 0.34.0 (cache `llm_cache_multihop_v034.sqlite`), rồi CLAIMS gồm Fullg (`run_claims --top g`) |
+| Kaggle dataset `nddttt/vimedqa-data` (riêng tư) | `data/` đầu vào: câu hỏi, đoạn, xếp hạng truy xuất. Từ 17/12 có thêm `multihop_final.jsonl`, `retrieved_multihop.jsonl`, `runs/{rerank,rrf}_multihop.jsonl` (chép từ Drive `outputs/multihop_baselines/`) |
 
 ## Cấu trúc trong `outputs/`
 

@@ -1,4 +1,5 @@
-"""Sinh notebooks/04_claims.ipynb (CLAIMS S1–S9 trên Kaggle).
+"""Sinh notebooks/04_claims.ipynb (CLAIMS S1–S9 trên Kaggle, val/test) và notebooks/05_multihop.ipynb (multi-hop:
+sinh lại baseline bằng vLLM 0.34.0 rồi CLAIMS, gồm Fullg).
 
 Chạy lại mỗi khi sửa src/prompts.py, src/llm.py, src/claims/ hoặc scripts/run_claims.py:
     python -m scripts.make_notebook_claims
@@ -9,14 +10,46 @@ import json
 
 from scripts.notebook_utils import REPO, Notebook
 
-OUT = REPO / "notebooks" / "04_claims.ipynb"
 EMBEDDED = ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "src/claims/parse.py",
-            "src/claims/graph.py", "src/claims/pipeline.py", "scripts/run_claims.py")
+            "src/claims/graph.py", "src/claims/pipeline.py", "scripts/run_claims.py", "scripts/run_baseline.py")
 DATA_FILES = ("chunks.jsonl", "val_100.jsonl", "test_400.jsonl", "retrieved_val.jsonl", "retrieved_test.jsonl",
-              "runs/rerank_val.jsonl", "runs/rerank_test.jsonl")
+              "runs/rerank_val.jsonl", "runs/rerank_test.jsonl", "multihop_final.jsonl", "retrieved_multihop.jsonl",
+              "runs/rerank_multihop.jsonl", "runs/rrf_multihop.jsonl")
+PARAMS = r"""
+SPLIT = "val"
+LIMIT = 20          # None: chạy đủ tập
+TOPS = [5, 10]      # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
+VARIANTS = ["T", "noT"]  # noT chỉ chạy trên val (ablation)
+# S4–S9: (top, bản prompt, cách xếp claim of interest, cấu hình). trial: bài báo (Full, H); s3: theo điểm S3 (Full-q, H-q).
+# Full-noT là ablation T (chỉ val); top-10 chỉ chạy Full (Full-10)
+S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full", "H"]),
+            (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"])]
+RUN_S12 = True      # False: bỏ qua S1–S2, dùng claims/ và cache đã gắn từ dataset
+RUN_S3 = True       # False: bỏ qua S3, dùng question_claims_* và vector đã gắn từ dataset
+"""
+# Quyết định khóa 17/12 (số 5): baseline sinh lại bằng vLLM 0.34.0 vào cache riêng (quyết định 8); CLAIMS: A1, A2, Full,
+# H, Full-q, Fullg (đoạn của B2g); R(H) tính sau từ r_signals. Full-10 chỉ chạy nếu còn quota: thêm 10 vào TOPS và
+# (10, "T", "trial", ["Full"]) vào S49_RUNS.
+PARAMS_MULTIHOP = r"""
+SPLIT = "multihop"
+LIMIT = 20          # None: chạy đủ 180 câu
+TOPS = [5, "g"]     # g: đúng 5 đoạn của B2g (2 đoạn bằng chứng + 3 đoạn B2), ra Fullg
+VARIANTS = ["T"]
+S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full"]), ("g", "T", "trial", ["Full"])]
+RUN_BASELINE = True  # sinh lại B0 B1 B2 B2-10 Bstar B2g bằng vLLM 0.34.0
+BASELINE_CACHE = "outputs/llm_cache_multihop_v034.sqlite"  # cache riêng: khóa cache không gồm phiên bản vLLM
+BASELINE_SPLIT = [["B0", "B1", "B2"], ["B2-10", "Bstar", "B2g"]]  # mỗi GPU một nhóm, cùng ghi một cache (WAL)
+RUN_S12 = True
+RUN_S3 = True
+"""
 
 
 def main() -> None:
+    build(REPO / "notebooks" / "04_claims.ipynb", multihop=False)
+    build(REPO / "notebooks" / "05_multihop.ipynb", multihop=True)
+
+
+def build(out, multihop: bool) -> None:
     nb = Notebook()
     hashes = {f: hashlib.sha256((REPO / "data" / f).read_bytes()).hexdigest() for f in DATA_FILES}
 
@@ -35,18 +68,11 @@ S1 tách claim theo đoạn (Prompt 1 + một lượt Prompt 2, cả bản T và
 
 Notebook này được sinh bởi `scripts/make_notebook_claims.py`.
 """)
-    nb.code(r"""
-SPLIT = "val"
-LIMIT = 20          # None: chạy đủ tập
-TOPS = [5, 10]      # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
-VARIANTS = ["T", "noT"]  # noT chỉ chạy trên val (ablation)
-# S4–S9: (top, bản prompt, cách xếp claim of interest, cấu hình). trial: bài báo (Full, H); s3: theo điểm S3 (Full-q, H-q).
-# Full-noT là ablation T (chỉ val); top-10 chỉ chạy Full (Full-10)
-S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full", "H"]),
-            (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"])]
-RUN_S12 = True      # False: bỏ qua S1–S2, dùng claims/ và cache đã gắn từ dataset
-RUN_S3 = True       # False: bỏ qua S3, dùng question_claims_* và vector đã gắn từ dataset
+    if multihop:
+        nb.md(r"""
+**Bản multi-hop (180 câu):** ô tham số dưới đã đặt sẵn. Trước CLAIMS, mục 2a sinh lại baseline bằng vLLM 0.34.0 vào `outputs/llm_cache_multihop_v034.sqlite` (quyết định 8), chia cấu hình cho 2 GPU. Chạy thử `LIMIT = 20` trước, rồi `LIMIT = None`. Không gắn dataset cache của val/test.
 """)
+    nb.code(PARAMS_MULTIHOP if multihop else PARAMS)
     nb.code(r"""
 import os
 os.environ["JAX_PLATFORMS"] = "cpu"  # JAX có sẵn chiếm VRAM, làm reranker hết bộ nhớ
@@ -116,6 +142,23 @@ suffix = f"_n{LIMIT}" if LIMIT else ""  # cùng quy ước tên file với run_c
 def variants_for(top):  # S1–S3 chỉ cho bản prompt mà S4–S9 của top này dùng (v11 tách thừa noT cho top-10)
     return [v for v in VARIANTS if any(t == top and var == v for t, var, _, _ in S49_RUNS)]
 """)
+    if multihop:
+        nb.md("## 2a. Baseline multi-hop (vLLM 0.34.0), mỗi GPU một nhóm cấu hình")
+        nb.code(r"""
+from concurrent.futures import ThreadPoolExecutor
+
+def baseline_job(gpu, configs):
+    a = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "python", "-m", "scripts.run_baseline", "--split", SPLIT,
+         "--cache", BASELINE_CACHE, "--configs", *configs] + (["--limit", str(LIMIT)] if LIMIT else [])
+    run(a, f"outputs/run_baseline_{SPLIT}_gpu{gpu}{suffix}.log")
+
+if RUN_BASELINE:
+    n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines())
+    groups = BASELINE_SPLIT if n_gpu > 1 else [sum(BASELINE_SPLIT, [])]
+    with ThreadPoolExecutor(len(groups)) as ex:
+        for f in [ex.submit(baseline_job, g, c) for g, c in enumerate(groups)]:
+            f.result()  # lỗi ở một GPU thì dừng notebook
+""")
     nb.md("## 2. S1–S2 (vLLM): tách claim và triple")
     nb.code(r"""
 for top in TOPS if RUN_S12 else []:
@@ -172,10 +215,10 @@ for path in sorted(glob.glob(f"outputs/Full*_{SPLIT}{suffix}.jsonl")):
 """)
     nb.md("## 6. Đóng gói kết quả")
     nb.code(r"""
-!rm -f claims_outputs.zip && cd outputs && zip -qr ../claims_outputs.zip claims graphs *.jsonl *.log llm_cache.sqlite
+!rm -f claims_outputs.zip && cd outputs && zip -qr ../claims_outputs.zip claims graphs *.jsonl *.log *.sqlite
 !ls -la claims_outputs.zip && unzip -l claims_outputs.zip | tail -25
 """)
-    nb.save(OUT)
+    nb.save(out)
 
 
 if __name__ == "__main__":

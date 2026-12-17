@@ -311,3 +311,14 @@ def test_measure_own_ignores_other_writers(tmp_path):
     assert own["new_calls"] == 1
     _, shared = R.measure(me, "y", lambda: other.generate(["Hãy viết d"]))
     assert shared["new_calls"] == 1  # mặc định: đếm theo cả bảng cache (cách S1, S2 dùng với worker)
+
+
+def test_top_g_uses_b2g_passages(tmp_path):
+    from src.claims.pipeline import config_name
+    write_jsonl([{"chunk_id": f"c{i}", "text": f"đoạn {i}"} for i in range(9)], tmp_path / "chunks.jsonl")
+    write_jsonl([{"question_idx": "mh1", "chunk_ids": ["c2", "c5", "c1", "c6", "c7", "c8"]}],
+                tmp_path / "retrieved_multihop.jsonl")
+    q = {"question_idx": "mh1", "named_chunk_id": "c1", "hidden_chunk_id": "c2"}
+    # Như B2g: 2 đoạn bằng chứng + 3 đoạn đầu không trùng trong top-5 của B2 (c8 nằm ngoài top-5)
+    assert R.load_ranking(tmp_path, "multihop", "g", [q]) == {"mh1": ["c1", "c2", "c5", "c6", "c7"]}
+    assert config_name("Full", "g", "T") == "Fullg" and config_name("H", "g", "T", "s3") == "Hg-q"
