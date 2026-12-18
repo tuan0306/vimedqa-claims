@@ -70,6 +70,11 @@ Giữ quy tắc chốt 09/12: số chính là tỉ lệ ĐÚNG (MỘT PHẦN tí
 
 Người chấm dùng đúng các nguyên tắc và bảng ở trên. Sheet có các cột `question_idx`, nhãn (multi-hop: `thuc_the`, `noi_dung`), lý do một câu. Người chấm không thấy tên cấu hình và không thấy nhãn của judge. Báo tỉ lệ đồng ý và kappa giữa người và judge.
 
+**Kết quả R1 (18/12 khuya, Nhật chấm, `python -m scripts.analyze_human_check`, bản in `outputs/phan_tich/analyze_human_check_1812.txt`):**
+- Một bước 120 câu: đồng ý 3 nhãn 0,917 (kappa 0,765); ĐÚNG/không 0,942 (kappa 0,826). Tỉ lệ ĐÚNG người 0,775, judge 0,800: judge dễ hơn người khoảng 2,5 điểm. 7 câu lệch ĐÚNG/không, 6 câu judge ĐÚNG mà người MỘT PHẦN (ranh giới ĐÚNG/MỘT PHẦN, như đã ghi ở mục "judge-v2"), 1 câu ngược lại (d056, B2).
+- Multi-hop 60 câu: đồng ý 3 nhãn 0,700 (kappa 0,550); ĐÚNG/không 0,800 (kappa 0,538). Tỉ lệ ĐÚNG người 0,300, judge 0,333. Từng trường: `thuc_the` 0,817 (kappa 0,648), `noi_dung` 0,633 (kappa 0,445). Lệch chủ yếu ở ranh giới ĐÚNG/MỘT PHẦN của nội dung (danh sách nhiều mục, quy tắc n/2), chia hai chiều (7 câu judge dễ hơn, 5 câu khó hơn).
+- Mức lệch tổng (2,5 và 3,3 điểm) nhỏ hơn nhiều các chênh lệch chính (B2 → Full −19,5 điểm, B2g → Fullg −35 điểm). Mỗi cấu hình chỉ có 2–4 câu trong mẫu, nên không đo được judge có thiên lệch theo cấu hình hay không; ghi vào hạn chế. Hai câu Fullg trong mẫu judge chấm ĐÚNG mà người chấm MỘT PHẦN, tức nếu có thiên lệch thì judge đang có lợi cho Fullg, không làm khoảng cách B2g–Fullg to ra.
+
 ## Chưa kiểm tra
 
 - Ngưỡng k ≥ n/2 ở nguyên tắc 5 là quy ước của nhóm, chưa đối chiếu với chấm tay.
