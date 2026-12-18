@@ -5,6 +5,8 @@
    xếp bài theo số claim nhắc tới, hòa thì theo điểm S3 cao nhất của các claim đó.
 3. candidate_chunks + choose_hop: mọi đoạn của M bài đầu, chấm bằng reranker với câu hỏi, hoặc câu hỏi + claim cầu nối
    (bridge); giữ N đoạn điểm cao nhất. Chấm ở scripts/run_hop.py (Kaggle), chọn (M, N, truy vấn) ở local.
+4. Ablation quy công (docs/giai_doan_4/README.md, 2.1): passages_as_claims (P-hop, quét đoạn B2 thay cho claim) và
+   link_docs_by_nodes (chỉ khớp tên nút đồ thị). Không đổi link_docs.
 Hàm thuần, không nạp model.
 """
 
@@ -58,6 +60,32 @@ def link_docs(claims: list[dict], question: str, exclude_docs: set[str], index: 
                     f["best_score"], f["bridge"] = c["score"], c["text"]
     ranked = sorted(found.values(), key=lambda f: (-f["n_claims"], -f["best_score"], f["doc_id"]))
     return [{k: v for k, v in f.items() if k != "_seen"} for f in ranked]
+
+
+def passages_as_claims(chunk_ids: list[str], scores: list[float], text_of: dict[str, str]) -> list[dict]:
+    """Ablation P-hop (docs/giai_doan_4/README.md, 2.1): mỗi đoạn B2 thành một "claim" để đưa vào link_docs,
+    điểm là điểm rerank của đoạn (thay cho điểm S3 của claim)."""
+    return [{"text": text_of[c], "score": s} for c, s in zip(chunk_ids, scores, strict=True)]
+
+
+def link_docs_by_nodes(graph: dict, question: str, exclude_docs: set[str], index: dict[str, set[str]]) -> list[dict]:
+    """Biến thể chỉ dùng đồ thị (GĐ4 2.1): bài có keyword trùng khớp (sau chuẩn hóa) tên nút hoặc một tên đã gộp vào
+    nút (members). Cùng luật loại như link_docs: keyword có trong câu hỏi, bài đã có. Xếp theo bậc lớn nhất của các
+    nút khớp, hòa theo doc_id: [{doc_id, degree, node}] (node: tên nút bậc lớn nhất)."""
+    degree: dict[int, int] = defaultdict(int)
+    for e in graph["edges"]:
+        degree[e["u"]] += 1
+        degree[e["v"]] += 1
+    max_n = max((len(k.split()) for k in index), default=0)
+    in_question = _ngrams(tokenize(question), max_n)
+    found: dict[str, dict] = {}
+    for node in graph["nodes"]:
+        deg = degree[node["node_id"]]
+        for k in ({_norm(x) for x in (node["name"], *node["members"])} & index.keys()) - in_question:
+            for d in index[k] - exclude_docs:
+                if d not in found or deg > found[d]["degree"]:
+                    found[d] = {"doc_id": d, "degree": deg, "node": node["name"]}
+    return sorted(found.values(), key=lambda f: (-f["degree"], f["doc_id"]))
 
 
 def candidate_chunks(question: str, docs: list[dict], chunks_of_doc: dict[str, list[str]], max_docs: int

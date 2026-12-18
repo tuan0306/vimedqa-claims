@@ -1,6 +1,6 @@
 # Giai đoạn 4: Rà soát sau GĐ3 và quyết định hướng đi
 
-**Trạng thái:** ĐỀ XUẤT, CHỜ TUẤN DUYỆT (18/12/2026, bản 3.3).
+**Trạng thái:** ĐÃ DUYỆT 18/12 khuya (bản 3.4): Tuấn yêu cầu thực hiện R1–R4 và các quyết định bổ sung Q12–Q15 (mục 3.1).
 
 **Lịch sử bản:**
 - **Bản 1:** cải tiến "câu hỏi phụ cho bước nhảy", kèm dựng tập đánh giá mới.
@@ -28,6 +28,7 @@
   - Hàng Full-qf ở mục 5 khớp với Q10.
   - Limitations: thêm việc mở rộng lưới M, N sau khi xem dev.
   - Rút kinh nghiệm: ghi đúng mốc dữ liệu cho phép kiểm.
+- **Bản 3.4 (18/12 khuya, sau khi duyệt):** thêm Q12–Q15 (mục 3.1): đặt lại câu hỏi nghiên cứu, đưa Fullg so với B2g lên bảng chính, thêm phép chia theo hạng đoạn đúng (R8), chốt Hướng phát triển. Sửa mục 4 cho khớp. Ghi trạng thái R1, R2, R3, R7.
 
 **Kết luận một dòng:** không thêm phương pháp mới, không dựng dữ liệu mới. Thêm **một phép ablation quy công** cho Ours GĐ3 và **một bảng giải thích vì sao kết quả khác bài báo**, sửa câu chuyện báo cáo cho khớp bằng chứng, rồi dồn sức vào chấm tay kiểm judge, ví dụ định tính và báo cáo.
 
@@ -92,6 +93,15 @@ Trên dev 60:
 | **Q10** | **Không chạy** Full-qf. Chỉ mở lại nếu Tuấn quyết định và còn quota sau R1–R4. Khi mở lại phải theo luật ở mục 5.2. | Đúng đề tài nhất. Nhưng tóm tắt được dựng từ chính 5 đoạn B2, nên không thể chứa nhiều thông tin đáp án hơn B2 (độ phủ B2 0,95). Đường duy nhất để vượt B2 là lọc nhiễu, mà khoảng trống B2 → B\* trên val chỉ 6 điểm (0,81 → 0,87). Mức lợi kỳ vọng nhỏ so với 3–4 giờ GPU; kết luận báo cáo không đổi dù kết quả thế nào. |
 | **Q11** | Trong báo cáo **không gọi** Ours là cải tiến "của CLAIMS" theo nghĩa nhờ đồ thị. Mô tả đúng: "B2 + bước nhảy theo tên bài được nhắc trong claim", kèm dòng P-hop cho thấy quét đoạn gốc cho kết quả tương đương. Tên làm việc "CLAIMS-Hop" chỉ dùng nội bộ. | Tên gọi gợi ý đồ thị đóng góp, trái với 2.1. |
 
+### 3.1 Quyết định bổ sung (18/12 khuya, sau khi duyệt)
+
+| Mã | Quyết định | Lý do |
+|---|---|---|
+| **Q12** | Câu hỏi nghiên cứu trong báo cáo đặt lại thành: *"Cơ chế đồ thị cục bộ + tóm tắt nhiều tầng của CLAIMS có chuyển sang QA y khoa tiếng Việt ngữ cảnh ngắn không, và nếu không thì thông tin mất ở đâu?"* (nghiên cứu chuyển giao + chẩn đoán). Không viết "CLAIMS giúp khi nào" như thể đã tìm ra điều kiện CLAIMS giúp. | Kết quả mới trả lời được vế "khi nào **không** giúp" và "mất ở đâu"; câu hỏi cũ hứa nhiều hơn bằng chứng. Khớp câu chuyện 08/12 (không đặt mục tiêu "CLAIMS tốt hơn"). |
+| **Q13** | Đưa **Fullg so với B2g** lên bảng multi-hop chính, ghi rõ là **phép khám phá** (ngoài nhóm Holm đã đặt trước 17/12). Số đã có, không chạy gì thêm: 180 câu B2g 0,722, Fullg 0,372 (chỉ B2g đúng 71, chỉ Fullg đúng 8, p < 0,001); eval 120: 0,708 và 0,358. Cả hai cùng lượt Kaggle `vimedqa-05-multihop` v2. | Đây là phép kiểm công bằng nhất cho luận điểm "đa tài liệu" của bài báo: có đủ đoạn của cả hai bài, câu hỏi cần ghép hai bài, CLAIMS vẫn thua 35 điểm. Trần cho mọi biến thể tóm tắt trên cùng đoạn là lọc nhiễu, B2g → B\* chỉ khoảng 5 điểm (0,722 → 0,772). |
+| **Q14** | Thêm **R8**: so Full với B2 trên test 400 theo hạng của đoạn đúng trong 5 đoạn B2 (hạng 1 / hạng 2–5 / không có), dùng nhãn judge đã có. Ghi là **phân tích sau khóa, khám phá**; không chọn hay sửa gì. | Chỗ duy nhất CLAIMS có thể giúp trên câu một bước là khi đoạn đúng không đứng đầu (bảng 5.1 cho thấy đoạn hạng 1 làm cắt đuôi gần như không mất gì). Không tốn GPU. Kết quả nào cũng báo. |
+| **Q15** | Hướng phát triển trong báo cáo gồm 3 ý: (1) cầu nối không xuất hiện nguyên văn (đồng tham chiếu, diễn đạt khác), nơi đồ thị có thể hơn quét chữ; (2) tóm tắt theo câu hỏi (Full-qf, 5.2); (3) dữ liệu nhiều tài liệu dài, vượt cửa sổ, và dữ liệu nhiều bước có cấu trúc như ViHERMES (Nguyen et al., ACIIDS 2026, arXiv:2602.07361; repo `ura-hcmut/ViHERMES`). Chọn đoạn cho bước nhảy (Self-Ask, i-MedRAG) nhắc một dòng. **Không** chuyển sang ViHERMES trong đồ án. | (1) là đường duy nhất kiểm được đồ thị có ích không, nối thẳng với P-hop; ViHERMES lệch miền (quy định y tế), câu hỏi cũng do LLM sinh, tốn 2–3 ngày đúng lúc viết báo cáo; chưa kiểm kích thước, license. |
+
 ### Kiểm tra mâu thuẫn với những gì đã chốt
 
 | Đã chốt | Quyết định này có vi phạm không |
@@ -110,8 +120,10 @@ Trên dev 60:
    - tóm tắt theo tầng làm rơi chi tiết theo độ sâu (99% → 20%);
    - độ phủ đáp án 0,95 → 0,76.
    - Khi thông tin còn trong ngữ cảnh, CLAIMS trả lời ngang baseline.
+   - Kể cả khi đoạn đúng không đứng đầu trong 5 đoạn B2 (66/400 câu test, R8, khám phá), Full vẫn thua B2 (−0,242, p 0,004): tóm tắt không kéo được thông tin từ đoạn hạng thấp lên.
    - **Vì sao khác bài báo** (bảng 5.1, ước lượng bằng độ phủ): kể cả khi ép ngân sách chung xuống 512 token, B2 bị cắt vẫn giữ thông tin đáp án tốt hơn tóm tắt CLAIMS, vì đoạn đúng thường đứng hạng 1. Điều kiện đánh giá của bài báo (nhiều tài liệu dài, nhiều nguồn, vượt cửa sổ) không có trong ViMedAQA. Đây là giải thích khả dĩ đã kiểm một phần, không phải chứng minh CLAIMS sẽ thắng trong điều kiện đó.
 2. **Multi-hop:** CLAIMS gốc cũng không giúp. Trên 180 câu: B2 0,23, Full 0,19 (−4,4 điểm, không có ý nghĩa sau Holm); trên eval 120: B2-gd3 0,242, Full 0,183. Nút thắt là truy xuất một lượt bỏ sót bài thứ hai (B2 0,23 so với B2g 0,72), mà CLAIMS chỉ biến đổi đoạn đã truy xuất.
+   - **Kể cả khi có đủ đoạn của cả hai bài** (Q13, khám phá): Fullg 0,372 so với B2g 0,722 (71/8 câu, p < 0,001). Tóm tắt nhiều tầng làm hỏng cả trường hợp đa tài liệu mà bài báo nhắm tới.
 3. **Ours (B2+hop)** lấy thêm bài được nhắc tên trong văn bản đã truy xuất: +0,225 trên multi-hop, không hại câu một bước.
    - **Ablation P-hop cho thấy phát hiện cầu nối không cần lớp claim hay đồ thị** (2.1).
    - Thêm tóm tắt (B2+hop+S) không giúp thêm.
@@ -193,6 +205,15 @@ Trên dev 60:
 | R5 | (Tùy chọn, Q3) P-hop mức câu trả lời. Cần: cờ nguồn liên kết (claim/đoạn) trong `scripts/run_hop.py`; notebook 06 chấm reranker cho ứng viên P-hop; notebook 07 sinh P-hop và Ours **cùng lượt** trên dev 60 + eval 120; judge khoảng 36 lượt (360 câu trả lời, lô 10). Số Ours chính thức vẫn là số đã khóa; Ours sinh lại chỉ làm cặp so với P-hop. | Tuấn | Kaggle, dưới 1 giờ | 21/12, bỏ nếu trễ |
 | R6 | Báo cáo theo mục 4 và mục 7.3 | Điền viết, Tuấn duyệt | – | 24–30/12 |
 | R7 | Gom đo ngân sách hẹp (5.1) vào `scripts/analyze_loss.py` (cờ `--budget`, chỉ val), kèm test cho hàm cắt ngữ cảnh | Tuấn | Không | 19/12 |
+| R8 | Q14: Full so với B2 trên test 400 theo hạng đoạn đúng, McNemar trong từng nhóm; gom vào script, kèm test | Tuấn | Không | 20/12 |
+
+**Trạng thái 18/12 khuya:** R1, R2, R3, R4, R7, R8 xong (R1 gồm cả kết quả chấm tay).
+- R8 (Q14, khám phá sau khóa): Hạng đoạn đúng trong 5 đoạn B2 (test 400): hạng 1 313 câu, hạng 2–5 66, không có 21. B2 → Full: hạng 1 Δ −0,204 (82/18, p < 0,0001); **hạng 2–5 Δ −0,242 (22/6, p 0,004)**; không có Δ +0,095 (0/2, p 0,50). Tập sạch cùng chiều (hạng 2–5: −0,213, p 0,03). B2 → H: hạng 1 +0,006, hạng 2–5 −0,136 (p 0,08). **Giả thuyết bị bác:** khi đoạn đúng không đứng đầu, tóm tắt không kéo được thông tin lên mà còn thua nhiều hơn; chỉ nhóm không có đoạn đúng (21 câu) Full nhỉnh hơn 2 câu, quá ít để kết luận. Tái lập `python -m scripts.analyze_gold_rank`, bản in `outputs/phan_tich/analyze_gold_rank_1812.txt`.
+- R4: `docs/giai_doan_3/vi_du.md`, 5 nhóm ví dụ chọn theo luật cố định (seed 42) bằng `python -m scripts.vi_du_dinh_tinh`, gồm ví dụ Q6 (mhf_068). Phát hiện khi đọc: (a) mhf_009 bị judge chấm B2g ĐÚNG dù câu trả lời không nêu "mất ngủ" (lỗi judge, đưa vào phân tích R1); (b) mhf_017 cho thấy tóm tắt có thể giữ chữ mà mất liên kết thuốc–tác dụng phụ, kiểu mất mà độ phủ từ vựng không đo được.
+- R1: sheet chấm tay mù bản chính trên Drive `cham_tay/` (vị trí và ID: `docs/vi_tri_output.md`), kèm Doc hướng dẫn trích nguyên văn tiêu chí judge-v2. `key.json` chỉ ở máy Tuấn, lưu thêm `thuc_the`, `noi_dung` của judge để tính đồng ý từng trường multi-hop. Nhật chấm xong 18/12 khuya. Một bước: đồng ý ĐÚNG/không 0,942 (kappa 0,826); multi-hop 0,800 (kappa 0,538); judge dễ hơn người 2,5 và 3,3 điểm tỉ lệ ĐÚNG. Chi tiết `docs/judge.md`, mục "Kết quả R1".
+- R2: `src/hop.py` thêm `passages_as_claims`, `link_docs_by_nodes` (không sửa `link_docs`); `scripts/analyze_hop_eval.py` in bảng 2.1 và chẩn đoán 2.2. Số in ra khớp từng ô bảng 2.1 và 2.2.
+- R7: `python -m scripts.analyze_loss --budget`. Số khớp bảng 5.1; thêm hai ô đang để "–": không cắt B2-10 0,962, Full-10 0,771.
+- R3: ghi chú "Sửa 18/12" ở `giai_doan_3/README.md` (mục 2, 3, 9), điểm 8 trong `experiment_plan.md` (Chốt GĐ3).
 
 ## 7. Đánh giá lại lựa chọn dữ liệu
 

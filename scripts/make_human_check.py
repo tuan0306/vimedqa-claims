@@ -6,7 +6,8 @@ Lấy mẫu phân tầng theo (tập, cấu hình), seed 42, từ mọi câu tr�
 vì judge cache theo cặp này. Trộn thứ tự. Ghi:
 - outputs/human_check/sheet_{don_buoc,multihop}.csv: id, câu hỏi, đáp án mẫu, (thực thể ẩn), câu trả lời, cột trống
   để chấm. Không có tên cấu hình, không có nhãn judge.
-- outputs/human_check/key.json: id -> (tập, cấu hình, question_idx, nhãn judge). Không đưa file này cho người chấm.
+- outputs/human_check/key.json: id -> (tập, cấu hình, question_idx, nhãn judge; multi-hop thêm thuc_the, noi_dung của
+  judge). Không đưa file này cho người chấm.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from scripts.run_metrics import answer_files
 from src.data import load_multihop, read_jsonl
 
 OUT = Path("outputs")
+JUDGE_FIELDS = ("thuc_the", "noi_dung")  # hai trường judge của câu multi-hop, để tính đồng ý từng trường
 
 
 def stratified(pool: dict[tuple[str, str], list[dict]], n: int, rng: random.Random) -> list[dict]:
@@ -51,8 +53,9 @@ def main() -> None:
         jpath = OUT / "judge" / path.name
         if not jpath.exists():
             continue
-        lab = {r["question_idx"]: r["label"] for r in read_jsonl(jpath)}
-        rows = [r | {"split": split, "config": config, "judge": lab[r["question_idx"]]}
+        lab = {r["question_idx"]: r for r in read_jsonl(jpath)}
+        rows = [r | {"split": split, "config": config, "judge": lab[r["question_idx"]]["label"]}
+                | {k: lab[r["question_idx"]][k] for k in JUDGE_FIELDS if k in lab[r["question_idx"]]}
                 for r in read_jsonl(path) if r["question_idx"] in lab]
         pools["multihop" if split.startswith("multihop") else "don_buoc"][(split, config)] = rows
     (OUT / "human_check").mkdir(exist_ok=True)
@@ -66,7 +69,7 @@ def main() -> None:
             w.writeheader()
             for i, r in enumerate(sample, 1):
                 hid = f"{kind[0]}{i:03d}"
-                key[hid] = {k: r[k] for k in ("split", "config", "question_idx", "judge")}
+                key[hid] = {k: r[k] for k in ("split", "config", "question_idx", "judge", *JUDGE_FIELDS) if k in r}
                 w.writerow({"id": hid, "cau_hoi": r["question"], "dap_an_mau": r["reference"],
                             "cau_tra_loi": r["prediction"]}
                            | ({"thuc_the_an": hidden[r["question_idx"]]} if kind == "multihop" else {}))
