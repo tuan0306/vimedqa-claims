@@ -154,6 +154,20 @@ Sau khi đã chạy tập đánh giá: không sửa code, prompt, tham số. K�
 
 Kết quả cũ không bị bỏ: nó là mốc để đo mức cải tiến, và phân tích lỗi là cầu nối giữa hai lớp.
 
+### 4.4 Đánh giá toàn diện: nguồn thiên lệch và cách chặn (18/12)
+
+| Nguồn thiên lệch | Cách chặn | Trạng thái |
+|---|---|---|
+| Chọn tham số trên chính tập báo cáo | (M, N, truy vấn) chọn trên dev bằng recall đoạn ẩn, không dùng judge; eval chỉ chạy một lần sau khi chốt (4.2) | M5N2, M10N3 chọn từ bảng recall dev 60 (mục 3.2); eval chưa đụng |
+| Đã nhìn multi-hop 180 trước khi chia | Ghi rõ trong báo cáo; số chính của GĐ3 chỉ lấy trên eval 120 | Công khai |
+| So khác phiên bản vLLM | Mọi cấu hình đưa vào bảng chạy vLLM 0.34.0 trên Kaggle (quyết định 8 GĐ2); notebook 07 sinh lại B2 và B2+S trong cùng lượt với B2+hop | Đúng cho val, test, multi-hop |
+| Chỉ một độ đo, và judge là LLM | Báo kèm ROUGE-L, BLEU-4, BERTScore (`scripts/run_metrics.py`, `outputs/metrics/metrics.csv`), tỉ lệ ĐÚNG lẫn ĐÚNG + MỘT PHẦN, CI bootstrap 95%, độ dài câu trả lời | ROUGE-L, BLEU xong cho 30 cấu hình; BERTScore chạy trên Kaggle |
+| Judge lệch so với người | Mẫu chấm tay mù, phân tầng theo (tập, cấu hình), seed 42, không có tên cấu hình và nhãn judge (`scripts/make_human_check.py`); báo tỉ lệ đồng ý và kappa người–judge | Tạo lại sheet **sau khi** chấm judge xong mọi cấu hình cuối (để mẫu phủ CLAIMS test và GĐ3), rồi giao Nhật |
+| Judge thấy tên cấu hình hoặc thứ tự | Lô trộn ngẫu nhiên, id 1..n, không lộ cấu hình (`docs/judge.md`) | Đã có |
+| Báo chọn lọc | Bảng đủ mọi cấu hình đã chạy, kể cả cấu hình thua (Full, Full-10, Full-q); kiểm định McNemar có Holm cho các cặp chính đã định trước | Áp dụng cho bảng cuối |
+| Greedy vLLM không tái lập tuyệt đối | Cache là bản gốc; báo điều này trong báo cáo | Đã ghi ở experiment_plan |
+| Liên kết bằng keyword trùng cách dựng tập multi-hop | Báo riêng theo `link_type`, và báo kết quả B2+hop trên val/test (không dựng bằng keyword) | Theo dõi khi có kết quả |
+
 ## 5. Việc cần làm
 
 | Mã | Việc | File | Cần GPU | Kiểm tra |
