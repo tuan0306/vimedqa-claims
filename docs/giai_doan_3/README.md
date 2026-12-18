@@ -118,6 +118,8 @@ Không có lời gọi LLM nào trước bước trả lời, nên rẻ: chỉ r
 - truy vấn Q ∈ {câu hỏi; câu hỏi + văn bản claim nhắc tới bài (claim cầu nối)};
 - cổng g ∈ {không cổng; ngưỡng chọn trên val}.
 
+**Lệch khỏi lưới đặt trước (ghi 18/12):** khi đo recall trên dev 60, lưới được mở rộng thành M ∈ {3, 5, 10}, N ∈ {1, 2, 3} vì M = 10 phủ thêm nhiều bài ẩn (trần 54/60 so với 47/60 ở M = 5). Việc mở rộng chỉ dựa trên dev, trước khi chạy tập đánh giá. Truy vấn Q = câu hỏi tốt hơn Q = câu hỏi + claim ở mọi ô; không dùng cổng (val không mất có ý nghĩa). Hai cấu hình đưa sang bước trả lời: M5 N2 (recall 32/60) và M10 N3 (38/60). Bảng: `docs/experiment_plan.md`, Chốt GĐ3.
+
 Thứ tự chọn: trước hết đo **truy xuất** trên tập dev multi-hop (recall@N của đoạn bằng chứng ẩn `hidden_chunk_id`, không cần LLM hay judge), chọn (M, N, Q) tốt nhất; sau đó mới chạy trả lời và judge cho vài cấu hình còn lại.
 
 ### 3.3 Kỳ vọng và trần
@@ -184,6 +186,8 @@ Kết quả cũ không bị bỏ: nó là mốc để đo mức cải tiến, v�
 | T9 | Phân tích định tính: 3–5 ví dụ (mhf_009; câu B2+hop sửa đúng; câu bước nhảy kéo sai) | `docs/giai_doan_3/vi_du.md` | Không | – |
 
 Phụ thuộc: T5/T6 cho test cần claim S1 của test, có từ T0. Dev (val, multi-hop) đã có claim.
+
+**Trạng thái 18/12 tối:** T0–T8 xong. T0: Kaggle 04 v13, judge, `scripts/analyze_test.py`. T1: `scripts/analyze_loss.py`. T2–T4: `src/hop.py`, `scripts/run_hop.py` (`--shard`), notebook 06 (v1 val + multi-hop, v2 test). T3 tính ở local từ file điểm của 06, không cần cờ `--eval-retrieval`. T5–T6: cấu hình trong `src/baselines.py`, câu trả lời sinh bằng notebook 07 (06 chỉ chấm reranker). T7: chốt ở `experiment_plan.md` (commit `589c06c`) trước eval, eval chạy một lần (07 v5). T8: `scripts/analyze_test.py` phần 2 thay cho `analyze_gd3.py`; thêm `scripts/analyze_hop_eval.py` (kiểm tra phụ), `scripts/run_metrics.py` + notebook 08 (BERTScore). **Còn lại:** T9 (ví dụ định tính), chấm tay mù kiểm judge (`scripts/make_human_check.py`, tạo lại sheet rồi giao Nhật), viết báo cáo.
 
 ## 6. Lịch
 
