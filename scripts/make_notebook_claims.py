@@ -16,14 +16,15 @@ DATA_FILES = ("chunks.jsonl", "val_100.jsonl", "test_400.jsonl", "retrieved_val.
               "runs/rerank_val.jsonl", "runs/rerank_test.jsonl", "multihop_final.jsonl", "retrieved_multihop.jsonl",
               "runs/rerank_multihop.jsonl", "runs/rrf_multihop.jsonl")
 PARAMS = r"""
-SPLIT = "val"
-LIMIT = 20          # None: chạy đủ tập
-TOPS = [5, 10]      # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
-VARIANTS = ["T", "noT"]  # noT chỉ chạy trên val (ablation)
+# Test 400 theo quyết định khóa 17/12 (experiment_plan.md, Mốc quyết định, điểm 1–2): bản T, top-5; A1, A2, Full, H,
+# Full-q; bỏ H-q và Full-10; R(H) tính sau từ r_signals. Lượt val 100 (Kaggle v11) dùng: SPLIT = "val", TOPS = [5, 10],
+# VARIANTS = ["T", "noT"], thêm (5, "T", "s3", ["Full", "H"]), (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"]).
+SPLIT = "test"
+LIMIT = 20          # None: chạy đủ tập; chạy thử 20 câu trước
+TOPS = [5]          # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
+VARIANTS = ["T"]    # noT chỉ chạy trên val (ablation)
 # S4–S9: (top, bản prompt, cách xếp claim of interest, cấu hình). trial: bài báo (Full, H); s3: theo điểm S3 (Full-q, H-q).
-# Full-noT là ablation T (chỉ val); top-10 chỉ chạy Full (Full-10)
-S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full", "H"]),
-            (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"])]
+S49_RUNS = [(5, "T", "trial", ["A1", "A2", "Full", "H"]), (5, "T", "s3", ["Full"])]
 RUN_S12 = True      # False: bỏ qua S1–S2, dùng claims/ và cache đã gắn từ dataset
 RUN_S3 = True       # False: bỏ qua S3, dùng question_claims_* và vector đã gắn từ dataset
 """
