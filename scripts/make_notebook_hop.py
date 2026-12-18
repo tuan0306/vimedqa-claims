@@ -119,7 +119,7 @@ print(sorted(os.listdir("outputs/hop")), sorted(os.listdir("outputs/graphs")))
     nb.code(r"""
 def cmd(split, subset, configs, tag, hop, gpu, limit=None):
     a = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "python", "-m", "scripts.run_baseline", "--split", split,
-         "--cache", CACHE, "--configs", *configs, "--tag", tag]
+         "--cache", CACHE, "--configs", *configs, f"--tag={tag}"]
     if subset:
         a += ["--subset", f"docs/giai_doan_3/multihop_split.json:{subset}"]
     if hop:
