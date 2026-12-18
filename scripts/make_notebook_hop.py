@@ -87,6 +87,9 @@ RUNS = [
 CACHE = "outputs/llm_cache_gd3.sqlite"
 """)
     nb.code(r"""
+import os
+os.environ["JAX_PLATFORMS"] = "cpu"  # JAX có sẵn trên Kaggle giữ CUDA, EngineCore của vLLM không khởi tạo được (lỗi v3)
+os.environ["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
 !pip -q install "vllm==0.34.0" "nvidia-cutlass-dsl==4.8.0" bm25s
 import site
 for _p in site.getsitepackages():
