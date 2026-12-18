@@ -14,6 +14,7 @@ question, reference, config, chunk_ids, context, prediction. Mọi prompt của 
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import random
 import statistics
@@ -62,6 +63,8 @@ def main() -> None:
     p.add_argument("--hop-n", type=int, default=2, help="B2+hop*: số đoạn bước nhảy thêm vào (N)")
     p.add_argument("--hop-query", choices=QUERIES, default="q", help="B2+hop*: truy vấn chấm đoạn")
     p.add_argument("--summaries", type=Path, help="B2+S, B2+hop+S: file đồ thị Full (outputs/graphs/Full_<split>.jsonl)")
+    p.add_argument("--subset", help="Chỉ chạy các câu trong FILE.json:KHÓA, vd docs/giai_doan_3/multihop_split.json:dev; "
+                   "thêm hậu tố _<KHÓA> vào tên file")
     p.add_argument("--tag", default="", help="Thêm vào tên cấu hình và tên file, vd -m5n2q khi thử nhiều tham số")
     args = p.parse_args()
 
@@ -73,6 +76,10 @@ def main() -> None:
     if args.limit:
         keep = set(random.Random(42).sample(range(len(questions)), args.limit))
         questions = [q for i, q in enumerate(questions) if i in keep]  # giữ thứ tự gốc
+    if args.subset:
+        path, key = args.subset.rsplit(":", 1)
+        keep = set(json.load(open(path, encoding="utf-8"))[key])
+        questions = [q for q in questions if q["question_idx"] in keep]
     if any("hop" in c for c in args.configs):
         if not args.hop_file:
             p.error("B2+hop* cần --hop-file")
@@ -91,7 +98,7 @@ def main() -> None:
     llm = LLM(cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN)
     preds = llm.generate([answer_prompt(r["question"], r["context"]) for r in rows], max_tokens=ANSWER_MAX_TOKENS)
 
-    suffix = f"_n{args.limit}" if args.limit else ""
+    suffix = (f"_n{args.limit}" if args.limit else "") + (f"_{args.subset.rsplit(':', 1)[1]}" if args.subset else "")
     for config in args.configs:
         out = [r | {"config": config + args.tag, "prediction": pr.strip()}
                for r, pr in zip(rows, preds) if r["config"] == config]

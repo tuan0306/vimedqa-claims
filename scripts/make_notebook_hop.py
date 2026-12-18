@@ -1,4 +1,5 @@
-"""Sinh notebooks/06_hop.ipynb (CLAIMS-Hop T4 trên Kaggle: chấm reranker cho đoạn ứng viên của bước nhảy).
+"""Sinh notebooks/06_hop.ipynb (CLAIMS-Hop T4: chấm reranker cho đoạn ứng viên của bước nhảy) và
+notebooks/07_hop_answers.ipynb (sinh câu trả lời B2, B2+S, B2+hop, B2+hop+S bằng vLLM, chia 2 GPU).
 
 Chạy lại mỗi khi sửa src/hop.py, scripts/run_hop.py hoặc code được nhúng:
     python -m scripts.make_notebook_hop
@@ -7,6 +8,7 @@ Chạy lại mỗi khi sửa src/hop.py, scripts/run_hop.py hoặc code được
 from scripts.notebook_utils import REPO, Notebook
 
 OUT = REPO / "notebooks" / "06_hop.ipynb"
+OUT_ANSWERS = REPO / "notebooks" / "07_hop_answers.ipynb"
 EMBEDDED = ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "src/retrieval.py", "src/hop.py",
             "src/claims/parse.py", "src/claims/graph.py", "src/claims/pipeline.py", "scripts/run_claims.py",
             "scripts/run_hop.py")
@@ -61,5 +63,89 @@ for split in SPLITS:
     nb.save(OUT)
 
 
+def answers() -> None:
+    nb = Notebook()
+    nb.md(r"""
+# CLAIMS-Hop: sinh câu trả lời (B2, B2+S, B2+hop, B2+hop+S)
+
+Cùng prompt trả lời, Qwen2.5-7B-Instruct-AWQ, vLLM 0.34.0, greedy; B2 sinh lại trong cùng lượt để mọi so sánh cùng phiên bản vLLM. Đoạn bước nhảy chọn từ `outputs/hop/hop_<split>.jsonl` (notebook 06) theo (M, N, truy vấn); tóm tắt lấy từ file đồ thị Full. Đặc tả: `docs/giai_doan_3/README.md`, mục 3.
+
+**Chuẩn bị:** gắn `nddttt/vimedqa-data`, `nddttt/vimedqa-hop-inputs` (file hop, file đồ thị Full, `multihop_split.json`). **Chạy:** GPU T4 x2, Internet On. Chạy thử 20 câu một cấu hình trước, rồi mọi lượt chia cho 2 GPU. **Xong thì:** tải `hop_answers.zip`.
+
+Notebook này được sinh bởi `scripts/make_notebook_hop.py`.
+""")
+    nb.code(r"""
+# (tập, tập con trong multihop_split.json hoặc None, cấu hình, tag, (M, N, truy vấn) hoặc None)
+RUNS = [
+    ("val", None, ["B2", "B2+S"], "-gd3", None),
+    ("val", None, ["B2+hop", "B2+hop+S"], "-m5n2", (5, 2, "q")),
+    ("val", None, ["B2+hop", "B2+hop+S"], "-m10n3", (10, 3, "q")),
+    ("multihop", "dev", ["B2", "B2+S"], "-gd3", None),
+    ("multihop", "dev", ["B2+hop", "B2+hop+S"], "-m5n2", (5, 2, "q")),
+    ("multihop", "dev", ["B2+hop", "B2+hop+S"], "-m10n3", (10, 3, "q")),
+]
+CACHE = "outputs/llm_cache_gd3.sqlite"
+""")
+    nb.code(r"""
+!pip -q install "vllm==0.34.0" "nvidia-cutlass-dsl==4.8.0" bm25s
+import site
+for _p in site.getsitepackages():
+    site.addsitedir(_p)
+import cutlass
+!mkdir -p /kaggle/working/src/claims /kaggle/working/scripts /kaggle/working/outputs/hop /kaggle/working/outputs/graphs
+!touch /kaggle/working/src/__init__.py /kaggle/working/src/claims/__init__.py /kaggle/working/scripts/__init__.py
+%cd /kaggle/working
+!nvidia-smi -L
+""")
+    nb.md("## Code từ repo")
+    for rel in ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "src/retrieval.py", "src/hop.py",
+                "scripts/run_baseline.py"):
+        nb.embed(rel)
+    nb.md("## Dữ liệu")
+    nb.code(r"""
+import glob, os, shutil, subprocess
+from concurrent.futures import ThreadPoolExecutor
+src_dir = os.path.dirname(glob.glob("/kaggle/input/**/retrieved_val.jsonl", recursive=True)[0])
+shutil.copytree(src_dir, "data", dirs_exist_ok=True)
+for f in glob.glob("/kaggle/input/**/hop_*.jsonl", recursive=True):
+    shutil.copy(f, "outputs/hop/")
+for f in glob.glob("/kaggle/input/**/Full_*.jsonl", recursive=True):
+    shutil.copy(f, "outputs/graphs/")
+os.makedirs("docs/giai_doan_3", exist_ok=True)
+shutil.copy(glob.glob("/kaggle/input/**/multihop_split.json", recursive=True)[0], "docs/giai_doan_3/")
+print(sorted(os.listdir("outputs/hop")), sorted(os.listdir("outputs/graphs")))
+""")
+    nb.md("## Chạy")
+    nb.code(r"""
+def cmd(split, subset, configs, tag, hop, gpu, limit=None):
+    a = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "python", "-m", "scripts.run_baseline", "--split", split,
+         "--cache", CACHE, "--configs", *configs, "--tag", tag]
+    if subset:
+        a += ["--subset", f"docs/giai_doan_3/multihop_split.json:{subset}"]
+    if hop:
+        a += ["--hop-file", f"outputs/hop/hop_{split}.jsonl", "--hop-m", str(hop[0]), "--hop-n", str(hop[1]),
+              "--hop-query", hop[2]]
+    if any(c.endswith("+S") for c in configs):
+        a += ["--summaries", f"outputs/graphs/Full_{split}.jsonl"]
+    return a + (["--limit", str(limit)] if limit else [])
+
+def run(a):
+    print("$", " ".join(a), flush=True)
+    subprocess.run(a, check=True)
+
+run(cmd("val", None, ["B2+hop+S"], "-m5n2", (5, 2, "q"), 0, limit=20))  # chạy thử
+n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines())
+groups = [RUNS[i::n_gpu] for i in range(n_gpu)]
+with ThreadPoolExecutor(n_gpu) as ex:
+    for f in [ex.submit(lambda g, jobs: [run(cmd(*j, gpu=g)) for j in jobs], g, jobs) for g, jobs in enumerate(groups)]:
+        f.result()
+""")
+    nb.code(r"""
+!cd outputs && zip -q ../hop_answers.zip B2*.jsonl *.sqlite && ls -la ../hop_answers.zip && unzip -l ../hop_answers.zip
+""")
+    nb.save(OUT_ANSWERS)
+
+
 if __name__ == "__main__":
     main()
+    answers()
