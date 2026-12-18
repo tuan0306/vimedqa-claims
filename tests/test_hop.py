@@ -54,3 +54,9 @@ def test_split_multihop_keeps_seen_in_dev_and_is_deterministic():
     s = split_multihop(ids, seen, n_dev=6)
     assert seen <= set(s["dev"]) and len(s["dev"]) == 6 and len(s["eval"]) == 14
     assert not set(s["dev"]) & set(s["eval"]) and s == split_multihop(ids, seen, n_dev=6)
+
+
+def test_run_hop_shards_cover_all_questions_once():
+    qs = list(range(7))
+    parts = [qs[i::2] for i in range(2)]
+    assert sorted(parts[0] + parts[1]) == qs and not set(parts[0]) & set(parts[1])

@@ -28,7 +28,7 @@ Với mỗi câu: thực thể cầu nối lấy từ claim S1 của 5 đoạn B
 Notebook này được sinh bởi `scripts/make_notebook_hop.py`.
 """)
     nb.code(r"""
-SPLITS = ["val", "multihop"]  # thêm "test" khi đã có question_claims_T_test_k5.jsonl
+SPLITS = ["test"]  # v1 (18/12) đã chạy val, multihop; v2: test cho eval GĐ3
 """)
     nb.code(r"""
 !pip -q install bm25s
@@ -53,17 +53,24 @@ def qc_file(split):
 
 from concurrent.futures import ThreadPoolExecutor
 
-def run(split, gpu, limit=()):
+def run(split, gpu, extra=()):
     args = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "python", "-m", "scripts.run_hop", "--split", split,
-            "--qc", qc_file(split), *limit]
+            "--qc", qc_file(split), *extra]
     print("$", " ".join(args), flush=True)
     subprocess.run(args, check=True)
 
 run(SPLITS[0], 0, ["--limit", "20"])  # chạy thử 20 câu
 n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines())
-with ThreadPoolExecutor(n_gpu) as ex:  # lượt chính: chia các tập cho mọi GPU
-    for f in [ex.submit(lambda g, ss: [run(s, g) for s in ss], g, SPLITS[g::n_gpu]) for g in range(n_gpu)]:
-        f.result()
+for split in SPLITS:  # lượt chính: mỗi tập chia thành n_gpu phần, mỗi GPU một phần, rồi ghép lại
+    with ThreadPoolExecutor(n_gpu) as ex:
+        for f in [ex.submit(run, split, g, ["--shard", f"{g}/{n_gpu}"]) for g in range(n_gpu)]:
+            f.result()
+    parts = [f"outputs/hop/hop_{split}_s{g}.jsonl" for g in range(n_gpu)] if n_gpu > 1 else []
+    if parts:
+        with open(f"outputs/hop/hop_{split}.jsonl", "w", encoding="utf-8") as out:
+            for part in parts:
+                out.write(open(part, encoding="utf-8").read())
+    print(split, sum(1 for _ in open(f"outputs/hop/hop_{split}.jsonl", encoding="utf-8")), "dòng")
 """)
     nb.code(r"""
 !cd outputs && zip -qr ../hop_outputs.zip hop && ls -la ../hop_outputs.zip && unzip -l ../hop_outputs.zip
@@ -78,19 +85,22 @@ def answers() -> None:
 
 Cùng prompt trả lời, Qwen2.5-7B-Instruct-AWQ, vLLM 0.34.0, greedy; B2 sinh lại trong cùng lượt để mọi so sánh cùng phiên bản vLLM. Đoạn bước nhảy chọn từ `outputs/hop/hop_<split>.jsonl` (notebook 06) theo (M, N, truy vấn); tóm tắt lấy từ file đồ thị Full. Đặc tả: `docs/giai_doan_3/README.md`, mục 3.
 
-**Chuẩn bị:** gắn `nddttt/vimedqa-data`, `nddttt/vimedqa-hop-inputs` (file hop, file đồ thị Full, `multihop_split.json`). **Chạy:** GPU T4 x2, Internet On. Chạy thử 20 câu một cấu hình trước, rồi mọi lượt chia cho 2 GPU. **Xong thì:** tải `hop_answers.zip`.
+**Chuẩn bị:** gắn `nddttt/vimedqa-data`, `nddttt/vimedqa-hop-inputs` (file hop, file đồ thị Full, `multihop_split.json`), `nddttt/vimedqa-hop-test` (đồ thị Full test) và output kernel `nddttt/vimedqa-06-hop` (hop_test). **Chạy:** GPU T4 x2, Internet On. Chạy thử 20 câu một cấu hình trước, rồi mọi lượt chia cho 2 GPU. **Xong thì:** tải `hop_answers.zip`.
 
 Notebook này được sinh bởi `scripts/make_notebook_hop.py`.
 """)
     nb.code(r"""
 # (tập, tập con trong multihop_split.json hoặc None, cấu hình, tag, (M, N, truy vấn) hoặc None)
+# v4 (18/12) đã chạy dev: val 100 + multi-hop dev 60, các lưới M5N2 / M10N3, B2+S.
+# v5: tập đánh giá, chạy MỘT lần với cấu hình đã chốt ở experiment_plan.md (Chốt GĐ3, 18/12): Ours = B2+hop M10 N3 q,
+# phụ = B2+hop+S M10 N3, mốc B2 sinh lại cùng lượt. Thứ tự để 2 GPU chia tải gần đều (jobs[g::2]).
+M10N3 = (10, 3, "q")
 RUNS = [
-    ("val", None, ["B2", "B2+S"], "-gd3", None),
-    ("val", None, ["B2+hop", "B2+hop+S"], "-m5n2", (5, 2, "q")),
-    ("val", None, ["B2+hop", "B2+hop+S"], "-m10n3", (10, 3, "q")),
-    ("multihop", "dev", ["B2", "B2+S"], "-gd3", None),
-    ("multihop", "dev", ["B2+hop", "B2+hop+S"], "-m5n2", (5, 2, "q")),
-    ("multihop", "dev", ["B2+hop", "B2+hop+S"], "-m10n3", (10, 3, "q")),
+    ("test", None, ["B2+hop"], "-m10n3", M10N3),
+    ("test", None, ["B2+hop+S"], "-m10n3", M10N3),
+    ("test", None, ["B2"], "-gd3", None),
+    ("multihop", "eval", ["B2+hop", "B2+hop+S"], "-m10n3", M10N3),
+    ("multihop", "eval", ["B2"], "-gd3", None),
 ]
 CACHE = "outputs/llm_cache_gd3.sqlite"
 """)
@@ -144,7 +154,7 @@ def run(a):
     print("$", " ".join(a), flush=True)
     subprocess.run(a, check=True)
 
-run(cmd("val", None, ["B2+hop+S"], "-m5n2", (5, 2, "q"), 0, limit=20))  # chạy thử
+run(cmd("test", None, ["B2+hop+S"], "-m10n3", M10N3, 0, limit=20))  # chạy thử
 n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines())
 groups = [RUNS[i::n_gpu] for i in range(n_gpu)]
 with ThreadPoolExecutor(n_gpu) as ex:

@@ -55,9 +55,12 @@ def main() -> None:
     p.add_argument("--min-syllables", type=int, default=2, help="Độ dài keyword tối thiểu (chọn 18/12 trên dev).")
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu lấy ngẫu nhiên (seed 42, giống run_claims).")
     p.add_argument("--batch-size", type=int, default=64)
+    p.add_argument("--shard", default="0/1", help="i/n: chỉ chạy câu thứ i, i+n, ... (mỗi GPU một phần); ghi hậu tố _s<i>")
     args = p.parse_args()
 
     questions = load_questions(args.data_dir, args.split, args.limit)
+    shard, n_shards = map(int, args.shard.split("/"))
+    questions = questions[shard::n_shards]
     qc = {r["question_idx"]: r for r in read_jsonl(args.qc)}
     missing = [q["question_idx"] for q in questions if q["question_idx"] not in qc]
     if missing:
@@ -76,7 +79,8 @@ def main() -> None:
         r["cands"] = [[cid, rank, round(next(scores), 4), round(next(scores), 4)] for cid, rank in r["cands"]]
     log.info("Chấm xong trong %.0f giây", time.time() - t0)
 
-    out = args.out_dir / "hop" / f"hop_{args.split}{f'_n{args.limit}' if args.limit else ''}.jsonl"
+    out = args.out_dir / "hop" / (f"hop_{args.split}{f'_n{args.limit}' if args.limit else ''}"
+                                   f"{f'_s{shard}' if n_shards > 1 else ''}.jsonl")
     write_jsonl(rows, out)
     log.info("Ghi %s", out)
 
