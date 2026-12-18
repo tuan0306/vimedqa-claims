@@ -15,7 +15,7 @@ Quyết định chung vẫn ở `experiment_plan.md`; file này mô tả bằng 
 
 ## 1. Bằng chứng: CLAIMS hỏng ở đâu (đo 18/12)
 
-Số liệu từ output thật: val 100 (Kaggle v11), multi-hop 180 (Kaggle `vimedqa-05-multihop` v2), nhãn judge-v2, cache LLM có prompt thật (`outputs/kaggle05_v2_full/`). Tái lập: `python -m scripts.analyze_val`, `python -m scripts.analyze_multihop`; phần đo mất thông tin sẽ gom vào `scripts/analyze_loss.py` (việc T1).
+Số liệu từ output thật: val 100 (Kaggle v11), multi-hop 180 (Kaggle `vimedqa-05-multihop` v2), nhãn judge-v2, cache LLM có prompt thật (`outputs/kaggle05_v2_full/claims_outputs.zip`). Tái lập: `python -m scripts.analyze_val`, `python -m scripts.analyze_multihop`; phần đo mất thông tin sẽ gom vào `scripts/analyze_loss.py` (việc T1).
 
 ### 1.1 Kết quả chính (tỉ lệ ĐÚNG)
 
