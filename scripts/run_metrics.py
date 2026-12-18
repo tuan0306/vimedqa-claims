@@ -54,10 +54,12 @@ def row_metrics(rows: list[dict], labels: dict[str, str], bert: list[float] | No
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bertscore", action="store_true", help="Tính BERTScore còn thiếu (cần torch + GPU)")
+    p.add_argument("--shard", default="0/1", help="i/n: chỉ xử lý file thứ i, i+n, ... (mỗi GPU một phần)")
     args = p.parse_args()
     (OUT / "metrics").mkdir(exist_ok=True)
     table = []
-    for split, config, path in answer_files():
+    shard, n_shards = map(int, args.shard.split("/"))
+    for split, config, path in answer_files()[shard::n_shards]:
         rows = read_jsonl(path)
         jpath = OUT / "judge" / path.name
         labels = {r["question_idx"]: r["label"] for r in read_jsonl(jpath)} if jpath.exists() else {}
@@ -66,6 +68,8 @@ def main() -> None:
             bpath.write_text(json.dumps(bertscore_f1([r["prediction"] for r in rows], [r["reference"] for r in rows])))
         bert = json.loads(bpath.read_text()) if bpath.exists() else None
         table.append({"split": split, "config": config} | row_metrics(rows, labels, bert))
+    if n_shards > 1:  # một phần các file: chỉ để tính BERTScore, không ghi đè bảng đầy đủ
+        return
     with open(OUT / "metrics" / "metrics.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, COLUMNS)
         w.writeheader()
