@@ -74,9 +74,8 @@ def main() -> None:
     attribution(q_of, hop)
 
 
-def attribution(q_of: dict[str, dict], hop: dict[str, dict]) -> None:
-    """Bảng 2.1 và chẩn đoán 2.2 của GĐ4."""
-    split = json.load(open("docs/giai_doan_3/multihop_split.json", encoding="utf-8"))
+def link_rankings(ids: list[str], q_of: dict[str, dict], hop: dict[str, dict]) -> dict[str, dict[str, list[str]]]:
+    """Bài ứng viên đã xếp hạng của từng câu theo ba nguồn liên kết: claim (Ours), đoạn gốc (P-hop), tên nút."""
     chunks = list(read_jsonl(Path("data") / "chunks.jsonl"))
     index = keyword_index(chunks)  # min_syllables mặc định 2, như lượt chạy hop (run_hop.py)
     doc_of = {c["chunk_id"]: c["doc_id"] for c in chunks}
@@ -85,7 +84,7 @@ def attribution(q_of: dict[str, dict], hop: dict[str, dict]) -> None:
     graph = {g["question_idx"]: g for g in read_jsonl(OUT / "graphs" / "Full_multihop.jsonl")}
 
     ranked: dict[str, dict[str, list[str]]] = {}
-    for q in split["dev"] + split["eval"]:
+    for q in ids:
         r, question = ret[q], q_of[q]["question"]
         assert graph[q]["chunk_ids"] == r["chunk_ids"], f"{q}: đồ thị Full không dựng trên đúng 5 đoạn B2"
         exclude = {doc_of[c] for c in r["chunk_ids"]}
@@ -95,6 +94,13 @@ def attribution(q_of: dict[str, dict], hop: dict[str, dict]) -> None:
                                                         question, exclude, index)],
             "tên nút": [d["doc_id"] for d in link_docs_by_nodes(graph[q], question, exclude, index)],
         }
+    return ranked
+
+
+def attribution(q_of: dict[str, dict], hop: dict[str, dict]) -> None:
+    """Bảng 2.1 và chẩn đoán 2.2 của GĐ4."""
+    split = json.load(open("docs/giai_doan_3/multihop_split.json", encoding="utf-8"))
+    ranked = link_rankings(split["dev"] + split["eval"], q_of, hop)
 
     print("\nGĐ4 bảng 2.1: bài ẩn trong 10 bài ứng viên đầu (trong ngoặc: trong 3 bài đầu)")
     cols = ("claim", "đoạn gốc", "tên nút", "claim ∩ đoạn gốc", "chỉ claim", "chỉ đoạn gốc", "không cái nào")

@@ -187,7 +187,7 @@ Kết quả cũ không bị bỏ: nó là mốc để đo mức cải tiến, v�
 | T6 | Notebook `notebooks/06_hop.ipynb` (sinh từ generator như 04/05): reranker bước nhảy + trả lời, chia 2 GPU | mới | Có | Chạy thử 20 câu trước |
 | T7 | Judge dev → chọn → chốt (4.2) → chạy eval → judge eval | `scripts/run_judge.py` | Không | – |
 | T8 | `scripts/analyze_gd3.py` (hoặc mở rộng `analyze_multihop.py`): bảng tập đánh giá, phép so chính có Holm, khám phá; tập sạch cho test | sửa/mới | Không | – |
-| T9 | Phân tích định tính: 3–5 ví dụ (mhf_009; câu B2+hop sửa đúng; câu bước nhảy kéo sai) | `docs/giai_doan_3/vi_du.md` | Không | – |
+| T9 | Phân tích định tính: 3–5 ví dụ (mhf_009; câu B2+hop sửa đúng; câu bước nhảy kéo sai) | `docs/giai_doan_3/vi_du.md` | Không | – (xong 18/12, GĐ4 R4) |
 
 Phụ thuộc: T5/T6 cho test cần claim S1 của test, có từ T0. Dev (val, multi-hop) đã có claim.
 

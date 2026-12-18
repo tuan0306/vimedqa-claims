@@ -206,7 +206,8 @@ Trên dev 60:
 | R7 | Gom đo ngân sách hẹp (5.1) vào `scripts/analyze_loss.py` (cờ `--budget`, chỉ val), kèm test cho hàm cắt ngữ cảnh | Tuấn | Không | 19/12 |
 | R8 | Q14: Full so với B2 trên test 400 theo hạng đoạn đúng, McNemar trong từng nhóm; gom vào script, kèm test | Tuấn | Không | 20/12 |
 
-**Trạng thái 18/12 khuya:** R1, R2, R3, R7 xong.
+**Trạng thái 18/12 khuya:** R1, R2, R3, R4, R7 xong.
+- R4: `docs/giai_doan_3/vi_du.md`, 5 nhóm ví dụ chọn theo luật cố định (seed 42) bằng `python -m scripts.vi_du_dinh_tinh`, gồm ví dụ Q6 (mhf_068). Phát hiện khi đọc: (a) mhf_009 bị judge chấm B2g ĐÚNG dù câu trả lời không nêu "mất ngủ" (lỗi judge, đưa vào phân tích R1); (b) mhf_017 cho thấy tóm tắt có thể giữ chữ mà mất liên kết thuốc–tác dụng phụ, kiểu mất mà độ phủ từ vựng không đo được.
 - R1: sheet chấm tay mù bản chính trên Drive `cham_tay/` (vị trí và ID: `docs/vi_tri_output.md`), kèm Doc hướng dẫn trích nguyên văn tiêu chí judge-v2. `key.json` chỉ ở máy Tuấn, lưu thêm `thuc_the`, `noi_dung` của judge để tính đồng ý từng trường multi-hop. Còn: Tuấn báo Nhật chấm.
 - R2: `src/hop.py` thêm `passages_as_claims`, `link_docs_by_nodes` (không sửa `link_docs`); `scripts/analyze_hop_eval.py` in bảng 2.1 và chẩn đoán 2.2. Số in ra khớp từng ô bảng 2.1 và 2.2.
 - R7: `python -m scripts.analyze_loss --budget`. Số khớp bảng 5.1; thêm hai ô đang để "–": không cắt B2-10 0,962, Full-10 0,771.
