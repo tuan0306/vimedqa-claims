@@ -194,6 +194,11 @@ Trên dev 60:
 | R6 | Báo cáo theo mục 4 và mục 7.3 | Điền viết, Tuấn duyệt | – | 24–30/12 |
 | R7 | Gom đo ngân sách hẹp (5.1) vào `scripts/analyze_loss.py` (cờ `--budget`, chỉ val), kèm test cho hàm cắt ngữ cảnh | Tuấn | Không | 19/12 |
 
+**Trạng thái 18/12 khuya:** R2, R3, R7 xong.
+- R2: `src/hop.py` thêm `passages_as_claims`, `link_docs_by_nodes` (không sửa `link_docs`); `scripts/analyze_hop_eval.py` in bảng 2.1 và chẩn đoán 2.2. Số in ra khớp từng ô bảng 2.1 và 2.2.
+- R7: `python -m scripts.analyze_loss --budget`. Số khớp bảng 5.1; thêm hai ô đang để "–": không cắt B2-10 0,962, Full-10 0,771.
+- R3: ghi chú "Sửa 18/12" ở `giai_doan_3/README.md` (mục 2, 3, 9), điểm 8 trong `experiment_plan.md` (Chốt GĐ3).
+
 ## 7. Đánh giá lại lựa chọn dữ liệu
 
 ### 7.1 Lựa chọn ViMedAQA là đánh đổi đã biết, không phải sai sót

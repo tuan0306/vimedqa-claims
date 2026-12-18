@@ -86,9 +86,13 @@ Khi thông tin còn, CLAIMS trả lời ngang baseline. **Toàn bộ phần kém
 
 Hệ quả cho thiết kế: phương pháp cải tiến phải (a) **không thay** đoạn văn bằng bản nén, chỉ **thêm** vào; (b) dùng đồ thị để **lấy thêm bằng chứng** chứ không chỉ để tóm tắt.
 
+> **Sửa 18/12 (GĐ4, `docs/giai_doan_4/README.md` mục 2.1; giữ câu cũ ở trên để lưu lịch sử).** Điểm 3 và ý (b): lớp claim của CLAIMS chứa cầu nối, nhưng văn bản gốc cũng chứa, nên phát hiện cầu nối **không cần đồ thị**. Cùng `link_docs`, bài ẩn vào 10 bài ứng viên đầu ở eval 120: quét claim 112, quét thẳng 5 đoạn B2 (P-hop) 114, chỉ khớp tên nút đồ thị 46 (dev 60: 54 / 57 / 23). Câu đúng là "truy xuất bỏ sót bài thứ hai, và tên bài đó có sẵn trong văn bản đã truy xuất", không phải "CLAIMS phát hiện được bước nhảy". Tái lập: `python -m scripts.analyze_hop_eval` (phần GĐ4).
+
 ## 3. Phương pháp cải tiến
 
 Tên làm việc: **CLAIMS-Hop**. Ý tưởng: đồ thị claim cục bộ đóng vai trò **bộ phát hiện thực thể cầu nối** cho một bước truy xuất thứ hai; ngữ cảnh cuối giữ nguyên đoạn văn, thêm đoạn của bước nhảy và (tùy chọn) bản tóm tắt. Cùng hướng với truy xuất nhiều bước dựa trên đồ thị (HippoRAG, Gutiérrez et al., 2024/2025; IRCoT, Trivedi et al., 2023): phải trích dẫn, không tuyên bố ý tưởng mới; đóng góp của nhóm là áp dụng và đo trên dữ liệu y khoa tiếng Việt, cùng phân tích vì sao CLAIMS gốc không làm được.
+
+> **Sửa 18/12 (GĐ4, mục 2.1 và Q11; giữ câu cũ ở trên để lưu lịch sử).** "Đồ thị claim cục bộ đóng vai trò bộ phát hiện thực thể cầu nối" không đúng với cài đặt: `link_docs` chỉ quét **văn bản claim**, không dùng cạnh, nút sau gộp UPGMA, claim of interest hay tóm tắt; quét đoạn B2 cho ứng viên tương đương (114 so với 112/120 câu eval). Mô tả đúng: **"B2 + bước nhảy theo tên bài được nhắc trong claim"**; trong báo cáo không gọi là cải tiến "của CLAIMS" theo nghĩa nhờ đồ thị. Tên "CLAIMS-Hop" chỉ dùng nội bộ.
 
 ### 3.1 Các cấu hình mới
 
@@ -235,6 +239,12 @@ Trễ thì cắt theo thứ tự: **Full-qf → B2+hop+S → cổng g**. Không 
 - **Bảng 3 / Hình 1 (RQ3):** độ phủ theo bước (1.3) và theo tầng (1.4).
 - **Định tính:** mhf_009 (mất ở tóm tắt gốc), một câu B2+hop sửa đúng, một câu bước nhảy kéo sai.
 - **Thông điệp:** trên dữ liệu y khoa tiếng Việt với ngữ cảnh ngắn, CLAIMS gốc mất thông tin ở bước chọn và tóm tắt (đo được); đồ thị của nó lại chứa đúng cầu nối mà truy xuất bỏ lỡ; dùng cầu nối cho bước truy xuất thứ hai tấn công vào nút thắt thật.
+
+> **Sửa 18/12 (GĐ4; giữ các dòng cũ ở trên để lưu lịch sử).** Khung báo cáo thay bằng `docs/giai_doan_4/README.md` mục 4 và 7.3:
+> - **Thông điệp** bỏ vế "đồ thị của nó lại chứa đúng cầu nối": cầu nối có trong cả claim lẫn đoạn gốc (mục 2, ghi chú sửa). Thông điệp mới: trong thiết lập ngữ cảnh ngắn, bằng chứng nằm gọn trong đoạn, đồ thị cục bộ + tóm tắt nhiều tầng không cải thiện QA y khoa tiếng Việt; giá trị nằm ở việc lấy thêm bằng chứng còn thiếu xuyên tài liệu, và bước này không cần đồ thị.
+> - **Thêm** ablation P-hop ở mức truy xuất (bảng GĐ4 2.1), ghi rõ là phân tích sau khóa.
+> - **Thêm** bảng ngân sách ngữ cảnh hẹp (GĐ4 5.1) vào Appendix, một câu kèm số ở phần phân tích chính (`python -m scripts.analyze_loss --budget`).
+> - **Định tính** thêm một ví dụ dev "chỉ đoạn gốc tìm ra cầu nối" (GĐ4 Q6).
 
 ## 10. Giao nộp khi xong giai đoạn 3
 
