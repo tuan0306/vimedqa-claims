@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.analyze_loss import answer_tokens, coverage, depth_retention, stage_texts
+from scripts.analyze_loss import answer_tokens, coverage, depth_retention, gold_rank, stage_texts, truncate
 
 GRAPH = {
     "chunk_ids": ["k1"],
@@ -33,3 +33,16 @@ def test_depth_retention_counts_first_appearance_from_root():
     assert out[1] == [2, 2]  # "đỏ", "da" ở tầng 1, còn
     assert out[2] == [0, 2]  # "mất", "ngủ" ở tầng 2, mất
     assert sum(n for _, n in out.values()) == pytest.approx(5)
+
+
+def test_truncate_keeps_head_within_budget():
+    assert truncate("abcdefghij", budget=2, chars_per_token=3.25) == ("abcdef", True)  # int(6.5) = 6 ký tự
+    assert truncate("abcdef", budget=2, chars_per_token=3.25) == ("abcdef", False)  # vừa khít: không tính là cắt
+    assert truncate("", budget=512) == ("", False)
+    assert len(truncate("x" * 5000, budget=512)[0]) == 1664  # 512 token ~ 1.664 ký tự (GĐ4 5.1)
+
+
+def test_gold_rank_is_first_gold_position_from_one():
+    assert gold_rank(["a", "b", "c"], {"c", "b"}) == 2
+    assert gold_rank(["a", "b"], {"a"}) == 1
+    assert gold_rank(["a", "b"], {"z"}) is None and gold_rank([], {"a"}) is None

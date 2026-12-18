@@ -1,4 +1,7 @@
-from src.hop import candidate_chunks, choose_hop, keyword_index, link_docs, split_multihop
+import pytest
+
+from src.hop import (candidate_chunks, choose_hop, keyword_index, link_docs, link_docs_by_nodes,
+                     passages_as_claims, split_multihop)
 
 CHUNKS = [
     {"chunk_id": "d1_c0", "doc_id": "d1", "keyword": "Hạ natri máu"},
@@ -34,6 +37,32 @@ def test_link_docs_ranks_by_claim_count_and_skips_question_and_retrieved_docs():
 def test_link_docs_matches_whole_syllables_only():
     idx = keyword_index([{"chunk_id": "x", "doc_id": "dx", "keyword": "Suy tim"}])
     assert link_docs([{"text": "Bệnh suy timpani giả định.", "score": 0.0}], "?", set(), idx) == []
+
+
+def test_passages_as_claims_feeds_link_docs_with_rerank_scores():
+    claims = passages_as_claims(["k1", "k2"], [0.9, 0.2], {"k1": "Thuốc gây suy tim.", "k2": "Có thể hạ natri máu."})
+    assert claims == [{"text": "Thuốc gây suy tim.", "score": 0.9}, {"text": "Có thể hạ natri máu.", "score": 0.2}]
+    ranked = link_docs(claims, "?", set(), keyword_index(CHUNKS))
+    assert [d["doc_id"] for d in ranked] == ["d3", "d1"]  # cùng 1 đoạn nhắc tới: đoạn điểm rerank cao hơn trước
+    with pytest.raises(ValueError):
+        passages_as_claims(["k1"], [0.9, 0.2], {"k1": "x"})
+
+
+def test_link_docs_by_nodes_needs_exact_name_and_ranks_by_degree():
+    idx = keyword_index(CHUNKS)
+    graph = {
+        "nodes": [{"node_id": 0, "name": "Atocib", "members": ["Atocib"]},
+                  {"node_id": 1, "name": "natri máu thấp", "members": ["natri máu thấp", "Hạ  natri máu"]},  # gộp
+                  {"node_id": 2, "name": "người suy tim nặng", "members": ["người suy tim nặng"]},  # không trùng khớp
+                  {"node_id": 3, "name": "Suy tim", "members": ["suy tim"]},
+                  {"node_id": 4, "name": "đái tháo đường", "members": ["đái tháo đường"]}],
+        "edges": [{"u": 0, "v": 1}, {"u": 0, "v": 2}, {"u": 1, "v": 3}, {"u": 1, "v": 4}, {"u": 4, "v": 3}],
+    }
+    q = "Atocib gây gì ở người đái tháo đường?"  # đái tháo đường có trong câu hỏi: bỏ
+    ranked = link_docs_by_nodes(graph, q, set(), idx)
+    assert ranked == [{"doc_id": "d1", "degree": 3, "node": "natri máu thấp"},
+                      {"doc_id": "d3", "degree": 2, "node": "Suy tim"}]
+    assert [d["doc_id"] for d in link_docs_by_nodes(graph, q, {"d1"}, idx)] == ["d3"]
 
 
 def test_candidate_chunks_and_choose_hop():
