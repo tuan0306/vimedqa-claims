@@ -20,7 +20,7 @@ PARAMS = r"""
 # Full-q; bỏ H-q và Full-10; R(H) tính sau từ r_signals. Lượt val 100 (Kaggle v11) dùng: SPLIT = "val", TOPS = [5, 10],
 # VARIANTS = ["T", "noT"], thêm (5, "T", "s3", ["Full", "H"]), (5, "noT", "trial", ["Full"]), (10, "T", "trial", ["Full"]).
 SPLIT = "test"
-LIMIT = 20          # None: chạy đủ tập; chạy thử 20 câu trước
+LIMIT = None        # 20: chạy thử (Kaggle v12 ngày 18/12 đã chạy thử, ổn)
 TOPS = [5]          # 10: đoạn của Full-10 (top-10 chứa top-5, phần chung dùng lại cache)
 VARIANTS = ["T"]    # noT chỉ chạy trên val (ablation)
 # S4–S9: (top, bản prompt, cách xếp claim of interest, cấu hình). trial: bài báo (Full, H); s3: theo điểm S3 (Full-q, H-q).
