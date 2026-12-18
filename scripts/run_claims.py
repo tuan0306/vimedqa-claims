@@ -28,6 +28,8 @@ file, và output là đúng nội dung cache, như mọi lượt chạy khác. M
 Đoạn đầu vào (bắt buộc dùng chung với baseline, để so sánh công bằng):
     --top 5:  <data-dir>/retrieved_<split>.jsonl           (B2)
     --top 10: 10 đoạn đầu của <data-dir>/runs/rerank_<split>.jsonl  (B2-10)
+    --top g:  đúng các đoạn của B2g (src/baselines.py::select_passages): 2 đoạn bằng chứng + 3 đoạn B2; chỉ multihop,
+              file mang tag kg, cấu hình mang hậu tố g (Fullg, A2g, ...)
     multihop: chép retrieved_multihop.jsonl, runs/rerank_multihop.jsonl từ Drive outputs/multihop_baselines/ vào data/.
 
 Ghi ra <out-dir>/claims/ (gộp với file đã có, khóa theo chunk_id hoặc văn bản claim, nên chạy nhiều lượt dồn vào cùng file):
@@ -76,6 +78,7 @@ from src.claims.pipeline import (
     question_record,
     trial_summaries,
 )
+from src.baselines import select_passages
 from src.data import load_multihop, read_jsonl, write_jsonl
 from src.llm import CJK_TEXT
 
@@ -84,7 +87,7 @@ log = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # HuggingFace in mỗi yêu cầu HTTP ở mức INFO, làm ngập log
 
 SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": None}  # multihop: load_multihop
-RANKINGS = {5: "retrieved_{split}.jsonl", 10: "runs/rerank_{split}.jsonl"}
+RANKINGS = {5: "retrieved_{split}.jsonl", 10: "runs/rerank_{split}.jsonl", "g": "retrieved_{split}.jsonl"}
 MAX_MODEL_LEN = 8192  # Prompt 2 gồm cả đoạn lẫn danh sách claim lượt 1; giống baseline
 EMB_MODEL = "BAAI/bge-m3"  # cùng model và cách nạp với scripts/run_retrieval.py
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
@@ -104,12 +107,15 @@ def load_questions(data_dir: Path, split: str, limit: int | None) -> list[dict]:
     return questions
 
 
-def load_ranking(data_dir: Path, split: str, top: int, questions: list[dict]) -> dict[str, list[str]]:
+def load_ranking(data_dir: Path, split: str, top: int | str, questions: list[dict]) -> dict[str, list[str]]:
     path = data_dir / RANKINGS[top].format(split=split)
-    run = {r["question_idx"]: r["chunk_ids"][:top] for r in read_jsonl(path)}
+    run = {r["question_idx"]: r["chunk_ids"][:5 if top == "g" else top] for r in read_jsonl(path)}
     missing = [q["question_idx"] for q in questions if q["question_idx"] not in run]
     if missing:
         raise SystemExit(f"{path} thiếu {len(missing)} câu hỏi, ví dụ {missing[:3]}")
+    if top == "g":  # cùng hàm với baseline, kể cả phần cắt theo MAX_CONTEXT_CHARS, để khớp đúng B2g
+        text_of = {c["chunk_id"]: c["text"] for c in read_jsonl(data_dir / "chunks.jsonl")}
+        return {q["question_idx"]: select_passages("B2g", q, run, text_of, {})[0] for q in questions}
     short = [q["question_idx"] for q in questions if len(run[q["question_idx"]]) < top]
     if short:
         log.warning("%d câu có ít hơn %d đoạn trong %s", len(short), top, path)
@@ -596,7 +602,8 @@ def main() -> None:
     p.add_argument("--out-dir", type=Path, default=Path("outputs"))
     p.add_argument("--cache", type=Path, default=Path("outputs/llm_cache.sqlite"))
     p.add_argument("--split", choices=list(SPLIT_FILES), default="val")
-    p.add_argument("--top", type=int, choices=sorted(RANKINGS), default=5)
+    p.add_argument("--top", type=lambda s: s if s == "g" else int(s), choices=list(RANKINGS), default=5,
+                   help="5 (B2), 10 (B2-10) hoặc g (đoạn của B2g, chỉ multihop).")
     p.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS),
                    help="Bản Prompt 1/2: T (neo tiêu đề) và noT (ablation, chỉ chạy trên val).")
     p.add_argument("--steps", nargs="+", choices=("s1", "s2", "s3", "s4-s9"), default=["s1", "s2"])
@@ -614,6 +621,8 @@ def main() -> None:
     if args.worker:
         run_worker(args.worker)
         return
+    if args.top == "g" and args.split != "multihop":
+        p.error("--top g chỉ chạy được với --split multihop")
     for alone in ("s3", "s4-s9"):
         if alone in args.steps and len(args.steps) > 1:
             p.error(f"{alone} chạy ở tiến trình riêng (vLLM giữ VRAM tới khi tiến trình kết thúc): gọi lại với "
@@ -624,7 +633,7 @@ def main() -> None:
     chunk_ids = list(dict.fromkeys(c for q in questions for c in ranking[q["question_idx"]]))
     claims_dir = args.out_dir / "claims"
     suffix = f"_n{args.limit}" if args.limit else ""
-    log.info("%s, top-%d: %d câu, %d đoạn khác nhau, bản %s, bước %s", args.split, args.top, len(questions),
+    log.info("%s, top-%s: %d câu, %d đoạn khác nhau, bản %s, bước %s", args.split, args.top, len(questions),
              len(chunk_ids), args.variants, args.steps)
 
     report_path = claims_dir / f"report_{args.split}_k{args.top}{suffix}.json"

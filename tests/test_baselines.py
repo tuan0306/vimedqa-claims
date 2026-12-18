@@ -86,3 +86,17 @@ def test_load_multihop_maps_fields(tmp_path):
     write_jsonl([{"question_id": "mhf_001", "link_type": "drug-disease", "question": "?"}], tmp_path / "multihop_final.jsonl")
     (row,) = load_multihop(tmp_path)
     assert row["question_idx"] == "mhf_001" and row["topic"] == "drug-disease"
+
+
+def test_hop_configs_append_to_b2_and_never_drop_b2(monkeypatch):
+    run = {"drug_1": ["c1", "c2"]}
+    q = Q | {"hop_chunk_ids": ["c7", "c8"], "summaries": ["tóm 1", "tóm 2"]}  # mỗi đoạn 6 ký tự, tóm tắt 5
+    assert select_passages("B2+hop", q, run, TEXT, HEADING) == (["c1", "c2", "c7", "c8"],
+                                                                 ["đoạn 1", "đoạn 2", "đoạn 7", "đoạn 8"])
+    assert select_passages("B2+S", q, run, TEXT, HEADING) == (["c1", "c2"], ["đoạn 1", "đoạn 2", "tóm 1", "tóm 2"])
+    ids, ps = select_passages("B2+hop+S", q, run, TEXT, HEADING)
+    assert ids == ["c1", "c2", "c7", "c8"] and ps[-2:] == ["tóm 1", "tóm 2"]
+    monkeypatch.setattr(baselines, "MAX_CONTEXT_CHARS", 28)  # B2 12 + hop 12 = 24, thêm tóm tắt (5) thì quá: bỏ hết tóm tắt, giữ hop
+    assert select_passages("B2+hop+S", q, run, TEXT, HEADING)[1] == ["đoạn 1", "đoạn 2", "đoạn 7", "đoạn 8"]
+    monkeypatch.setattr(baselines, "MAX_CONTEXT_CHARS", 5)  # nhỏ hơn cả B2: bỏ mọi phần thêm, B2 vẫn giữ nguyên
+    assert select_passages("B2+hop+S", q, run, TEXT, HEADING) == (["c1", "c2"], ["đoạn 1", "đoạn 2"])

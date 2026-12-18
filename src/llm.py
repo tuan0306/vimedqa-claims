@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -56,7 +57,16 @@ class LLM:
         self.generated = {"calls": 0, "in_tokens": 0, "out_tokens": 0}
         Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(cache_path, timeout=60)
-        self._db.execute("PRAGMA journal_mode=WAL")
+        # Đổi sang WAL cần khóa độc quyền và không chờ theo timeout: 2 worker mở cùng lúc thì một bên
+        # nhận "database is locked" ngay (test CI chập chờn 18/12), nên thử lại.
+        for attempt in range(50):
+            try:
+                self._db.execute("PRAGMA journal_mode=WAL")
+                break
+            except sqlite3.OperationalError as e:
+                if "locked" not in str(e) or attempt == 49:
+                    raise
+                time.sleep(0.2)
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS cache ("
             "key TEXT PRIMARY KEY, model TEXT, messages TEXT, params TEXT, "
