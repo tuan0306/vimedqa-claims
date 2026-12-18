@@ -98,7 +98,7 @@ import cutlass
 !nvidia-smi -L
 """)
     nb.md("## Code từ repo")
-    for rel in ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "src/retrieval.py", "src/hop.py",
+    for rel in ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "src/retrieval.py", "src/hop.py", "src/claims/parse.py",
                 "scripts/run_baseline.py"):
         nb.embed(rel)
     nb.md("## Dữ liệu")
