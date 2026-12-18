@@ -120,6 +120,7 @@ Trên dev 60:
    - tóm tắt theo tầng làm rơi chi tiết theo độ sâu (99% → 20%);
    - độ phủ đáp án 0,95 → 0,76.
    - Khi thông tin còn trong ngữ cảnh, CLAIMS trả lời ngang baseline.
+   - Kể cả khi đoạn đúng không đứng đầu trong 5 đoạn B2 (66/400 câu test, R8, khám phá), Full vẫn thua B2 (−0,242, p 0,004): tóm tắt không kéo được thông tin từ đoạn hạng thấp lên.
    - **Vì sao khác bài báo** (bảng 5.1, ước lượng bằng độ phủ): kể cả khi ép ngân sách chung xuống 512 token, B2 bị cắt vẫn giữ thông tin đáp án tốt hơn tóm tắt CLAIMS, vì đoạn đúng thường đứng hạng 1. Điều kiện đánh giá của bài báo (nhiều tài liệu dài, nhiều nguồn, vượt cửa sổ) không có trong ViMedAQA. Đây là giải thích khả dĩ đã kiểm một phần, không phải chứng minh CLAIMS sẽ thắng trong điều kiện đó.
 2. **Multi-hop:** CLAIMS gốc cũng không giúp. Trên 180 câu: B2 0,23, Full 0,19 (−4,4 điểm, không có ý nghĩa sau Holm); trên eval 120: B2-gd3 0,242, Full 0,183. Nút thắt là truy xuất một lượt bỏ sót bài thứ hai (B2 0,23 so với B2g 0,72), mà CLAIMS chỉ biến đổi đoạn đã truy xuất.
    - **Kể cả khi có đủ đoạn của cả hai bài** (Q13, khám phá): Fullg 0,372 so với B2g 0,722 (71/8 câu, p < 0,001). Tóm tắt nhiều tầng làm hỏng cả trường hợp đa tài liệu mà bài báo nhắm tới.
@@ -206,7 +207,8 @@ Trên dev 60:
 | R7 | Gom đo ngân sách hẹp (5.1) vào `scripts/analyze_loss.py` (cờ `--budget`, chỉ val), kèm test cho hàm cắt ngữ cảnh | Tuấn | Không | 19/12 |
 | R8 | Q14: Full so với B2 trên test 400 theo hạng đoạn đúng, McNemar trong từng nhóm; gom vào script, kèm test | Tuấn | Không | 20/12 |
 
-**Trạng thái 18/12 khuya:** R1, R2, R3, R4, R7 xong.
+**Trạng thái 18/12 khuya:** R1, R2, R3, R4, R7, R8 xong.
+- R8 (Q14, khám phá sau khóa): Hạng đoạn đúng trong 5 đoạn B2 (test 400): hạng 1 313 câu, hạng 2–5 66, không có 21. B2 → Full: hạng 1 Δ −0,204 (82/18, p < 0,0001); **hạng 2–5 Δ −0,242 (22/6, p 0,004)**; không có Δ +0,095 (0/2, p 0,50). Tập sạch cùng chiều (hạng 2–5: −0,213, p 0,03). B2 → H: hạng 1 +0,006, hạng 2–5 −0,136 (p 0,08). **Giả thuyết bị bác:** khi đoạn đúng không đứng đầu, tóm tắt không kéo được thông tin lên mà còn thua nhiều hơn; chỉ nhóm không có đoạn đúng (21 câu) Full nhỉnh hơn 2 câu, quá ít để kết luận. Tái lập `python -m scripts.analyze_gold_rank`, bản in `outputs/phan_tich/analyze_gold_rank_1812.txt`.
 - R4: `docs/giai_doan_3/vi_du.md`, 5 nhóm ví dụ chọn theo luật cố định (seed 42) bằng `python -m scripts.vi_du_dinh_tinh`, gồm ví dụ Q6 (mhf_068). Phát hiện khi đọc: (a) mhf_009 bị judge chấm B2g ĐÚNG dù câu trả lời không nêu "mất ngủ" (lỗi judge, đưa vào phân tích R1); (b) mhf_017 cho thấy tóm tắt có thể giữ chữ mà mất liên kết thuốc–tác dụng phụ, kiểu mất mà độ phủ từ vựng không đo được.
 - R1: sheet chấm tay mù bản chính trên Drive `cham_tay/` (vị trí và ID: `docs/vi_tri_output.md`), kèm Doc hướng dẫn trích nguyên văn tiêu chí judge-v2. `key.json` chỉ ở máy Tuấn, lưu thêm `thuc_the`, `noi_dung` của judge để tính đồng ý từng trường multi-hop. Còn: Tuấn báo Nhật chấm.
 - R2: `src/hop.py` thêm `passages_as_claims`, `link_docs_by_nodes` (không sửa `link_docs`); `scripts/analyze_hop_eval.py` in bảng 2.1 và chẩn đoán 2.2. Số in ra khớp từng ô bảng 2.1 và 2.2.
