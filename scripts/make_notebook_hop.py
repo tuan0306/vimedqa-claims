@@ -51,11 +51,19 @@ def qc_file(split):
     assert found, f"Không thấy question_claims_T_{split}_k5.jsonl trong dataset đã gắn"
     return found[0]
 
-for split in SPLITS:
-    for limit in (["--limit", "20"], []):  # chạy thử 20 câu rồi chạy đủ
-        args = ["python", "-m", "scripts.run_hop", "--split", split, "--qc", qc_file(split), *limit]
-        print("$", " ".join(args), flush=True)
-        subprocess.run(args, check=True)
+from concurrent.futures import ThreadPoolExecutor
+
+def run(split, gpu, limit=()):
+    args = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "python", "-m", "scripts.run_hop", "--split", split,
+            "--qc", qc_file(split), *limit]
+    print("$", " ".join(args), flush=True)
+    subprocess.run(args, check=True)
+
+run(SPLITS[0], 0, ["--limit", "20"])  # chạy thử 20 câu
+n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines())
+with ThreadPoolExecutor(n_gpu) as ex:  # lượt chính: chia các tập cho mọi GPU
+    for f in [ex.submit(lambda g, ss: [run(s, g) for s in ss], g, SPLITS[g::n_gpu]) for g in range(n_gpu)]:
+        f.result()
 """)
     nb.code(r"""
 !cd outputs && zip -qr ../hop_outputs.zip hop && ls -la ../hop_outputs.zip && unzip -l ../hop_outputs.zip
