@@ -111,7 +111,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 | 09/12 – 20/12 | Tập multi-hop (song song, **đường găng**; Tuấn viết prompt, Phong chạy sinh câu) | **Xong 14/12:** 180 câu `data/multihop_final.jsonl`, qua lọc rò rỉ truy xuất (không kiểm tra tay) |
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val. Plan chi tiết và chia việc (14/12): `docs/giai_doan_2/README.md` | Full chạy được trên val 100 |
 | 14/12 – 23/12 | Chạy toàn bộ trên test 400 + multi-hop | Đủ output mọi cấu hình |
-| 22/12 – 27/12 | GĐ3: đánh giá, chấm tay, phân tích lỗi | Đủ bảng và ví dụ cho báo cáo |
+| 18/12 – 27/12 | GĐ3 (Tuấn): phân tích lỗi → phương pháp cải tiến CLAIMS-Hop, chọn trên dev, đánh giá một lần trên test 400 + multi-hop eval 120. Plan chi tiết (18/12): `docs/giai_doan_3/README.md` | Đủ bảng và ví dụ cho báo cáo |
 | 24/12 – 30/12 | Viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive | Bản báo cáo hoàn chỉnh |
 | 31/12 | Dự phòng, nộp | |
 
