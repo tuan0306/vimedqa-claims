@@ -207,3 +207,18 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
   5. **So sánh chính trên test** (đặt trước; hiệu chỉnh Holm cho 4 phép so, các phép khác là khám phá): B2 với Full; B2 với H; A2 với Full; Full với Full-q. Báo tỉ lệ ĐÚNG, CI bootstrap ghép cặp, McNemar; trên tập đủ và tập sạch. Không viết "tốt hơn" khi phép so không qua ngưỡng sau hiệu chỉnh.
   6. **Multi-hop 180** (RQ2, nơi đồ thị có lý do để giúp; là thí nghiệm quyết định của câu chuyện "CLAIMS giúp khi nào"): B0, B1, B2, B2-10, B\*, B2g (sinh lại bằng vLLM 0.34.0, quyết định 8 của README GĐ2), A1, A2, Full, Full-q, H, R(H) (cùng t), Fullg (cặp với B2g). Full-10 chỉ chạy nếu còn quota sau khi xong test.
   7. **Không chỉnh thêm prompt hay tham số.** Điểm yếu còn lại (rơi mục khi đáp án dạng danh sách, tóm tắt nhiều tầng mất chi tiết, claim đáp án nằm ngoài top-10) là đặc tính của phương pháp, đưa vào phân tích lỗi.
+- **Chốt GĐ3 (CLAIMS-Hop), 18/12, khóa trước khi chạy tập đánh giá** (luật chọn: `docs/giai_doan_3/README.md`, mục 4.2; code chạy eval là commit `b7fdaa5`, chỉ đổi notebook/tham số chạy, không đổi `src/hop.py`, `src/baselines.py`, `scripts/run_baseline.py`, prompt). Dev = val 100 + multi-hop dev 60 (`docs/giai_doan_3/multihop_split.json`); câu trả lời Kaggle `vimedqa-07-hop-answers` v4, judge 18/12 (110 lượt gọi). Mốc so sánh là **B2-gd3** (B2 sinh lại cùng lượt). Tỉ lệ ĐÚNG, thắng/thua so với B2-gd3, McNemar:
+
+  | Cấu hình | Val 100 | Multi-hop dev 60 |
+  |---|---|---|
+  | B2-gd3 | 0,810 | 0,217 |
+  | B2+S | 0,770 (5/9, p 0,42) | 0,233 (6/5, p 1,0) |
+  | B2+hop M5 N2 | 0,810 (5/5, p 1,0) | 0,450 (19/5, p 0,007) |
+  | B2+hop+S M5 N2 | 0,790 (7/9, p 0,80) | 0,467 (19/4, p 0,003) |
+  | **B2+hop M10 N3** | 0,800 (5/6, p 1,0) | **0,550** (25/5, p 0,0003) |
+  | B2+hop+S M10 N3 | 0,780 (5/8, p 0,58) | 0,500 (21/4, p 0,0009) |
+
+  1. **Ours = B2+hop, M = 10, N = 3, truy vấn = câu hỏi (q), không gate** (luôn thêm đoạn bước nhảy; val không mất có ý nghĩa nên không cần gate). Cao nhất trên multi-hop dev, không hại val.
+  2. **Cấu hình phụ = B2+hop+S, M = 10, N = 3**: giữ thành phần tóm tắt nhiều tầng để đo trên eval xem tóm tắt thêm gì khi đã có bước nhảy (dev: kém Ours 0,05, không ý nghĩa). B2+S bỏ (không giúp cả hai tập dev).
+  3. **Chạy eval một lần:** test 400 (cần notebook 06 chấm hop cho test, rồi 07 sinh B2-gd3, Ours, phụ) và multi-hop eval 120 (cùng lượt). Phép so chính, Holm trong nhóm 3: Ours vs B2-gd3 (test 400), Ours vs B2-gd3 (multi-hop eval 120), Ours vs Full (multi-hop eval 120; Full từ `vimedqa-05-multihop` v2, cùng vLLM 0.34.0 nhưng khác lượt). Phụ vs Ours và mọi phép khác là khám phá.
+  4. **Lưu ý khi báo:** M10 N3 được chọn trong 5 cấu hình trên 60 câu, nên số dev lạc quan (chọn người thắng); eval 120 là phép thử thật. Đã nhìn đủ 180 câu multi-hop khi phân tích GĐ3 (README mục 1), nhưng tham số chỉ chọn trên dev. Sau khi chạy eval không sửa code, prompt, tham số; kết quả nào cũng báo.
