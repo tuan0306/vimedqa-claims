@@ -59,7 +59,7 @@ def main() -> None:
     table = []
     for split, config, path in answer_files():
         rows = read_jsonl(path)
-        jpath = OUT / "judge" / f"{config}_{split.split('_')[0]}.jsonl"
+        jpath = OUT / "judge" / path.name
         labels = {r["question_idx"]: r["label"] for r in read_jsonl(jpath)} if jpath.exists() else {}
         bpath = OUT / "metrics" / f"bertscore_{path.stem}.json"
         if args.bertscore and not bpath.exists():

@@ -48,7 +48,7 @@ def main() -> None:
     hidden = {q["question_idx"]: q["hidden_entity"] for q in load_multihop("data")}
     pools: dict[str, dict] = {"don_buoc": {}, "multihop": {}}
     for split, config, path in answer_files():
-        jpath = OUT / "judge" / f"{config}_{split.split('_')[0]}.jsonl"
+        jpath = OUT / "judge" / path.name
         if not jpath.exists():
             continue
         lab = {r["question_idx"]: r["label"] for r in read_jsonl(jpath)}
