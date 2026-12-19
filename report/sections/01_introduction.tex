@@ -2,4 +2,26 @@
 \label{sec:intro}
 
 % Phụ trách: Điền (Đ5). Khoảng 0,5 trang.
-TODO.
+Graph-structured Retrieval-Augmented Generation (GraphRAG) synthesizes scattered facts via entity graphs and hierarchical summaries \citep{edge-etal-2024-graphrag,wu-etal-2025-medical}.
+In biomedical QA, CLAIMS \citep{guan-etal-2026-biomedical} builds a query-time \emph{local} knowledge graph from retrieved passages and performs bottom-up multi-level summarization.
+However, CLAIMS was evaluated only on English multiple-choice benchmarks with lengthy multi-source contexts exceeding the generator window; its transfer to \emph{open-ended} medical QA in a lower-resource language with concise passages remains untested---a limitation explicitly noted by \citet{guan-etal-2026-biomedical}.
+
+We address a focused transfer and diagnostic question: \emph{Does the local knowledge graph and multi-level summarization mechanism of CLAIMS transfer to short-context Vietnamese medical QA, and when it fails, where is information lost?}
+Under a fixed hybrid retriever (\texttt{BM25} + \texttt{bge-m3} + \texttt{bge-reranker-v2-m3}) and a batched 7B generator (\texttt{Qwen2.5-7B-Instruct-AWQ}), we evaluate CLAIMS and step-by-step ablations on 400 ViMedAQA single-hop questions \citep{tran-etal-2024-vimedaqa} and a 180-question cross-article multi-hop set.
+
+Our results show that summarization-based GraphRAG is strongly regime-dependent.
+On ViMedAQA test (400 questions), full CLAIMS (\texttt{Full}, 0.620 exact accuracy via blind-validated LLM-as-a-judge) trails raw top-5 passages (\texttt{B2}, 0.815) by 19.5 percentage points (pp; Holm $p < 0.0001$), and still loses when the gold passage ranks 2--5 ($-24.2$ pp).
+Stage-wise diagnostics show that bottom-up summarization drops details sharply with tree depth (99\% survival at depth 0 vs.\ 20\% at depth $\ge 4$), while short contexts ($\approx$1.5k tokens) rarely trigger CLAIMS's 2k-token compression (1/100 val).
+Even with oracle evidence from both articles on multi-hop QA, \texttt{Fullg} (0.372) trails \texttt{B2g} (0.722) by 35.0 pp ($p < 0.001$).
+Conversely, augmenting \texttt{B2} with second-hop keyword retrieval over extracted claims (\texttt{B2+hop}) improves multi-hop accuracy by $+22.5$ pp over \texttt{B2} (0.467 vs.\ 0.242, Holm $p = 0.0001$) without hurting single-hop QA (0.818 vs.\ 0.818).
+Crucially, a post-lock \texttt{P-hop} ablation shows that scanning raw \texttt{B2} passages directly matches claim scanning for bridge discovery (114 vs.\ 112/120 eval in top-10 articles; 46 via graph node names), attributing the gain to cross-article retrieval rather than graph structure.
+
+Our contributions are:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \setlength{\topsep}{2pt}
+  \item \textbf{Vietnamese open-ended transfer:} We adapt and evaluate CLAIMS, hybrid context (\texttt{H}), and routing (\texttt{R}) on ViMedAQA and a leakage-filtered 180-question multi-hop benchmark.
+  \item \textbf{Loss diagnosis:} We localize errors to claim selection and depth-wise summarization loss, explaining why short-context QA diverges from CLAIMS's original regime.
+  \item \textbf{Second-hop retrieval and attribution:} We evaluate \texttt{B2+hop} under a locked dev/eval split and show via \texttt{P-hop} that cross-document retrieval---not the local graph---drives multi-hop gains.
+\end{itemize}

@@ -2,4 +2,16 @@
 \label{sec:related}
 
 % Phụ trách: Điền (Đ5). Khoảng 0,4 trang.
-TODO.
+\paragraph{RAG and Medical QA.}
+Retrieval-Augmented Generation grounds LLMs in external corpora \citep{lewis-etal-2020-rag}, typically combining BM25 \citep{robertson-zaragoza-2009-bm25,lu-2024-bm25s} and dense multilingual embeddings \citep{chen-etal-2024-m3} via Reciprocal Rank Fusion \citep{cormack-etal-2009-rrf} and cross-encoder reranking \citep{li-etal-2024-llama2vec}.
+In biomedicine, MedRAG \citep{xiong-etal-2024-benchmarking} targets English multiple-choice exams, whereas Vietnamese resources---ViHealthQA \citep{nguyen-etal-2022-spbertqa} and ViMedAQA \citep{tran-etal-2024-vimedaqa}---focus on open-ended single-passage health QA; ViHERMES \citep{nguyen-etal-2026-vihermes} recently introduced graph-grounded multi-hop QA for Vietnamese healthcare \emph{regulations}.
+
+\paragraph{Graph-Structured and Summarization RAG.}
+Prior systems structure long contexts via summary trees (RAPTOR; \citealp{sarthi-etal-2024-raptor}), global community graphs (GraphRAG; \citealp{edge-etal-2024-graphrag}, MedGraphRAG; \citealp{wu-etal-2025-medical}), proposition indexing \citep{chen-etal-2024-dense}, or hybrid graph-vector contexts \citep{wang-etal-2024-kgp,sarmah-etal-2024-hybridrag,zhang-etal-2025-sirerag}.
+CLAIMS \citep{guan-etal-2026-biomedical} avoids global indexing by constructing a query-time local claim graph and summarizing communities bottom-up.
+Recent studies caution that graph structures and compression can degrade QA when passages fit in context or when compressed text loses sufficiency \citep{xu-etal-2024-recomp,yoran-etal-2024-robust,joren-etal-2025-sufficient,xiang-etal-2026-when,zarrinkia-etal-2026-reasoning}.
+Unlike RECOMP \citep{xu-etal-2024-recomp}, which permits empty-summary fallback, CLAIMS unconditionally replaces passages with summaries.
+
+\paragraph{Multi-Hop Retrieval Expansion.}
+Iterative methods interleave retrieval with reasoning or follow-up queries---Self-Ask \citep{press-etal-2023-measuring}, IRCoT \citep{trivedi-etal-2023-interleaving}, and medical i-MedRAG \citep{xiong-etal-2025-imedrag}---while HippoRAG \citep{gutierrez-etal-2024-hipporag}, HippoRAG~2 \citep{gutierrez-etal-2025-hipporag2}, and KG$^2$RAG \citep{zhu-etal-2025-knowledge} expand seed passages via knowledge graphs.
+Following \citet{trivedi-etal-2022-musique}, we filter single-hop shortcuts when building our multi-hop split and test via \texttt{P-hop} whether bridge expansion requires CLAIMS's graph.

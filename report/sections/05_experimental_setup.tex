@@ -3,7 +3,36 @@
 
 \paragraph{Data.}
 % Phụ trách: Điền (Đ5). Khoảng 0,3 trang, dùng bảng thống kê của Phong (P2).
-TODO.
+We use \texttt{ViMedAQA} and \texttt{ViMedAQA-database} \citep{tran-etal-2024-vimedaqa} (CC BY-NC 4.0; 2,665 Vietnamese articles from \texttt{youmed.vn} across four topics).
+Texts are NFC-normalized and chunked section-first ($\le$1,200 chars, 200-char sentence overlap, prepending heading and section title), yielding 29,322 chunks (median 596 chars / 128 syllables; 11 chunks/article; Table~\ref{tab:data_stats}).
+Topic-stratified sampling (\texttt{seed=42}, $\le$1 question/article) gives 400 test (100/topic) and 100 validation questions (25/topic; median question 55 chars, reference answer 94 chars).
+Gold article coverage is 100\%, 84.8\% of test gold contexts (84.0\% val) lie within a single chunk, and 80\% of test questions (319/400) state the gold keyword verbatim.
+Two annotators independently audited all 500 questions (74 vs.\ 97 flagged; 85.8\% agreement, Cohen's $\kappa=0.50$; \citealp{cohen-1960-kappa}), followed by non-blind adjudication of the 71 disagreements (56 confirmed flawed), yielding clean subsets of 316 test and 78 validation questions; all main tables report both full and clean splits.
+
+To evaluate cross-document synthesis, we build a 180-question Vietnamese \emph{multi-hop} set (87 drug--disease, 79 herb--disease, 14 disease--body-part) from entity-linked article pairs using Claude Opus 5.5 \citep{anthropic-2026-claude-opus-5-5} (distinct from both generator and judge) under indirect-reference rules and retrieval-leakage filtering (262 raw $\to$ 193 leak-free $\to$ 180 unique hidden articles): the hidden article never enters top-5 across BM25, dense, RRF, or reranking (0/180), whereas the named article always does (180/180).
+This benchmark relies on automated checks and model self-review without independent human verification; it is split into 60 dev (20 inspected + 40 random, \texttt{seed=42}) and 120 locked eval questions.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Topic / Split} & \textbf{Art.} & \textbf{Chunks} & \textbf{Val} & \textbf{Test} & \textbf{Clean} \\
+\midrule
+Body-part & 163 & 1,760 & 25 & 100 & -- \\
+Disease & 610 & 6,702 & 25 & 100 & -- \\
+Drug & 1,149 & 14,794 & 25 & 100 & -- \\
+Medicine & 743 & 6,066 & 25 & 100 & -- \\
+\midrule
+\textbf{ViMedAQA} & \textbf{2,665} & \textbf{29,322} & \textbf{100} & \textbf{400} & \textbf{316} \\
+\midrule
+\textbf{Multi-hop} & \multicolumn{2}{l}{87D / 79H / 14B} & \textbf{60}\textsuperscript{d} & \textbf{120}\textsuperscript{e} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Corpus and benchmark statistics. \texttt{Clean} removes audited data errors (78/100 val, 316/400 test). Multi-hop links: drug--disease (D), herb--disease (H), disease--body-part (B), split into dev (\textsuperscript{d}60) and eval (\textsuperscript{e}120).}
+\label{tab:data_stats}
+\end{table}
 
 % Phụ trách: Tuấn. Baseline, cấu hình, mô hình, độ đo.
 TODO.
