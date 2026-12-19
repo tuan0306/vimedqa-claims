@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="Problem_Illustration_mhf017" name="Problem_Illustration_mhf017">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="476" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="q_box" value="&lt;div style=&quot;font-size:13px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.3;&quot;&gt;INPUT QUESTION q  (Cross-article multi-hop instance mhf_017)&lt;/div&gt;&lt;div style=&quot;font-size:12.6px;color:#0F172A;font-weight:700;font-style:normal;line-height:1.3;&quot;&gt;VI: &amp;quot;Albendazol có một tác dụng phụ ít gặp được xếp ở hệ thận; tác dụng phụ này nếu xảy ra có thể gây hậu quả gì?&amp;quot;&lt;/div&gt;&lt;div style=&quot;font-size:12.2px;color:#475569;font-weight:400;font-style:italic;line-height:1.3;&quot;&gt;EN: &amp;quot;Albendazol has an uncommon renal adverse effect; what consequences can it cause if it occurs?&amp;quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.8;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=14;spacingTop=6;spacingBottom=6;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="10.0" width="856.0" height="76.0" as="geometry" />
+        </mxCell>
+        <mxCell id="passages_grp" value="&lt;div style=&quot;font-size:12.2px;color:#334155;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;EVIDENCE PASSAGES (2 ARTICLES IN CORPUS)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=11;spacingRight=11;spacingTop=7;spacingBottom=7;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="108.0" width="422.0" height="236.0" as="geometry" />
+        </mxCell>
+        <mxCell id="pa_box" value="&lt;div style=&quot;font-size:11.8px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;Passage A — drug_60_s05_c00 (Albendazol STADA)&lt;/div&gt;&lt;div style=&quot;font-size:11.8px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.26;&quot;&gt;VI: &amp;quot;...Ít gặp — Thận: Suy thận cấp.&amp;quot;&lt;/div&gt;&lt;div style=&quot;font-size:11.4px;color:#475569;font-weight:400;font-style:italic;line-height:1.26;&quot;&gt;EN: &amp;quot;...Uncommon — Renal: Acute kidney injury.&amp;quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#1E3A5F;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=5;spacingBottom=5;arcSize=9;" vertex="1" parent="1">
+          <mxGeometry x="22.0" y="138.0" width="402.0" height="70.0" as="geometry" />
+        </mxCell>
+        <mxCell id="pb_box" value="&lt;div style=&quot;font-size:11.8px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;Passage B — disease_347_s06_c00 (Suy thận cấp)&lt;/div&gt;&lt;div style=&quot;font-size:11.5px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;VI: &amp;quot;Biến chứng tiềm ẩn của suy thận cấp: ứ đọng dịch, đau ngực, yếu cơ, tổn thương thận vĩnh viễn, tử vong.&amp;quot;&lt;/div&gt;&lt;div style=&quot;font-size:11.2px;color:#475569;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;EN: &amp;quot;Complications: fluid retention, chest pain, muscle weakness, permanent kidney damage, death.&amp;quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=5;spacingBottom=5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="22.0" y="216.0" width="402.0" height="96.0" as="geometry" />
+        </mxCell>
+        <mxCell id="p_note" value="&lt;div style=&quot;font-size:10.8px;color:#475569;font-weight:400;font-style:italic;line-height:1.28;&quot;&gt;Single-hop B2 misses Passage B (0/180 in top-5); B2g/Fullg supply both.&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F8FAFC;strokeColor=#F8FAFC;strokeWidth=0;align=left;verticalAlign=middle;spacingLeft=2;spacingRight=2;spacingTop=0;spacingBottom=0;" vertex="1" parent="1">
+          <mxGeometry x="22.0" y="316.0" width="402.0" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="kg_grp" value="&lt;div style=&quot;font-size:12.2px;color:#B45309;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;LOCAL CLAIM GRAPH (CLAIMS)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=11;spacingRight=11;spacingTop=7;spacingBottom=7;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="456.0" y="108.0" width="412.0" height="236.0" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="&lt;div style=&quot;font-size:13px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.25;&quot;&gt;Albendazol&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#475569;font-weight:400;font-style:normal;line-height:1.25;&quot;&gt;(Named · Art. A)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.6;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;spacingTop=4;spacingBottom=4;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="468.0" y="144.0" width="126.0" height="58.0" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;div style=&quot;font-size:13px;color:#B45309;font-weight:700;font-style:normal;line-height:1.25;&quot;&gt;Suy thận cấp&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#78350F;font-weight:400;font-style:normal;line-height:1.25;&quot;&gt;(Acute kidney injury)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.8;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;spacingTop=4;spacingBottom=4;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="694.0" y="144.0" width="162.0" height="58.0" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;div style=&quot;font-size:11.8px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.25;&quot;&gt;Fluid retention, chest pain, muscle weakness,&lt;/div&gt;&lt;div style=&quot;font-size:11.8px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.25;&quot;&gt;permanent kidney damage, death  (Article B)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F0FDFA;strokeColor=#0F766E;strokeWidth=1.6;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="474.0" y="242.0" width="382.0" height="56.0" as="geometry" />
+        </mxCell>
+        <mxCell id="kg_note" value="&lt;div style=&quot;font-size:10.6px;color:#78350F;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;Edges hold atomic claims + rerank logits; CLAIMS selects Claims&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#78350F;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;of Interest and summarizes outer layers inward before answering.&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFBEB;strokeColor=#FFFBEB;strokeWidth=0;align=left;verticalAlign=middle;spacingLeft=2;spacingRight=2;spacingTop=0;spacingBottom=0;" vertex="1" parent="1">
+          <mxGeometry x="468.0" y="304.0" width="388.0" height="34.0" as="geometry" />
+        </mxCell>
+        <mxCell id="e_n1_n2_sub" value="&lt;div style=&quot;font-size:10.2px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;side effect&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFBEB;strokeColor=#FFFBEB;strokeWidth=0;align=center;verticalAlign=middle;spacingLeft=0;spacingRight=0;spacingTop=0;spacingBottom=0;" vertex="1" parent="1">
+          <mxGeometry x="604.0" y="178.0" width="80.0" height="16.0" as="geometry" />
+        </mxCell>
+        <mxCell id="gold_box" value="&lt;div style=&quot;font-size:12.2px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;TARGET OUTPUT — GOLD REFERENCE (a*)&lt;/div&gt;&lt;div style=&quot;font-size:11.6px;color:#0F172A;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;VI: &amp;quot;Đó là suy thận cấp; hậu quả gồm ứ đọng dịch, đau ngực, yếu cơ, tổn thương thận vĩnh viễn, tử vong.&amp;quot;&lt;/div&gt;&lt;div style=&quot;font-size:11.2px;color:#475569;font-weight:400;font-style:italic;line-height:1.26;&quot;&gt;EN: &amp;quot;Acute kidney injury; fluid retention, chest pain, muscle weakness, permanent kidney damage, death.&amp;quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F0FDFA;strokeColor=#0F766E;strokeWidth=1.8;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacingTop=6;spacingBottom=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="366.0" width="422.0" height="100.0" as="geometry" />
+        </mxCell>
+        <mxCell id="contrast_box" value="&lt;div style=&quot;font-size:12px;color:#B91C1C;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;OBSERVED CONTRAST ON mhf_017 (ORACLE CONTEXT)&lt;/div&gt;&lt;div style=&quot;font-size:11.3px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;B2g (Raw passages → Correct): Names acute kidney injury &amp;amp; outcomes.&lt;/div&gt;&lt;div style=&quot;font-size:11.3px;color:#7F1D1D;font-weight:400;font-style:normal;line-height:1.26;&quot;&gt;Fullg (Summary → Incorrect): Keeps complication text but drops link to Albendazol → answers &amp;quot;no renal adverse effects.&amp;quot;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FEF2F2;strokeColor=#B91C1C;strokeWidth=1.6;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;spacingTop=6;spacingBottom=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="456.0" y="366.0" width="412.0" height="100.0" as="geometry" />
+        </mxCell>
+        <mxCell id="e_q_p" value="Evidence in corpus" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.7;fontSize=10.8;fontColor=#1E3A5F;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="223.0" y="86.0" as="sourcePoint" />
+            <mxPoint x="223.0" y="108.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_p_kg" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B45309;strokeWidth=1.8;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="434.0" y="224.0" as="sourcePoint" />
+            <mxPoint x="456.0" y="224.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_n1_n2" value="uncommon renal" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.6;fontSize=10.2;fontColor=#1E3A5F;labelBackgroundColor=#FFFBEB;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="594.0" y="173.0" as="sourcePoint" />
+            <mxPoint x="694.0" y="173.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_n2_n3" value="complications (Art. B claims)" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#0F766E;strokeWidth=1.6;fontSize=10.6;fontColor=#0F766E;labelBackgroundColor=#FFFBEB;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="775.0" y="202.0" as="sourcePoint" />
+            <mxPoint x="665.0" y="242.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="775.0" y="222.0" />
+              <mxPoint x="665.0" y="222.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_p_gold" value="Ground truth" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#0F766E;strokeWidth=1.7;fontSize=10.6;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="223.0" y="344.0" as="sourcePoint" />
+            <mxPoint x="223.0" y="366.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_kg_contrast" value="Lossy summary" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B91C1C;strokeWidth=1.7;fontSize=10.6;fontColor=#B91C1C;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="662.0" y="344.0" as="sourcePoint" />
+            <mxPoint x="662.0" y="366.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

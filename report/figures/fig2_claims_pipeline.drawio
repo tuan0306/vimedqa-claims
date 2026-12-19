@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="CLAIMS_Pipeline_and_Variants" name="CLAIMS_Pipeline_and_Variants">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="964" pageHeight="508" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="b1_grp" value="&lt;div style=&quot;font-size:11.8px;color:#334155;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;SHARED RETRIEVAL BACKBONE  (Fixed across B2, A1, A2, Full, H, B2+hop; HyDE omitted, R@10 = 98.2%)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.3;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=5;spacingBottom=5;arcSize=9;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="10.0" width="914.0" height="88.0" as="geometry" />
+        </mxCell>
+        <mxCell id="q_in" value="&lt;div style=&quot;font-size:12.2px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;Query q (VI)&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#475569;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;(Single / Multi-hop)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.6;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="24.0" y="35.0" width="134.0" height="53.0" as="geometry" />
+        </mxCell>
+        <mxCell id="hybrid_ret" value="&lt;div style=&quot;font-size:11.8px;color:#0F172A;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;Hybrid Retrieval + RRF (k=60)&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#475569;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;BM25 (bm25s) + bge-m3 → Top-20&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#1E3A5F;strokeWidth=1.5;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="186.0" y="35.0" width="224.0" height="53.0" as="geometry" />
+        </mxCell>
+        <mxCell id="rerank" value="&lt;div style=&quot;font-size:11.8px;color:#0F172A;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;Cross-Encoder Rerank&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#475569;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;bge-reranker-v2-m3 (logits)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#1E3A5F;strokeWidth=1.5;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="438.0" y="35.0" width="206.0" height="53.0" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_top5" value="&lt;div style=&quot;font-size:12px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;Top-5 Passages (Baseline B2)&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#475569;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;Median ~1.5k tok (29,322 chunks)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.8;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="672.0" y="35.0" width="242.0" height="53.0" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_grp" value="&lt;div style=&quot;font-size:11.8px;color:#B45309;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;ADAPTED CLAIMS PIPELINE (S1–S8)  —  Batched Qwen2.5-7B-Instruct-AWQ (vLLM 0.34.0, greedy, prefix-cached)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="124.0" width="914.0" height="148.0" as="geometry" />
+        </mxCell>
+        <mxCell id="s12" value="&lt;div style=&quot;font-size:11.8px;color:#B45309;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;S1–S2: Claims &amp;amp; Triples&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• S1: Title-anchored P1 +&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;  1-pass Gleaning P2 (T / no-T)&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• S2: P6 → Fallbacks 6A, 6B&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;  → Rule self-loop (keyword)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="24.0" y="153.0" width="208.0" height="108.0" as="geometry" />
+        </mxCell>
+        <mxCell id="s34" value="&lt;div style=&quot;font-size:11.8px;color:#B45309;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;S3–S4: Local KG Build (G)&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• S3: bge-m3 + rerank logits&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• S4: Dedup claims (cos&amp;gt;0.95)&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• UPGMA clustering (cos 0.8,&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;  numeric guard &amp;gt;50% digits)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="254.0" y="153.0" width="206.0" height="108.0" as="geometry" />
+        </mxCell>
+        <mxCell id="s57" value="&lt;div style=&quot;font-size:11.8px;color:#B45309;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;S5–S7: Claims of Interest&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• Top-10 → 1-hop trial sum.&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;  (P4) + rerank (or S3: Full-q)&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• 1-hop NMS selection&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• BFS outer-to-inner layers&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="482.0" y="153.0" width="208.0" height="108.0" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" value="&lt;div style=&quot;font-size:11.8px;color:#B45309;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;S8: Layerwise Summary&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• Bottom-up Prompt 5&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• KMeans if &amp;gt;2k tok&lt;/div&gt;&lt;div style=&quot;font-size:10.3px;color:#78350F;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;  (only 1/100 val triggered)&lt;/div&gt;&lt;div style=&quot;font-size:10.7px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;• Ablations: A1 raw, A2 flat&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="712.0" y="153.0" width="202.0" height="108.0" as="geometry" />
+        </mxCell>
+        <mxCell id="hop_box" value="&lt;div style=&quot;font-size:11.4px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;2ND-HOP KEYWORD RETRIEVAL (B2+hop / P-hop)&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;1. Corpus keyword index (≥ 2 syllables; excl. q &amp;amp; top-5).&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;color:#0F172A;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;2. B2+hop (Ours): match keywords in S1 claim text&lt;/div&gt;&lt;div style=&quot;font-size:10.1px;color:#475569;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;   (no graph edges, UPGMA nodes, or summaries used).&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;color:#6D28D9;font-weight:700;font-style:normal;line-height:1.24;&quot;&gt;3. P-hop (ablation): scan raw B2 passages directly&lt;/div&gt;&lt;div style=&quot;font-size:10.1px;color:#6D28D9;font-weight:400;font-style:italic;line-height:1.24;&quot;&gt;   → 114 vs. 112/120 eval recall@10 docs (no graph).&lt;/div&gt;&lt;div style=&quot;font-size:10.5px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.24;&quot;&gt;4. Rerank chunks of top M=10 docs → append top N=3.&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F0FDFA;strokeColor=#0F766E;strokeWidth=1.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="12.0" y="334.0" width="346.0" height="162.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ctx_box" value="&lt;div style=&quot;font-size:11.4px;color:#334155;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;EVALUATED CONTEXT CONFIGS&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;• B0 / B*: No context / Gold&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;• B2: Top-5 passages directly&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#B45309;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;• A1 / A2 / Full / Full-q: CLAIMS&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.28;&quot;&gt;• H / R(H): Full+Top-1 / t=1.332&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F766E;font-weight:700;font-style:normal;line-height:1.28;&quot;&gt;• B2+hop (Ours): B2 + N=3 hop&lt;/div&gt;&lt;div style=&quot;font-size:10.0px;color:#475569;font-weight:400;font-style:italic;line-height:1.28;&quot;&gt;  (cap 16k chars; keeps all B2)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;arcSize=5;" vertex="1" parent="1">
+          <mxGeometry x="382.0" y="334.0" width="264.0" height="162.0" as="geometry" />
+        </mxCell>
+        <mxCell id="s9_box" value="&lt;div style=&quot;font-size:11.4px;color:#1E3A5F;font-weight:700;font-style:normal;line-height:1.26;&quot;&gt;S9: SHARED ANSWER GENERATION&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.26;&quot;&gt;Unified answer_prompt (1–3 VI sents)&lt;/div&gt;&lt;div style=&quot;font-size:10.6px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.26;&quot;&gt;Qwen2.5-7B AWQ (greedy, fix_cjk) → â&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.8;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=5;spacingBottom=5;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="670.0" y="334.0" width="282.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="eval_box" value="&lt;div style=&quot;font-size:11.3px;color:#334155;font-weight:700;font-style:normal;line-height:1.25;&quot;&gt;EVALUATION (Full &amp;amp; Clean Splits)&lt;/div&gt;&lt;div style=&quot;font-size:10.2px;color:#0F172A;font-weight:400;font-style:normal;line-height:1.25;&quot;&gt;Primary: Gemini 3.5 Flash-Lite + human check&lt;/div&gt;&lt;div style=&quot;font-size:10.2px;color:#475569;font-weight:400;font-style:normal;line-height:1.25;&quot;&gt;Auto: ROUGE-L, BLEU-4, BERTScore; Holm&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=5;spacingBottom=5;arcSize=11;" vertex="1" parent="1">
+          <mxGeometry x="670.0" y="424.0" width="282.0" height="72.0" as="geometry" />
+        </mxCell>
+        <mxCell id="e_q_hyb" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="158.0" y="61.0" as="sourcePoint" />
+            <mxPoint x="186.0" y="61.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_hyb_rr" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="410.0" y="61.0" as="sourcePoint" />
+            <mxPoint x="438.0" y="61.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rr_b2" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="644.0" y="61.0" as="sourcePoint" />
+            <mxPoint x="672.0" y="61.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s12_s34" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B45309;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="232.0" y="207.0" as="sourcePoint" />
+            <mxPoint x="254.0" y="207.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s34_s57" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B45309;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.0" y="207.0" as="sourcePoint" />
+            <mxPoint x="482.0" y="207.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s57_s8" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B45309;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690.0" y="207.0" as="sourcePoint" />
+            <mxPoint x="712.0" y="207.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_b2_s12" value="Top-5 passages" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.6;fontSize=10.5;fontColor=#1E3A5F;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="752.0" y="88.0" as="sourcePoint" />
+            <mxPoint x="128.0" y="153.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="752.0" y="111.0" />
+              <mxPoint x="128.0" y="111.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s1_hop" value="S1 claims (B2+hop)" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#0F766E;strokeWidth=1.7;fontSize=10.3;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="128.0" y="261.0" as="sourcePoint" />
+            <mxPoint x="128.0" y="334.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_b2_phop" value="Raw B2 passages (P-hop ablation, no claims/graph)" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#6D28D9;strokeWidth=1.5;fontSize=10.1;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="864.0" y="88.0" as="sourcePoint" />
+            <mxPoint x="294.0" y="334.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="864.0" y="102.0" />
+              <mxPoint x="952.0" y="102.0" />
+              <mxPoint x="952.0" y="284.0" />
+              <mxPoint x="294.0" y="284.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s8_ctx" value="Full / A2 / A1" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#B45309;strokeWidth=1.6;fontSize=10.1;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="813.0" y="261.0" as="sourcePoint" />
+            <mxPoint x="484.0" y="334.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="813.0" y="302.0" />
+              <mxPoint x="484.0" y="302.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_b2_ctx" value="B2 / H top-1" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.5;fontSize=10.0;fontColor=#1E3A5F;labelBackgroundColor=#FFFFFF;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810.0" y="88.0" as="sourcePoint" />
+            <mxPoint x="566.0" y="334.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="810.0" y="112.0" />
+              <mxPoint x="938.0" y="112.0" />
+              <mxPoint x="938.0" y="318.0" />
+              <mxPoint x="566.0" y="318.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_hop_ctx" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#0F766E;strokeWidth=1.7;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="358.0" y="415.0" as="sourcePoint" />
+            <mxPoint x="382.0" y="415.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ctx_s9" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#1E3A5F;strokeWidth=1.8;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="646.0" y="373.0" as="sourcePoint" />
+            <mxPoint x="670.0" y="373.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s9_eval" value="" style="endArrow=classic;html=1;rounded=1;fontFamily=Arial;strokeColor=#334155;strokeWidth=1.6;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="811.0" y="412.0" as="sourcePoint" />
+            <mxPoint x="811.0" y="424.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
