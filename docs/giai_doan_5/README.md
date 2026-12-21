@@ -266,4 +266,4 @@ Bất đồng người–judge ở ĐÚNG/không là 5,8% trên câu một bư�
 
 ### 12.5 Câu chuyện báo cáo sau GĐ5
 
-Tóm tắt nhiều tầng của CLAIMS làm mất bằng chứng cần để trả lời ở hơn 1/4 câu một bước và gần 2/3 câu multi-hop, dù cùng 5 đoạn đầu vào. Mất mát này chiếm khoảng 2/3 khoảng cách B2–Full trên test và khoảng 6/7 khoảng cách B2g–Fullg. Nó làm mất lợi ích của truy xuất chứ không kéo câu trả lời xuống dưới mức không có ngữ cảnh. Phần thiếu chủ yếu là thông tin bị bỏ hẳn, không phải mất liên kết. S8 còn: PR, đưa kết quả lên Drive.
+Tóm tắt nhiều tầng của CLAIMS làm mất bằng chứng cần để trả lời ở hơn 1/4 câu một bước và gần 2/3 câu multi-hop, dù cùng 5 đoạn đầu vào. Mất mát này chiếm khoảng 2/3 khoảng cách B2–Full trên test và khoảng 6/7 khoảng cách B2g–Fullg. Nó làm mất lợi ích của truy xuất chứ không kéo câu trả lời xuống dưới mức không có ngữ cảnh. Phần thiếu chủ yếu là thông tin bị bỏ hẳn, không phải mất liên kết. S8: PR #29, kết quả trên Drive (`docs/vi_tri_output.md`).
