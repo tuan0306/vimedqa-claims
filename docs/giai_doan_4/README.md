@@ -119,7 +119,7 @@ Trên dev 60:
    - nén khi không có áp lực độ dài: 5 đoạn khoảng 1,5k token; bước nén KMeans của bài báo (khi tổng tóm tắt con vượt 2k token) chỉ xảy ra ở 1/100 câu val;
    - tóm tắt theo tầng làm rơi chi tiết theo độ sâu (99% → 20%);
    - độ phủ đáp án 0,95 → 0,76.
-   - Khi thông tin còn trong ngữ cảnh, CLAIMS trả lời ngang baseline.
+   - ~~Khi thông tin còn trong ngữ cảnh, CLAIMS trả lời ngang baseline.~~ *(Sửa 21/12 theo GĐ5: khi cả hai ngữ cảnh đều đủ, Full 0,771 so với B2 0,853, Δ −0,083, p 0,008 chưa hiệu chỉnh. Mất thông tin chiếm khoảng 2/3 khoảng cách, không phải toàn bộ.)*
    - Kể cả khi đoạn đúng không đứng đầu trong 5 đoạn B2 (66/400 câu test, R8, khám phá), Full vẫn thua B2 (−0,242, p 0,004): tóm tắt không kéo được thông tin từ đoạn hạng thấp lên.
    - **Vì sao khác bài báo** (bảng 5.1, ước lượng bằng độ phủ): kể cả khi ép ngân sách chung xuống 512 token, B2 bị cắt vẫn giữ thông tin đáp án tốt hơn tóm tắt CLAIMS, vì đoạn đúng thường đứng hạng 1. Điều kiện đánh giá của bài báo (nhiều tài liệu dài, nhiều nguồn, vượt cửa sổ) không có trong ViMedAQA. Đây là giải thích khả dĩ đã kiểm một phần, không phải chứng minh CLAIMS sẽ thắng trong điều kiện đó.
 2. **Multi-hop:** CLAIMS gốc cũng không giúp. Trên 180 câu: B2 0,23, Full 0,19 (−4,4 điểm, không có ý nghĩa sau Holm); trên eval 120: B2-gd3 0,242, Full 0,183. Nút thắt là truy xuất một lượt bỏ sót bài thứ hai (B2 0,23 so với B2g 0,72), mà CLAIMS chỉ biến đổi đoạn đã truy xuất.

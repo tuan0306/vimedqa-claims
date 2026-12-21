@@ -52,6 +52,15 @@ def attribute(lab: dict[str, str], raw: Suff, ctx: Suff, bad: set[str]) -> dict[
     return out
 
 
+def decompose(raw: Suff, summ: Suff, raw_lab: dict, sum_lab: dict, ids: list[str]) -> dict[str, tuple[int, int]]:
+    """Khoảng cách số câu ĐÚNG (tóm tắt - đoạn thô) chia theo nhóm đủ / không đủ: nhóm -> (số câu, đóng góp). Tổng các
+    đóng góp bằng đúng khoảng cách chung. Thêm sau khi xem kết quả test: mô tả."""
+    g = groups(raw, summ, ids)
+    parts = {"nén (S')": g["S'"], "cả hai đủ": g["cả hai đủ"], "cả hai không đủ": g["S-S'"],
+             "chỉ tóm tắt đủ": [q for q in g["B2 không đủ"] if q not in set(g["S"])]}
+    return {k: (len(v), sum((sum_lab[q] == "DUNG") - (raw_lab[q] == "DUNG") for q in v)) for k, v in parts.items()}
+
+
 def main_tests(b2: Suff, full: Suff, b0_lab: dict, full_lab: dict, ids: list[str],
                b2g: Suff, fullg: Suff, mh_ids: list[str]) -> list[dict]:
     s = groups(b2, full, ids)["S"]
@@ -94,6 +103,9 @@ def report(split: str, raw_name: str, sum_name: str, raw: Suff, summ: Suff, lab:
     show(f"Đối chứng B0 -> {raw_name} | {raw_name} không đủ", lab["B0"], lab[raw_name], g["B2 không đủ"])
     show(f"H3 {raw_name} -> {sum_name} | cả hai đủ", lab[raw_name], lab[sum_name], g["cả hai đủ"])
     show(f"B0 -> {sum_name} | {sum_name} đủ", lab["B0"], lab[sum_name], [q for q in ids if q not in set(g["S"])])
+    parts = decompose(raw, summ, lab[raw_name], lab[sum_name], ids)
+    print(f"  Phân rã {raw_name} -> {sum_name} ({100 * sum(d for _, d in parts.values()) / len(ids):+.1f} điểm): "
+          + "; ".join(f"{k} {100 * d / len(ids):+.1f} ({n} câu)" for k, (n, d) in parts.items()))
     print("  H4, kiểu thiếu [CI bootstrap]:")
     types(raw_name, raw, ids)
     types(sum_name, summ, ids)

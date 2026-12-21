@@ -2,7 +2,7 @@
 
 import random
 
-from scripts.analyze_sufficiency import attribute, groups, main_tests
+from scripts.analyze_sufficiency import attribute, decompose, groups, main_tests
 from scripts.check_sufficiency import pick, score
 
 
@@ -24,6 +24,13 @@ def test_groups_partition():
     b2, full = suff(a="THIEU", b="DU", c="DU", d="THIEU"), suff(a="THIEU", b="ROI_RAC", c="DU", d="DU")
     g = groups(b2, full, list("abcd"))
     assert g == {"S": ["a", "b"], "S'": ["b"], "S-S'": ["a"], "cả hai đủ": ["c"], "B2 không đủ": ["a", "d"]}
+
+
+def test_decompose_sums_to_total_gap():
+    raw, summ = suff(a="DU", b="DU", c="THIEU", d="THIEU"), suff(a="THIEU", b="DU", c="THIEU", d="DU")
+    x, z = {q: "DUNG" for q in "abc"} | {"d": "SAI"}, {"a": "SAI", "b": "MOT_PHAN", "c": "DUNG", "d": "DUNG"}
+    out = decompose(raw, summ, x, z, list("abcd"))
+    assert out == {"nén (S')": (1, -1), "cả hai đủ": (1, -1), "cả hai không đủ": (1, 0), "chỉ tóm tắt đủ": (1, 1)}
 
 
 def test_main_tests_direction_and_holm():
