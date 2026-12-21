@@ -1,9 +1,10 @@
 """Test phân tích GĐ5: quy lỗi, tập con S, mẫu chấm tay, kappa."""
 
 import random
+from collections import Counter
 
 from scripts.analyze_sufficiency import attribute, decompose, groups, main_tests
-from scripts.check_sufficiency import pick, score
+from scripts.check_sufficiency import pick, score, wilson
 
 
 def suff(**kw):  # q -> (label, loai)
@@ -50,6 +51,21 @@ def test_pick_balances_fills_and_never_repeats_a_question():
     assert (count("đoạn thô", "KHONG_DU"), count("đoạn thô", "DU")) == (4, 16)
     assert (count("tóm tắt", "KHONG_DU"), count("tóm tắt", "DU")) == (10, 10)
     assert len({r["question_idx"] for r in out}) == 40
+
+
+def test_pick_four_configs():
+    rows = [{"kind": k, "question_idx": f"{i}", "label": "KHONG_DU" if i % 3 == 0 else "DU"}
+            for k in ("B2", "A1", "A2", "Full") for i in range(120)]
+    out = pick(rows, random.Random(42), ("B2", "A1", "A2", "Full"), 5)
+    assert Counter((r["kind"], r["label"]) for r in out) == {(k, lab): 5 for k in ("B2", "A1", "A2", "Full") for lab in ("DU", "KHONG_DU")}
+    assert len({r["question_idx"] for r in out}) == 40
+
+
+def test_pick_uneven_labels_and_wilson():
+    rows = [{"kind": "Full", "question_idx": f"{i}", "label": "KHONG_DU" if i % 2 else "DU"} for i in range(200)]
+    assert Counter(r["label"] for r in pick(rows, random.Random(42), ("Full",), 40, 12)) == {"KHONG_DU": 40, "DU": 12}
+    assert [round(x, 3) for x in wilson(20, 40)] == [0.352, 0.648]
+    assert wilson(26, 40)[0] < 0.5 < wilson(27, 40)[0]
 
 
 def test_score():

@@ -3,6 +3,7 @@
 Chạy (GEMINI_API_KEY trong biến môi trường, như scripts/run_judge.py):
     python -m scripts.run_sufficiency --model gemini-3.5-flash-lite --set dev       # val 100 + multi-hop dev 60
     python -m scripts.run_sufficiency --model gemini-3.5-flash-lite --set confirm   # test 400 + multi-hop eval 120, MỘT LẦN
+    python -m scripts.run_sufficiency --model gemini-3.5-flash-lite --set steps     # A1, A2 test 400 (GĐ6, khám phá)
 
 Dùng lại bộ chạy của judge (lô, gọi lại, cache); trường `prediction` của mỗi mục là văn bản ngữ cảnh, không phải câu trả
 lời. Ghi outputs/sufficiency/<cấu hình>_<tập>.jsonl khi mọi câu của file đã có nhãn; chạy lại lệnh để chấm tiếp.
@@ -27,6 +28,7 @@ SETS = {
             ("B2g_multihop", "dev", "B2g_multihop_dev"), ("Fullg_multihop", "dev", "Fullg_multihop_dev")],
     "confirm": [("B2_test", None, "B2_test"), ("Full_test", None, "Full_test"),
                 ("B2g_multihop", "eval", "B2g_multihop_eval"), ("Fullg_multihop", "eval", "Fullg_multihop_eval")],
+    "steps": [("A1_test", None, "A1_test"), ("A2_test", None, "A2_test")],  # GĐ6, khám phá: mất ở bước nào
 }
 
 
