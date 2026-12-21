@@ -244,7 +244,7 @@ Tái lập: `python -m scripts.analyze_sufficiency --set confirm`; bản in `out
 - **S' riêng:** B0 → Full 0,248 → 0,354 (9/21, p 0,043); cũng trên S', B2 đạt 0,796. Multi-hop S': 0,080 → 0,227 (2/13, p 0,007), B2g 0,707. Bản tóm tắt thiếu vẫn giữ được một phần thông tin.
 - **Đối chứng:** B0 → B2 khi B2 không đủ: 0,143 → 0,429 (21 câu, p 0,07). Ngữ cảnh thô không đủ cũng không gây hại.
 - **H4:** thiếu do tóm tắt chủ yếu là `THIEU`: Full 118/129 (0,91), `ROI_RAC` 8 (0,06), `SAI_LECH` 3 (0,02); Fullg 73/79 và 6. Giả thuyết "rời rạc và sai lệch là đặc trưng của tóm tắt" không được ủng hộ: `SAI_LECH` ở B2 còn chiếm tỉ lệ cao hơn (5/21), dù 4/5 câu đó là lỗi dữ liệu.
-- **Ví dụ sai lệch thật (định tính):** drug_333 (nguồn nói thuốc không ảnh hưởng lái xe, tóm tắt chỉ giữ "có thể gây buồn ngủ") và drug_9595 (nguồn cho phép dùng Dentanalgi khi cho con bú, tóm tắt thêm "không được khuyến nghị"). B2 đúng, Full sai ở cả hai câu. Hiếm nhưng đáng nêu vì liên quan an toàn thuốc.
+- **Ví dụ sai lệch thật (định tính):** drug_333 (nguồn nói thuốc không ảnh hưởng lái xe, tóm tắt chỉ giữ "có thể gây buồn ngủ") và drug_9595 (nguồn cho phép dùng Dentanalgi khi cho con bú, tóm tắt thêm "không được khuyến nghị"). B2 đúng, Full sai ở cả hai câu. Hiếm nhưng đáng nêu vì liên quan an toàn thuốc. *(Bổ sung 21/12, GĐ6: đối chiếu đoạn nguồn thấy đây là lỗi gán nhầm giữa các thuốc. Trong 5 đoạn, "buồn ngủ" chỉ có ở đoạn của thuốc khác, không có ở đoạn Acemol; câu cấm khi cho con bú và "betamethason" thuộc về Dexlacyl.)*
 
 ### 12.3 Quy lỗi trên test (P3)
 
