@@ -1,0 +1,113 @@
+"""GĐ5 S4: chấm tay mù 40 mục dev để kiểm bộ chấm đủ / không đủ (docs/giai_doan_5/README.md, 3.3).
+
+    python -m scripts.check_sufficiency make     # outputs/human_check/suff_sheet.csv (người chấm) và suff_key.json (giữ riêng)
+    python -m scripts.check_sufficiency score    # đọc outputs/human_check/da_cham/suff.xlsx, in đồng ý và kappa
+
+Mỗi loại ngữ cảnh (đoạn thô, tóm tắt) 20 mục: 10 KHONG_DU + 10 DU theo bộ chấm, thiếu thì bù ô kia. Mỗi câu hỏi chỉ xuất
+hiện một lần, để người chấm không so hai ngữ cảnh của cùng một câu.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import random
+from pathlib import Path
+
+from scripts.analyze_human_check import read_xlsx
+from scripts.analyze_sufficiency import load
+from scripts.run_sufficiency import OUT, SETS, SPLIT, load_items
+from src.data import load_multihop
+from src.evaluate import cohen_kappa
+
+HC = OUT / "human_check"
+KIND = {"B2": "đoạn thô", "B2g": "đoạn thô", "Full": "tóm tắt", "Fullg": "tóm tắt"}
+PER_CELL = 10
+THRESHOLD = 0.6
+
+
+def pick(rows: list[dict], rng: random.Random) -> list[dict]:
+    rows = list(rows)
+    rng.shuffle(rows)
+    out, used = [], set()
+
+    def take(kind: str, label: str, n: int) -> int:
+        got = 0
+        for r in rows:
+            if got < n and r["kind"] == kind and r["label"] == label and r["question_idx"] not in used:
+                used.add(r["question_idx"])
+                out.append(r)
+                got += 1
+        return got
+
+    kinds = ("đoạn thô", "tóm tắt")
+    got = {k: take(k, "KHONG_DU", PER_CELL) for k in kinds}  # nhãn hiếm lấy trước
+    for k in kinds:
+        n = take(k, "DU", 2 * PER_CELL - got[k])
+        take(k, "KHONG_DU", 2 * PER_CELL - got[k] - n)
+    rng.shuffle(out)
+    return out
+
+
+def make() -> None:
+    split = json.loads(SPLIT.read_text(encoding="utf-8"))
+    hidden = {q["question_idx"]: q["hidden_entity"] for q in load_multihop("data")}
+    rows = []
+    for src, sub, name in SETS["dev"]:
+        lab = load(name)
+        rows += [it | {"file": name, "kind": KIND[it["config"]], "label": lab[it["question_idx"]]["label"],
+                       "loai": lab[it["question_idx"]]["loai"]}
+                 for it in load_items(OUT / f"{src}.jsonl", set(split[sub]) if sub else None, hidden if sub else None)]
+    sample, key = pick(rows, random.Random(42)), {}
+    HC.mkdir(parents=True, exist_ok=True)
+    cols = ["id", "cau_hoi", "thuc_the_an", "dap_an_mau", "ngu_canh", "du", "loai", "ly_do"]
+    with open(HC / "suff_sheet.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, cols)
+        w.writeheader()
+        for i, r in enumerate(sample, 1):
+            key[f"s{i:02d}"] = {k: r[k] for k in ("file", "kind", "question_idx", "label", "loai")}
+            w.writerow({"id": f"s{i:02d}", "cau_hoi": r["question"], "thuc_the_an": r.get("hidden_entity", ""),
+                        "dap_an_mau": r["reference"], "ngu_canh": r["prediction"]})
+    (HC / "suff_key.json").write_text(json.dumps(key, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(sample)} mục, {len({r['question_idx'] for r in sample})} câu hỏi khác nhau")
+
+
+def score(human: list[tuple[str, str]], rater: list[tuple[str, str]]) -> dict:
+    """human, rater: (du, loai) từng mục. loai chỉ so ở các mục cả hai cùng KHONG_DU."""
+    h, r = [x for x, _ in human], [x for x, _ in rater]
+    both = [(a, b) for (x, a), (y, b) in zip(human, rater) if x == y == "KHONG_DU"]
+    return {"n": len(h), "dong_y": sum(a == b for a, b in zip(h, r)) / len(h), "kappa": cohen_kappa(h, r),
+            "loai": (sum(a == b for a, b in both), len(both))}
+
+
+def report() -> None:
+    key = json.loads((HC / "suff_key.json").read_text(encoding="utf-8"))
+    with open(HC / "suff_sheet.csv", encoding="utf-8-sig", newline="") as f:
+        orig = {r["id"]: r for r in csv.DictReader(f)}
+    graded = read_xlsx(HC / "da_cham" / "suff.xlsx")
+    assert [g["id"] for g in graded] == list(orig), "id khác sheet gốc"
+    for g in graded:
+        assert all(" ".join(g[c].split()) == " ".join(orig[g["id"]][c].split()) for c in ("cau_hoi", "ngu_canh")), g["id"]
+        g["loai"] = g["loai"] or "KHONG"
+        assert g["du"] in ("DU", "KHONG_DU") and (g["du"] == "DU") == (g["loai"] == "KHONG"), (g["id"], "nhãn thiếu hoặc lệch")
+    for name, sub in (("tất cả", graded), *((k, [g for g in graded if key[g["id"]]["kind"] == k]) for k in ("đoạn thô", "tóm tắt"))):
+        s = score([(g["du"], g["loai"]) for g in sub], [(key[g["id"]]["label"], key[g["id"]]["loai"]) for g in sub])
+        print(f"{name:9} n {s['n']:>2}  đồng ý {s['dong_y']:.3f}  kappa {s['kappa']:.3f}  loai trùng {s['loai'][0]}/{s['loai'][1]}")
+        if name == "tất cả":
+            print(f"  -> {'ĐẠT' if s['kappa'] >= THRESHOLD else 'DƯỚI'} ngưỡng kappa {THRESHOLD}")
+    print("Mục lệch du (id, nguồn, câu, người, bộ chấm):")
+    for g in graded:
+        k = key[g["id"]]
+        if g["du"] != k["label"]:
+            print(f"  {g['id']} {k['file']:<20}{k['question_idx']:<18}{g['du']}/{g['loai']:<10}{k['label']}/{k['loai']}")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("action", choices=("make", "score"))
+    make() if p.parse_args().action == "make" else report()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 # Giai đoạn 5: Tóm tắt có mất mát và ngữ cảnh "trông đủ mà không đủ"
 
-**Trạng thái:** ĐỀ XUẤT, CHỜ TUẤN DUYỆT (18/12/2026 khuya, bản 1). Chưa chạy gì của GĐ5; mọi số trong file này là số đã có từ GĐ1–GĐ4.
+**Trạng thái:** ĐÃ DUYỆT 21/12/2026 (Tuấn yêu cầu thực hiện). Tiến độ ở mục 11. Các số ở mục 1–10 là số đã có từ GĐ1–GĐ4.
 
 **Một dòng:** mở rộng khung *sufficient context* (Joren et al., ICLR 2025) sang ngữ cảnh **đã qua tóm tắt** của CLAIMS: đo tóm tắt biến ngữ cảnh đủ thành không đủ bao nhiêu, thiếu theo kiểu nào (mất / rời rạc / sai lệch), và khi không đủ thì bản tóm tắt có kéo câu trả lời xuống **dưới mức không có ngữ cảnh** (B0) không. Không thêm phương pháp, không dựng dữ liệu mới, không cần GPU.
 
@@ -190,3 +190,12 @@ Không cần GPU.
 | `docs/judge.md`: không đổi tiêu chí judge sau khi thấy kết quả | Không đổi judge. Bộ chấm mới có phiên bản riêng, viết trước khi chạy |
 | Quy tắc dự án: cache mọi output LLM, chạy thử trước khi chạy toàn bộ | Cache riêng; dev đóng vai lượt chạy thử |
 | Đề tài: "đồ thị cục bộ + cơ chế tóm tắt nhiều tầng" | Khớp. GĐ5 đo trực tiếp cơ chế tóm tắt nhiều tầng của CLAIMS (bản tóm tắt S8 là ngữ cảnh được chấm), không chuyển trọng tâm sang truy xuất như Ours |
+
+## 11. Tiến độ và quyết định khi thực hiện
+
+**Làm rõ định nghĩa ở 3.2, chốt trong prompt `suff-v1` trước khi chạy bất kỳ dữ liệu nào** (commit `191b592`; kế hoạch bản 1 chưa nói rõ các trường hợp này):
+- Ngữ cảnh có cả ý đúng lẫn câu mâu thuẫn trực tiếp về **chính đối tượng được hỏi**: `KHONG_DU`, `SAI_LECH`. Khớp judge (câu trả lời mâu thuẫn với đáp án mẫu thì không ĐÚNG). Thông tin về đối tượng khác không phải mâu thuẫn.
+- Nhiều loại cùng khớp thì lấy theo thứ tự `SAI_LECH` → `ROI_RAC` → `THIEU`.
+- Multi-hop `DU` cần cả câu nối tới thực thể ẩn và thông tin được hỏi về nó. Có thông tin mà thiếu câu nối là `ROI_RAC` (kiểu mhf_017).
+- `ly_do` chép cụm từ trong ngữ cảnh chứa ý chính, để kiểm lại được.
+- Mẫu chấm tay: 40 câu hỏi khác nhau (người chấm không gặp hai ngữ cảnh của cùng một câu).
