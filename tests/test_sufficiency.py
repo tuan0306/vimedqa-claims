@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 
 from scripts.run_judge import cache_key, judge_items
-from scripts.run_sufficiency import SUFFICIENCY, load_items, parse_sufficiency, select
+from scripts.run_sufficiency import SUFFICIENCY, load_items, parse_sufficiency, select, verdict
 from src.prompts import JUDGE_VERSION, SUFF_LABELS, SUFF_TYPES, SUFF_VERSION, sufficiency_prompt
 
 
@@ -16,9 +16,20 @@ def item(q, config="B2", ctx=None, **kw):
             "prediction": f"[1] Ngữ cảnh {q} của nguồn {config}." if ctx is None else ctx, "config": config, **kw}
 
 
-def answer(prompt, du="DU", loai="KHONG"):
+def y(*pairs):  # (trich, gan)
+    return [{"y": f"ý {i}", "trich": t, "gan": g} for i, (t, g) in enumerate(pairs)]
+
+
+def row(ideas, dang="THUONG", mau_thuan="", **kw):
+    return {"id": "1", "dang": dang, "y_chinh": ideas, "mau_thuan": mau_thuan, **kw}
+
+
+CO, KO, NO = ("có", "CO"), ("có", "KHONG"), ("", "KHONG")
+
+
+def answer(prompt, ideas):
     n = len(re.findall(r"^### Mục \d+$", prompt, flags=re.M))
-    return json.dumps([{"id": str(i), "ly_do": "x", "du": du, "loai": loai} for i in range(1, n + 1)])
+    return json.dumps([row(ideas) | {"id": str(i)} for i in range(1, n + 1)])
 
 
 def test_prompt_is_blind():
@@ -27,7 +38,6 @@ def test_prompt_is_blind():
     assert "[1] Đoạn hai." in p and "Đáp án mẫu: Đáp án 1." in p
     for leak in ("q1", "B2", "Full", "tóm tắt", "Thực thể ẩn: Gút"):
         assert leak not in p
-    assert all(v in p for v in (*SUFF_LABELS, *SUFF_TYPES))
 
 
 def test_multihop_prompt_has_entity():
@@ -39,13 +49,32 @@ def test_batch_rejects_two_contexts_of_one_question():
         sufficiency_prompt([item(1, "B2"), item(1, "Full")], False)
 
 
-def test_parse_requires_type_exactly_when_insufficient():
-    row = {"id": "1", "ly_do": "a"}
-    ok = json.dumps([row | {"du": "KHONG_DU", "loai": "ROI_RAC"}])
-    assert parse_sufficiency(ok, 1, False) == [{"ly_do": "a", "du": "KHONG_DU", "loai": "ROI_RAC"}]
-    assert parse_sufficiency(json.dumps([row | {"du": "DU", "loai": "KHONG"}]), 1, True)[0]["du"] == "DU"
-    for du, loai in (("DU", "THIEU"), ("KHONG_DU", "KHONG"), ("ĐỦ", "KHONG"), ("KHONG_DU", "KHAC"), ("KHONG_DU", None)):
-        assert parse_sufficiency(json.dumps([row | {"du": du, "loai": loai}]), 1, False) is None
+@pytest.mark.parametrize("r, multihop, expected", [
+    (row(y(CO)), False, "KHONG"),
+    (row(y(CO, NO)), False, "THIEU"),  # câu thường cần mọi ý chính
+    (row(y(CO, NO), "DANH_SACH"), False, "KHONG"),  # danh sách: k >= n/2
+    (row(y(CO, NO, NO), "DANH_SACH"), False, "THIEU"),
+    (row(y(CO, KO, NO), "DANH_SACH"), False, "ROI_RAC"),  # đủ nửa số mục nhưng chỉ một mục gắn đúng
+    (row(y(KO)), False, "ROI_RAC"),
+    (row(y(CO), mau_thuan="câu ngược"), False, "SAI_LECH"),  # mâu thuẫn xét trước
+    (row(y(CO), noi="câu nối"), True, "KHONG"),
+    (row(y(CO), noi=""), True, "ROI_RAC"),  # multi-hop thiếu câu nối
+    (row(y(NO), noi="câu nối"), True, "THIEU"),
+    (row(y(NO), noi=""), True, "THIEU"),
+])
+def test_verdict_rules(r, multihop, expected):
+    (parsed,) = parse_sufficiency(json.dumps([r]), 1, multihop)
+    out = verdict(parsed, multihop)
+    assert out["loai"] == expected and out["label"] == ("DU" if expected == "KHONG" else "KHONG_DU")
+    assert out["label"] in SUFF_LABELS and out["loai"] in ("KHONG", *SUFF_TYPES)
+
+
+def test_parse_rejects_malformed():
+    for bad in (row([]), row(y(CO), "KHAC"), row(y(("có", "ĐÚNG"))), row(y((None, "CO"))), row(y(("", "CO"))),
+                row(y(CO), mau_thuan=None), row("ý")):
+        assert parse_sufficiency(json.dumps([bad]), 1, False) is None
+    assert parse_sufficiency(json.dumps([row(y(CO))]), 1, True) is None  # multi-hop thiếu trường noi
+    assert parse_sufficiency(json.dumps([row(y(CO))]), 2, False) is None
 
 
 def test_runner_separates_contexts_caches_and_keeps_judge_keys(tmp_path):
@@ -55,7 +84,7 @@ def test_runner_separates_contexts_caches_and_keeps_judge_keys(tmp_path):
 
     def call(p):
         prompts.append(p)
-        return answer(p, "KHONG_DU", "THIEU")
+        return answer(p, y(NO))
 
     out = judge_items(items, call, 5, 100, cache, task=SUFFICIENCY)
     assert len(out) == 7 and all(r["label"] == "KHONG_DU" and r["loai"] == "THIEU" for r in out.values())

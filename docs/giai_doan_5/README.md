@@ -207,3 +207,9 @@ Không cần GPU.
 | S4 | File chấm mù đã tạo, **chờ Tuấn chấm** `outputs/human_check/da_cham/suff.xlsx`. Đoạn thô chỉ có 7 mục `KHONG_DU` trong cả dev (lấy hết, bù 3 mục `DU`) |
 | S5, S6 | Chưa làm: chờ kappa của S4 (luật 3.3) |
 | S7 | Code và test xong (`scripts/analyze_sufficiency.py`), commit `5a18f1d` trước khi xem kết quả dev |
+
+### 11.1 Vòng chấm tay 1 và `suff-v2` (21/12)
+
+- **Kết quả vòng 1** (Tuấn chấm 40 mục, `python -m scripts.check_sufficiency score v1`): đồng ý 0,775, **kappa 0,514, dưới ngưỡng 0,6** (đoạn thô 0,494, tóm tắt 0,500). 9 mục lệch: 8 mục máy `KHONG_DU` mà người `DU`, 1 mục ngược lại. `suff-v1` quá chặt: bỏ sót câu có sẵn trong ngữ cảnh, và không áp quy tắc nửa danh sách.
+- **Sửa một lần theo luật 3.3.** Tiêu chí giữ nguyên, chỉ đổi cách hỏi: model tách ý chính của đáp án mẫu, chép bằng chứng cho từng ý và cho biết có gắn đúng đối tượng không (multi-hop thêm câu nối, và câu mâu thuẫn nếu có). Nhãn `du`, `loai` do code tính theo luật cố định (`verdict` trong `scripts/run_sufficiency.py`). Lô 3 mục thay cho 5. Đây là lần sửa duy nhất được phép.
+- **Vòng 2:** 40 mục dev mới, không trùng câu hỏi với vòng 1. Dưới 0,6 thì GĐ5 chỉ báo mô tả, không kiểm định.

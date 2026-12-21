@@ -17,7 +17,7 @@ from pathlib import Path
 
 from scripts.run_judge import Task, cache_key, gemini_call, judge_items, log, parse_rows
 from src.data import load_multihop, read_jsonl, write_jsonl
-from src.prompts import SUFF_LABELS, SUFF_TYPES, SUFF_VERSION, sufficiency_prompt
+from src.prompts import SUFF_VERSION, sufficiency_prompt
 
 OUT = Path("outputs")
 SPLIT = Path("docs/giai_doan_3/multihop_split.json")
@@ -31,15 +31,39 @@ SETS = {
 
 
 def parse_sufficiency(raw: str | None, n: int, multihop: bool) -> list[dict] | None:
-    """Như parse_output của judge; thêm ràng buộc: loai là KHONG khi và chỉ khi DU."""
-    rows = parse_rows(raw, n, {"du": SUFF_LABELS, "loai": ("KHONG", *SUFF_TYPES)})
-    return None if rows is None or any((r["du"] == "DU") != (r["loai"] == "KHONG") for r in rows) else rows
+    """Bằng chứng từng mục: dang, y_chinh [{y, trich, gan}], mau_thuan, (multi-hop) noi. Sai định dạng thì None."""
+
+    def read(d: dict) -> dict | None:
+        ideas = d.get("y_chinh")
+        ok = (d.get("dang") in ("THUONG", "DANH_SACH") and isinstance(ideas, list) and ideas
+              and all(isinstance(i, dict) and isinstance(i.get("y"), str) and isinstance(i.get("trich"), str)
+                      and i.get("gan") in ("CO", "KHONG") and (i["trich"].strip() or i["gan"] == "KHONG") for i in ideas)
+              and all(isinstance(d.get(f), str) for f in (("mau_thuan", "noi") if multihop else ("mau_thuan",))))
+        return {k: d[k] for k in ("dang", "y_chinh", "mau_thuan", *(["noi"] if multihop else []))} if ok else None
+
+    return parse_rows(raw, n, read)
+
+
+def verdict(r: dict, multihop: bool) -> dict:
+    """Nhãn tính bằng luật cố định từ bằng chứng (README 3.2): mâu thuẫn -> SAI_LECH; đủ ý gắn đúng đối tượng (và có câu nối
+    nếu multi-hop) -> DU; đủ ý nhưng không gắn hoặc thiếu câu nối -> ROI_RAC; còn lại THIEU. Đủ ý: mọi ý chính, riêng câu
+    danh sách là ít nhất một nửa."""
+    ideas = r["y_chinh"]
+    need = len(ideas) / 2 if r["dang"] == "DANH_SACH" else len(ideas)
+    found = sum(bool(i["trich"].strip()) for i in ideas)
+    linked = sum(bool(i["trich"].strip()) and i["gan"] == "CO" for i in ideas)
+    if r["mau_thuan"].strip():
+        loai = "SAI_LECH"
+    elif linked >= need and (not multihop or r["noi"].strip()):
+        loai = "KHONG"
+    else:
+        loai = "ROI_RAC" if found >= need else "THIEU"
+    return {"label": "DU" if loai == "KHONG" else "KHONG_DU", "loai": loai, "k": linked, "n": len(ideas), **r}
 
 
 SUFFICIENCY = Task(
     SUFF_VERSION, sufficiency_prompt, parse_sufficiency,
-    lambda r, multihop: {"ly_do": r["ly_do"], "label": r["du"], "loai": r["loai"]},
-    {"ly_do": "ngữ cảnh rỗng", "du": "KHONG_DU", "loai": "THIEU"},
+    verdict, {"dang": "THUONG", "y_chinh": [{"y": "ngữ cảnh rỗng", "trich": "", "gan": "KHONG"}], "mau_thuan": "", "noi": ""},
 )
 
 
@@ -61,7 +85,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True)
     p.add_argument("--set", choices=SETS, required=True)
-    p.add_argument("--batch-size", type=int, default=5)
+    p.add_argument("--batch-size", type=int, default=3)
     p.add_argument("--max-calls", type=int, default=450)
     args = p.parse_args()
     api_key = os.environ.get("GEMINI_API_KEY")

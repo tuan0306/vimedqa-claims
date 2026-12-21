@@ -77,9 +77,9 @@ def make_batches(items: list[dict], batch_size: int) -> list[list[dict]]:
     return batches
 
 
-def parse_rows(raw: str | None, n: int, fields: dict[str, tuple[str, ...]]) -> list[dict] | None:
-    """Kết quả theo thứ tự id 1..n với `fields` (trường: giá trị cho phép), hoặc None nếu sai định dạng (không phải
-    mảng JSON, thiếu/trùng id, nhãn lạ)."""
+def parse_rows(raw: str | None, n: int, read: Callable[[dict], dict | None]) -> list[dict] | None:
+    """Kết quả theo thứ tự id 1..n, mỗi mục qua `read` (None nếu mục sai); None nếu sai định dạng (không phải mảng JSON,
+    thiếu/trùng id, mục sai)."""
     try:
         data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip()))
     except ValueError:
@@ -88,19 +88,23 @@ def parse_rows(raw: str | None, n: int, fields: dict[str, tuple[str, ...]]) -> l
         return None
     out: dict[str, dict] = {}
     for d in data:
-        if not isinstance(d, dict) or not isinstance(d.get("ly_do"), str):
+        r = read(d) if isinstance(d, dict) else None
+        if r is None or str(d.get("id")) in out:
             return None
-        i = str(d.get("id"))
-        if i in out or any(d.get(f) not in allowed for f, allowed in fields.items()):
-            return None
-        out[i] = {"ly_do": d["ly_do"], **{f: d[f] for f in fields}}
+        out[str(d.get("id"))] = r
     ids = [str(k) for k in range(1, n + 1)]
     return [out[i] for i in ids] if set(out) == set(ids) else None
 
 
 def parse_output(raw: str | None, n: int, multihop: bool) -> list[dict] | None:
-    """parse_rows với các trường của judge."""
-    return parse_rows(raw, n, {"thuc_the": ENTITY_VALUES, "noi_dung": JUDGE_LABELS} if multihop else {"nhan": JUDGE_LABELS})
+    """parse_rows với các trường của judge; nhãn lạ hoặc thiếu ly_do là sai định dạng."""
+    fields = {"thuc_the": ENTITY_VALUES, "noi_dung": JUDGE_LABELS} if multihop else {"nhan": JUDGE_LABELS}
+
+    def read(d: dict) -> dict | None:
+        ok = isinstance(d.get("ly_do"), str) and all(d.get(f) in allowed for f, allowed in fields.items())
+        return {"ly_do": d["ly_do"], **{f: d[f] for f in fields}} if ok else None
+
+    return parse_rows(raw, n, read)
 
 
 def final(result: dict, multihop: bool) -> dict:

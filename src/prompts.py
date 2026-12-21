@@ -133,49 +133,46 @@ def multihop_label(thuc_the: str, noi_dung: str) -> str:
 
 
 # --- Bộ chấm ngữ cảnh đủ / không đủ (GĐ5, docs/giai_doan_5/README.md, 3.2). Đổi bất kỳ chữ nào dưới đây thì tăng SUFF_VERSION.
-SUFF_VERSION = "suff-v1"
+# v2 (21/12): v1 cho model tự ra nhãn, kappa với người 0,51 (bỏ sót câu có sẵn, không áp quy tắc nửa danh sách). v2 giữ tiêu
+# chí, chỉ đổi cách hỏi: model chép bằng chứng cho từng ý, nhãn do code tính (scripts/run_sufficiency.py, verdict).
+SUFF_VERSION = "suff-v2"
 SUFF_LABELS = ("DU", "KHONG_DU")
 SUFF_TYPES = ("THIEU", "ROI_RAC", "SAI_LECH")  # chỉ khi KHONG_DU; khi DU thì trường loai là "KHONG"
 
-_SUFF_RULES = """Bạn kiểm tra NGỮ CẢNH có đủ để trả lời câu hỏi y khoa tiếng Việt hay không. Với mỗi mục, hãy xét: một người KHÔNG có kiến thức y khoa, chỉ đọc ngữ cảnh, có rút ra được ĐÁP ÁN MẪU không?
+_SUFF_RULES = """Bạn tìm bằng chứng trong NGỮ CẢNH cho ĐÁP ÁN MẪU của câu hỏi y khoa tiếng Việt. Mục đích: biết một người KHÔNG có kiến thức y khoa, chỉ đọc ngữ cảnh, có rút ra được đáp án mẫu không. Với mỗi mục, làm lần lượt:
 
-Nguyên tắc:
-1. Đáp án mẫu là chuẩn. Không dùng hiểu biết riêng của bạn để bù phần ngữ cảnh không nói, kể cả khi bạn biết đáp án là đúng.
-2. Ý chính là thông tin trực tiếp trả lời câu hỏi (tên chất, tên bệnh, nguyên nhân, cách xử trí, thời điểm, con số). Lời giải thích thêm và ví dụ minh họa trong đáp án mẫu không phải ý chính, ngữ cảnh không cần có. Đọc hết ngữ cảnh: ý chính nằm ở đoạn nào cũng được tính.
-3. Chấp nhận diễn đạt khác, từ đồng nghĩa, tên tương đương, và cách nói cụ thể hơn nhưng phù hợp với đáp án mẫu.
-4. Câu hỏi hỏi một danh sách (các triệu chứng, các nguyên nhân...): đếm số mục n của đáp án mẫu và số mục k có trong ngữ cảnh. Đủ nếu k ≥ n/2 (ví dụ n = 5 thì cần k ≥ 3). Với câu hỏi danh sách, ly_do ghi rõ k/n.
-5. Thông tin phải được ngữ cảnh gắn với đúng đối tượng mà câu hỏi hỏi (đúng thuốc, đúng bệnh, đúng bộ phận, đúng tình huống). Thông tin nói về đối tượng khác, hoặc không rõ nói về đối tượng nào, thì không tính là đủ.
-6. Không xét độ dài, văn phong, thứ tự; thông tin thừa hoặc lạc đề không làm ngữ cảnh thành không đủ.
-7. Chấm từng mục độc lập.
+Bước 1. dang: DANH_SACH nếu câu hỏi hỏi nhiều mục cùng loại (các triệu chứng, các nguyên nhân, các bệnh, các cách làm...) và đáp án mẫu liệt kê từ 2 mục trở lên; còn lại là THUONG.
 
-Trường du:
-- DU: ngữ cảnh có đủ ý chính của đáp án mẫu (danh sách: theo nguyên tắc 4), gắn đúng đối tượng, và không có câu nào mâu thuẫn trực tiếp với đáp án mẫu về chính điều được hỏi của chính đối tượng đó.
-- KHONG_DU: mọi trường hợp còn lại.
+Bước 2. y_chinh: tách đáp án mẫu thành các ý chính.
+- Ý chính là thông tin trực tiếp trả lời câu hỏi (tên chất, tên bệnh, nguyên nhân, cách xử trí, thời điểm, con số). DANH_SACH: mỗi mục của danh sách là một ý.
+- Không tính là ý chính: phần nhắc lại câu hỏi, lời giải thích thêm, ví dụ minh họa, chi tiết bổ sung mà bỏ đi thì câu hỏi vẫn được trả lời.
 
-Trường loai: nếu DU thì ghi KHONG. Nếu KHONG_DU thì xét lần lượt, lấy loại đầu tiên khớp:
-- SAI_LECH: ngữ cảnh có câu mâu thuẫn trực tiếp với đáp án mẫu về chính điều được hỏi của chính đối tượng đó. Nói về đối tượng khác, hoặc chỉ không nhắc tới, không phải là mâu thuẫn.
-- ROI_RAC: ý chính (danh sách: ít nhất n/2 mục) có xuất hiện trong ngữ cảnh, nhưng ngữ cảnh không gắn nó với đối tượng của câu hỏi, người đọc phải đoán mới nối được.
-- THIEU: ý chính cần thiết không có trong ngữ cảnh."""
+Bước 3. Với từng ý chính, đọc HẾT ngữ cảnh từ đoạn đầu đến đoạn cuối để tìm câu nói ý đó:
+- trich: chép nguyên văn cụm từ trong ngữ cảnh nói ý đó (tối đa 25 từ). Chấp nhận diễn đạt khác, từ đồng nghĩa, tên tương đương, cách nói cụ thể hơn nhưng phù hợp. Không có thì để "". Không dùng hiểu biết riêng để bù phần ngữ cảnh không nói; không chép từ câu hỏi hay đáp án mẫu.
+- gan: CO nếu ngữ cảnh cho biết thông tin đó nói về đúng đối tượng câu hỏi hỏi (đúng thuốc, đúng bệnh, đúng bộ phận, đúng tình huống). Đối tượng có thể được nêu ở tiêu đề đoạn, ở câu trước đó trong cùng đoạn, hoặc nối được qua một câu khác trong ngữ cảnh. KHONG nếu thông tin nói về đối tượng khác, hoặc người đọc phải đoán nó nói về đối tượng nào. trich là "" thì gan là KHONG.
+
+Bước 4. mau_thuan: chép nguyên văn câu trong ngữ cảnh nói NGƯỢC với đáp án mẫu về chính điều được hỏi của chính đối tượng đó. Để "" nếu không có. Nói về đối tượng khác, nói thêm mục khác, nói chi tiết hơn, hoặc không nhắc tới đều KHÔNG phải là mâu thuẫn.
+
+Làm từng mục độc lập. Không xét độ dài, văn phong; thông tin thừa hoặc lạc đề trong ngữ cảnh không ảnh hưởng."""
 
 _SUFF_EXAMPLES = """Ví dụ minh họa (không thuộc dữ liệu cần chấm):
-- Câu hỏi: Thuốc X không được dùng cho ai? | Đáp án mẫu: Người suy gan nặng. | Ngữ cảnh: "Thuốc X chống chỉ định ở bệnh nhân suy chức năng gan mức độ nặng." -> DU, KHONG (diễn đạt khác, gắn đúng thuốc X).
-- Câu hỏi: Thuốc X không được dùng cho ai? | Đáp án mẫu: Người suy gan nặng. | Ngữ cảnh: "Thuốc X điều trị đau khớp, uống sau ăn." -> KHONG_DU, THIEU.
-- Câu hỏi: Thuốc X không được dùng cho ai? | Đáp án mẫu: Người suy gan nặng. | Ngữ cảnh: "Thuốc X điều trị đau khớp. Suy gan nặng là trường hợp chống chỉ định của một số thuốc." -> KHONG_DU, ROI_RAC (không nói thuốc nào).
-- Câu hỏi: Thuốc X không được dùng cho ai? | Đáp án mẫu: Người suy gan nặng. | Ngữ cảnh: "Thuốc X dùng được cho người suy gan nặng mà không cần chỉnh liều." -> KHONG_DU, SAI_LECH.
-- Câu hỏi: Ai có nguy cơ cao bị loãng xương? | Đáp án mẫu: Phụ nữ sau mãn kinh, người cao tuổi, người hút thuốc, người ít vận động. | Ngữ cảnh: "Loãng xương hay gặp ở người cao tuổi, phụ nữ đã mãn kinh." -> DU, KHONG (có 2/4 mục).
-- Câu hỏi: Ai có nguy cơ cao bị loãng xương? | Đáp án mẫu: Phụ nữ sau mãn kinh, người cao tuổi, người hút thuốc, người ít vận động. | Ngữ cảnh: "Loãng xương làm xương giòn, hay gặp ở người cao tuổi." -> KHONG_DU, THIEU (có 1/4 mục)."""
+- Câu hỏi: Thuốc X không được dùng cho ai? | Đáp án mẫu: Người suy gan nặng, vì gan không thải được thuốc. | Ngữ cảnh: "Thuốc X chống chỉ định ở bệnh nhân suy chức năng gan mức độ nặng." -> "dang": "THUONG", "y_chinh": [{"y": "người suy gan nặng", "trich": "chống chỉ định ở bệnh nhân suy chức năng gan mức độ nặng", "gan": "CO"}], "mau_thuan": "" (phần "vì..." là giải thích thêm, không phải ý chính).
+- Cùng câu hỏi đó. Ngữ cảnh: "Thuốc X điều trị đau khớp. Suy gan nặng là trường hợp chống chỉ định của một số thuốc." -> trich "Suy gan nặng là trường hợp chống chỉ định của một số thuốc", gan KHONG (không nói thuốc nào), mau_thuan "".
+- Cùng câu hỏi đó. Ngữ cảnh: "Thuốc X điều trị đau khớp, uống sau ăn." -> trich "", gan KHONG, mau_thuan "".
+- Cùng câu hỏi đó. Ngữ cảnh: "Thuốc X dùng được cho người suy gan nặng mà không cần chỉnh liều." -> trich "", gan KHONG, mau_thuan "Thuốc X dùng được cho người suy gan nặng mà không cần chỉnh liều".
+- Câu hỏi: Ai có nguy cơ cao bị loãng xương? | Đáp án mẫu: Phụ nữ sau mãn kinh, người cao tuổi, người hút thuốc. | Ngữ cảnh: "Loãng xương hay gặp ở người cao tuổi, phụ nữ đã mãn kinh, người thiếu vitamin D." -> "dang": "DANH_SACH", ba ý: "phụ nữ sau mãn kinh" (trich "phụ nữ đã mãn kinh", gan CO), "người cao tuổi" (trich "hay gặp ở người cao tuổi", gan CO), "người hút thuốc" (trich "", gan KHONG); mau_thuan "" (mục thêm "thiếu vitamin D" không phải mâu thuẫn)."""
 
-_SUFF_MULTIHOP = """Câu hỏi ở đây có hai bước: xác định một THỰC THỂ ẨN không được nêu tên trong câu hỏi (ghi kèm mỗi mục), rồi hỏi một thông tin về thực thể đó. Ngữ cảnh chỉ DU khi có cả hai: (a) câu nối đối tượng được nêu trong câu hỏi với thực thể ẩn, đủ để xác định thực thể ẩn; (b) thông tin được hỏi, gắn với thực thể ẩn. Hai phần có thể nằm ở hai đoạn khác nhau.
-- Có (b) nhưng thiếu (a): ROI_RAC.
-- Thiếu (b): THIEU, hoặc SAI_LECH nếu ngữ cảnh nói ngược với đáp án mẫu về điều được hỏi.
+_SUFF_MULTIHOP = """Câu hỏi ở đây có hai bước: xác định một THỰC THỂ ẨN không được nêu tên trong câu hỏi (ghi kèm mỗi mục), rồi hỏi một thông tin về thực thể đó. Vì vậy:
+- y_chinh chỉ gồm thông tin được hỏi VỀ thực thể ẩn; bỏ câu "Đó là <thực thể ẩn>" của đáp án mẫu.
+- gan: CO nếu ngữ cảnh cho biết thông tin đó nói về thực thể ẩn.
+- Thêm trường noi: chép nguyên văn câu trong ngữ cảnh nối đối tượng được nêu trong câu hỏi với thực thể ẩn, đủ để biết thực thể ẩn là gì. Để "" nếu không có. Câu nối và thông tin được hỏi thường nằm ở hai đoạn khác nhau; đó là bình thường.
 
 Ví dụ minh họa (không thuộc dữ liệu cần chấm). Câu hỏi: Thuốc X điều trị viêm khớp dạng thấp và một bệnh được nêu ngay sau; bệnh này do tinh thể gì lắng đọng? | Thực thể ẩn: Gút | Đáp án mẫu: Đó là bệnh gút, do tinh thể urat lắng đọng ở khớp.
-- "[1] Thuốc X được dùng trị viêm khớp dạng thấp, gút. [2] Gút xảy ra khi tinh thể urat tích tụ trong khớp." -> DU, KHONG.
-- "[1] Thuốc X là thuốc kháng viêm. [2] Gút xảy ra khi tinh thể urat tích tụ trong khớp." -> KHONG_DU, ROI_RAC (không nối thuốc X với gút).
-- "[1] Thuốc X được dùng trị viêm khớp dạng thấp, gút. [2] Gút gây đau dữ dội về đêm." -> KHONG_DU, THIEU."""
+- "[1] Thuốc X được dùng trị viêm khớp dạng thấp, gút. [2] Gút xảy ra khi tinh thể urat tích tụ trong khớp." -> y_chinh: "tinh thể urat" (trich "Gút xảy ra khi tinh thể urat tích tụ trong khớp", gan CO); noi "Thuốc X được dùng trị viêm khớp dạng thấp, gút".
+- "[1] Thuốc X là thuốc kháng viêm. [2] Gút xảy ra khi tinh thể urat tích tụ trong khớp." -> như trên nhưng noi ""."""
 
-_SUFF_OUTPUT = """Trả về DUY NHẤT một mảng JSON, mỗi mục một phần tử, đúng thứ tự, không thêm chữ nào khác:
-[{"id": "1", "ly_do": "<tối đa 30 từ, tiếng Việt: chép lại cụm từ trong ngữ cảnh chứa ý chính, hoặc nêu phần còn thiếu>", "du": "DU|KHONG_DU", "loai": "KHONG|THIEU|ROI_RAC|SAI_LECH"}, ...]"""
+_SUFF_OUTPUT = """Trả về DUY NHẤT một mảng JSON, mỗi mục một phần tử, đúng thứ tự, id chỉ là con số, không thêm chữ nào khác:
+[{"id": "1", "dang": "THUONG|DANH_SACH", "y_chinh": [{"y": "<ý chính>", "trich": "<chép từ ngữ cảnh hoặc rỗng>", "gan": "CO|KHONG"}, ...], %s"mau_thuan": "<chép từ ngữ cảnh hoặc rỗng>"}, ...]"""
 
 
 def sufficiency_prompt(items: list[dict], multihop: bool) -> str:
@@ -192,8 +189,9 @@ def sufficiency_prompt(items: list[dict], multihop: bool) -> str:
             lines.append(f"Thực thể ẩn: {it['hidden_entity'].strip()}")
         lines += [f"Đáp án mẫu: {it['reference'].strip()}", f"Ngữ cảnh:\n<<<\n{it['prediction'].strip()}\n>>>"]
         blocks.append("\n".join(lines))
+    noi = '"noi": "<câu nối, chép từ ngữ cảnh hoặc rỗng>", ' if multihop else ""
     head = "\n\n".join([_SUFF_RULES, _SUFF_EXAMPLES] + ([_SUFF_MULTIHOP] if multihop else []))
-    return f"{head}\n\nCác mục cần chấm:\n\n" + "\n\n".join(blocks) + "\n\n" + _SUFF_OUTPUT
+    return f"{head}\n\nCác mục cần chấm:\n\n" + "\n\n".join(blocks) + "\n\n" + _SUFF_OUTPUT % noi
 
 
 # --- Prompt CLAIMS (Đ12/Đ14). Giữ nguyên phần biến đổi ở cuối prompt để vLLM dùng lại prefix caching.

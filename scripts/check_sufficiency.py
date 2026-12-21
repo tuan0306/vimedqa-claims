@@ -1,7 +1,9 @@
 """GĐ5 S4: chấm tay mù 40 mục dev để kiểm bộ chấm đủ / không đủ (docs/giai_doan_5/README.md, 3.3).
 
-    python -m scripts.check_sufficiency make     # outputs/human_check/suff_sheet.csv (người chấm) và suff_key.json (giữ riêng)
-    python -m scripts.check_sufficiency score    # đọc outputs/human_check/da_cham/suff.xlsx, in đồng ý và kappa
+    python -m scripts.check_sufficiency make v2     # outputs/human_check/suff_sheet_v2.csv (người chấm), suff_key_v2.json (giữ riêng)
+    python -m scripts.check_sufficiency score v2    # đọc outputs/human_check/da_cham/suff_v2.xlsx, in đồng ý và kappa
+
+Vòng v2 bỏ các câu hỏi đã có ở vòng v1 (README 3.3: chấm lại 40 mục dev mới).
 
 Mỗi loại ngữ cảnh (đoạn thô, tóm tắt) 20 mục: 10 KHONG_DU + 10 DU theo bộ chấm, thiếu thì bù ô kia. Mỗi câu hỏi chỉ xuất
 hiện một lần, để người chấm không so hai ngữ cảnh của cùng một câu.
@@ -50,7 +52,7 @@ def pick(rows: list[dict], rng: random.Random) -> list[dict]:
     return out
 
 
-def make() -> None:
+def make(tag: str) -> None:
     split = json.loads(SPLIT.read_text(encoding="utf-8"))
     hidden = {q["question_idx"]: q["hidden_entity"] for q in load_multihop("data")}
     rows = []
@@ -59,17 +61,19 @@ def make() -> None:
         rows += [it | {"file": name, "kind": KIND[it["config"]], "label": lab[it["question_idx"]]["label"],
                        "loai": lab[it["question_idx"]]["loai"]}
                  for it in load_items(OUT / f"{src}.jsonl", set(split[sub]) if sub else None, hidden if sub else None)]
-    sample, key = pick(rows, random.Random(42)), {}
+    seen = {k["question_idx"] for f in HC.glob("suff_key_*.json") if f.stem != f"suff_key_{tag}"
+            for k in json.loads(f.read_text(encoding="utf-8")).values()}
+    sample, key = pick([r for r in rows if r["question_idx"] not in seen], random.Random(42)), {}
     HC.mkdir(parents=True, exist_ok=True)
     cols = ["id", "cau_hoi", "thuc_the_an", "dap_an_mau", "ngu_canh", "du", "loai", "ly_do"]
-    with open(HC / "suff_sheet.csv", "w", encoding="utf-8-sig", newline="") as f:
+    with open(HC / f"suff_sheet_{tag}.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, cols)
         w.writeheader()
         for i, r in enumerate(sample, 1):
             key[f"s{i:02d}"] = {k: r[k] for k in ("file", "kind", "question_idx", "label", "loai")}
             w.writerow({"id": f"s{i:02d}", "cau_hoi": r["question"], "thuc_the_an": r.get("hidden_entity", ""),
                         "dap_an_mau": r["reference"], "ngu_canh": r["prediction"]})
-    (HC / "suff_key.json").write_text(json.dumps(key, ensure_ascii=False, indent=1), encoding="utf-8")
+    (HC / f"suff_key_{tag}.json").write_text(json.dumps(key, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(sample)} mục, {len({r['question_idx'] for r in sample})} câu hỏi khác nhau")
 
 
@@ -81,11 +85,11 @@ def score(human: list[tuple[str, str]], rater: list[tuple[str, str]]) -> dict:
             "loai": (sum(a == b for a, b in both), len(both))}
 
 
-def report() -> None:
-    key = json.loads((HC / "suff_key.json").read_text(encoding="utf-8"))
-    with open(HC / "suff_sheet.csv", encoding="utf-8-sig", newline="") as f:
+def report(tag: str) -> None:
+    key = json.loads((HC / f"suff_key_{tag}.json").read_text(encoding="utf-8"))
+    with open(HC / f"suff_sheet_{tag}.csv", encoding="utf-8-sig", newline="") as f:
         orig = {r["id"]: r for r in csv.DictReader(f)}
-    graded = read_xlsx(HC / "da_cham" / "suff.xlsx")
+    graded = read_xlsx(HC / "da_cham" / f"suff_{tag}.xlsx")
     assert [g["id"] for g in graded] == list(orig), "id khác sheet gốc"
     for g in graded:
         assert all(" ".join(g[c].split()) == " ".join(orig[g["id"]][c].split()) for c in ("cau_hoi", "ngu_canh")), g["id"]
@@ -106,7 +110,9 @@ def report() -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("action", choices=("make", "score"))
-    make() if p.parse_args().action == "make" else report()
+    p.add_argument("tag", help="Vòng chấm: v1, v2")
+    args = p.parse_args()
+    (make if args.action == "make" else report)(args.tag)
 
 
 if __name__ == "__main__":
