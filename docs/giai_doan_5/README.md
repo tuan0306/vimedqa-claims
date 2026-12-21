@@ -199,3 +199,11 @@ Không cần GPU.
 - Multi-hop `DU` cần cả câu nối tới thực thể ẩn và thông tin được hỏi về nó. Có thông tin mà thiếu câu nối là `ROI_RAC` (kiểu mhf_017).
 - `ly_do` chép cụm từ trong ngữ cảnh chứa ý chính, để kiểm lại được.
 - Mẫu chấm tay: 40 câu hỏi khác nhau (người chấm không gặp hai ngữ cảnh của cùng một câu).
+
+| Mã | Trạng thái (21/12) |
+|---|---|
+| S1, S2 | Xong, commit `191b592`; khóa cache của judge cũ không đổi (1.380/1.380 câu trả lời kiểm vẫn khớp) |
+| S3 | Xong: 320/320 mục, 64 lô, 70 lượt gọi, 1 lô sai định dạng (gọi lại được), không lô nào có hai ngữ cảnh của cùng câu hỏi. Bản in dev `outputs/phan_tich/analyze_sufficiency_dev_2112.txt`, chỉ để chạy thử |
+| S4 | File chấm mù đã tạo, **chờ Tuấn chấm** `outputs/human_check/da_cham/suff.xlsx`. Đoạn thô chỉ có 7 mục `KHONG_DU` trong cả dev (lấy hết, bù 3 mục `DU`) |
+| S5, S6 | Chưa làm: chờ kappa của S4 (luật 3.3) |
+| S7 | Code và test xong (`scripts/analyze_sufficiency.py`), commit `5a18f1d` trước khi xem kết quả dev |
