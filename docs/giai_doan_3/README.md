@@ -64,7 +64,7 @@ Tỉ lệ ĐÚNG theo độ phủ của ngữ cảnh:
 | Fullg (multi-hop) | 0,15 (66) | 0,33 (63) | **0,71 (51)** |
 | B2g (multi-hop) | – | – | 0,72 (180) |
 
-Khi thông tin còn, CLAIMS trả lời ngang baseline. **Toàn bộ phần kém đến từ mất thông tin.**
+Khi thông tin còn, CLAIMS trả lời ngang baseline. **Toàn bộ phần kém đến từ mất thông tin.** *(Sửa 21/12: kết luận này quá mạnh. Đo bằng nhãn đủ / không đủ ở GĐ5, khi cả hai ngữ cảnh đều đủ Full vẫn kém B2 8,3 điểm; mất thông tin chiếm khoảng 2/3 khoảng cách. Xem `docs/giai_doan_5/README.md`, 12.2.)*
 
 ### 1.6 Đồ thị đã chứa cầu nối mà truy xuất bỏ lỡ
 

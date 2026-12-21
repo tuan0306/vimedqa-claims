@@ -1,6 +1,6 @@
 # Giai đoạn 5: Tóm tắt có mất mát và ngữ cảnh "trông đủ mà không đủ"
 
-**Trạng thái:** ĐỀ XUẤT, CHỜ TUẤN DUYỆT (18/12/2026 khuya, bản 1). Chưa chạy gì của GĐ5; mọi số trong file này là số đã có từ GĐ1–GĐ4.
+**Trạng thái:** ĐÃ DUYỆT 21/12/2026 (Tuấn yêu cầu thực hiện). Đã chạy xong, kết quả ở mục 12; quá trình ở mục 11. Các số ở mục 1–10 là số đã có từ GĐ1–GĐ4.
 
 **Một dòng:** mở rộng khung *sufficient context* (Joren et al., ICLR 2025) sang ngữ cảnh **đã qua tóm tắt** của CLAIMS: đo tóm tắt biến ngữ cảnh đủ thành không đủ bao nhiêu, thiếu theo kiểu nào (mất / rời rạc / sai lệch), và khi không đủ thì bản tóm tắt có kéo câu trả lời xuống **dưới mức không có ngữ cảnh** (B0) không. Không thêm phương pháp, không dựng dữ liệu mới, không cần GPU.
 
@@ -190,3 +190,80 @@ Không cần GPU.
 | `docs/judge.md`: không đổi tiêu chí judge sau khi thấy kết quả | Không đổi judge. Bộ chấm mới có phiên bản riêng, viết trước khi chạy |
 | Quy tắc dự án: cache mọi output LLM, chạy thử trước khi chạy toàn bộ | Cache riêng; dev đóng vai lượt chạy thử |
 | Đề tài: "đồ thị cục bộ + cơ chế tóm tắt nhiều tầng" | Khớp. GĐ5 đo trực tiếp cơ chế tóm tắt nhiều tầng của CLAIMS (bản tóm tắt S8 là ngữ cảnh được chấm), không chuyển trọng tâm sang truy xuất như Ours |
+
+## 11. Tiến độ và quyết định khi thực hiện
+
+**Làm rõ định nghĩa ở 3.2, chốt trong prompt `suff-v1` trước khi chạy bất kỳ dữ liệu nào** (commit `191b592`; kế hoạch bản 1 chưa nói rõ các trường hợp này):
+- Ngữ cảnh có cả ý đúng lẫn câu mâu thuẫn trực tiếp về **chính đối tượng được hỏi**: `KHONG_DU`, `SAI_LECH`. Khớp judge (câu trả lời mâu thuẫn với đáp án mẫu thì không ĐÚNG). Thông tin về đối tượng khác không phải mâu thuẫn.
+- Nhiều loại cùng khớp thì lấy theo thứ tự `SAI_LECH` → `ROI_RAC` → `THIEU`.
+- Multi-hop `DU` cần cả câu nối tới thực thể ẩn và thông tin được hỏi về nó. Có thông tin mà thiếu câu nối là `ROI_RAC` (kiểu mhf_017).
+- `ly_do` chép cụm từ trong ngữ cảnh chứa ý chính, để kiểm lại được.
+- Mẫu chấm tay: 40 câu hỏi khác nhau (người chấm không gặp hai ngữ cảnh của cùng một câu).
+
+| Mã | Trạng thái (21/12) |
+|---|---|
+| S1, S2 | Xong, commit `191b592`; khóa cache của judge cũ không đổi (1.380/1.380 câu trả lời kiểm vẫn khớp) |
+| S3 | Xong: 320/320 mục, 64 lô, 70 lượt gọi, 1 lô sai định dạng (gọi lại được), không lô nào có hai ngữ cảnh của cùng câu hỏi. Bản in dev `outputs/phan_tich/analyze_sufficiency_dev_2112.txt`, chỉ để chạy thử |
+| S4 | Xong, hai vòng (11.1); vòng 2 kappa 0,875. Đoạn thô chỉ có 7 mục `KHONG_DU` trong cả dev (lấy hết, bù 3 mục `DU`) |
+| S5, S6 | Xong: đăng ký trước commit `3d9d0f7`; chạy một lần, 367 lượt gọi qua hai key |
+| S7 | Code và test xong (`scripts/analyze_sufficiency.py`), commit `5a18f1d` trước khi xem kết quả dev; bảng phân rã thêm sau khi xem test (mô tả) |
+
+### 11.1 Vòng chấm tay 1 và `suff-v2` (21/12)
+
+- **Kết quả vòng 1** (Tuấn chấm 40 mục, `python -m scripts.check_sufficiency score v1`): đồng ý 0,775, **kappa 0,514, dưới ngưỡng 0,6** (đoạn thô 0,494, tóm tắt 0,500). 9 mục lệch: 8 mục máy `KHONG_DU` mà người `DU`, 1 mục ngược lại. `suff-v1` quá chặt: bỏ sót câu có sẵn trong ngữ cảnh, và không áp quy tắc nửa danh sách.
+- **Sửa một lần theo luật 3.3.** Tiêu chí giữ nguyên, chỉ đổi cách hỏi: model tách ý chính của đáp án mẫu, chép bằng chứng cho từng ý và cho biết có gắn đúng đối tượng không (multi-hop thêm câu nối, và câu mâu thuẫn nếu có). Nhãn `du`, `loai` do code tính theo luật cố định (`verdict` trong `scripts/run_sufficiency.py`). Lô 3 mục thay cho 5. Đây là lần sửa duy nhất được phép.
+- **Vòng 2:** 40 mục dev mới, không trùng câu hỏi với vòng 1. Dưới 0,6 thì GĐ5 chỉ báo mô tả, không kiểm định.
+- **Chạy lại dev bằng `suff-v2`:** 320/320 mục, 112 lượt gọi, 1 lô sai định dạng (gọi lại được). 707/718 đoạn trích khớp nguyên văn ngữ cảnh, 9 gần đúng, 2 lạ. Trên 40 mục vòng 1: kappa 0,75, chỉ tham khảo vì đã xem các mục này khi sửa. Đoạn thô `KHONG_DU` chỉ có 5/160 trên dev, nên kappa riêng cho đoạn thô không ổn định; ngưỡng áp cho kappa chung như 3.3.
+- **Kết quả vòng 2:** đồng ý 0,950, kappa 0,875, đạt ngưỡng (bản in `outputs/phan_tich/check_sufficiency_v2.txt`). Tuấn xác nhận tự chấm cả hai vòng. Đăng ký trước (S5): `docs/experiment_plan.md`, mục "Đăng ký trước GĐ5".
+## 12. Kết quả xác nhận (21/12, chạy một lần)
+
+Tái lập: `python -m scripts.analyze_sufficiency --set confirm`; bản in `outputs/phan_tich/analyze_sufficiency_confirm_2112.txt`. Chấm đủ 1.040/1.040 mục, không lô nào sai định dạng, 1.837/1.864 đoạn trích khớp nguyên văn. C1–C3 tính lại bằng code độc lập: khớp.
+
+### 12.1 Ba phép so chính (Holm trong nhóm 3)
+
+| Phép so | n | Trước → sau | Δ [CI 95%] | Chỉ trước / chỉ sau | p Holm | Tập sạch |
+|---|---|---|---|---|---|---|
+| **C1** P(đủ) B2 → Full, test | 400 | 0,948 → 0,677 | −0,270 [−0,315, −0,223] | 113/5 | < 0,0001 | −0,256, p Holm < 0,0001 |
+| **C2** ĐÚNG B0 → Full trên S, test | 129 | 0,233 → 0,318 | +0,085 [+0,008, +0,171] | 10/21 | 0,071 | +0,067, p Holm 0,29 |
+| **C3** P(đủ) B2g → Fullg, multi-hop eval | 120 | 0,967 → 0,342 | −0,625 [−0,708, −0,533] | 75/0 | < 0,0001 | (tập sạch chỉ áp cho test) |
+
+- **H1 được xác nhận** ở cả hai tập. Tóm tắt nhiều tầng làm ngữ cảnh thành không đủ ở 113/400 câu một bước và 75/120 câu multi-hop.
+- **H2 bị bác.** Trên các câu tóm tắt không đủ, Full không thấp hơn B0; chênh lệch còn theo chiều ngược lại nhưng không có ý nghĩa (p 0,071). Không viết "Full tốt hơn B0 khi ngữ cảnh không đủ".
+- Hàng áp dụng ở mục 8: "H1 đúng, H2 sai". Tác hại là mất thông tin, không phải kéo xuống dưới mức không có ngữ cảnh.
+
+### 12.2 Mô tả (p chưa hiệu chỉnh)
+
+- **Phân rã khoảng cách** (thêm sau khi xem kết quả test; tổng các phần bằng đúng khoảng cách chung):
+
+  | | Tổng | Nén làm mất (S') | Cả hai đủ | Cả hai không đủ | Chỉ tóm tắt đủ |
+  |---|---|---|---|---|---|
+  | B2 → Full, test | −19,5 điểm | **−12,5** (113 câu) | **−5,5** (266 câu) | −1,2 (16) | −0,2 (5) |
+  | B2g → Fullg, multi-hop eval | −35,0 điểm | **−30,0** (75 câu) | −3,3 (41 câu) | −1,7 (4) | 0 (0) |
+
+- **H3 không đúng như dự đoán.** Khi cả hai ngữ cảnh đều đủ, Full vẫn kém B2: 0,853 → 0,771, Δ −0,083 [−0,143, −0,026], 43/21, p 0,008 (tập sạch −0,085, p 0,008; multi-hop −0,098, 41 câu, p 0,34). Mất thông tin giải thích khoảng 2/3 khoảng cách trên test, không phải toàn bộ. Phần còn lại có thể do tóm tắt làm loãng hoặc thêm chi tiết sai, hoặc do bộ chấm hơi dễ với tóm tắt (cả hai mục lệch ở vòng 2 đều theo chiều này); chưa tách được hai khả năng.
+- **S' riêng:** B0 → Full 0,248 → 0,354 (9/21, p 0,043); cũng trên S', B2 đạt 0,796. Multi-hop S': 0,080 → 0,227 (2/13, p 0,007), B2g 0,707. Bản tóm tắt thiếu vẫn giữ được một phần thông tin.
+- **Đối chứng:** B0 → B2 khi B2 không đủ: 0,143 → 0,429 (21 câu, p 0,07). Ngữ cảnh thô không đủ cũng không gây hại.
+- **H4:** thiếu do tóm tắt chủ yếu là `THIEU`: Full 118/129 (0,91), `ROI_RAC` 8 (0,06), `SAI_LECH` 3 (0,02); Fullg 73/79 và 6. Giả thuyết "rời rạc và sai lệch là đặc trưng của tóm tắt" không được ủng hộ: `SAI_LECH` ở B2 còn chiếm tỉ lệ cao hơn (5/21), dù 4/5 câu đó là lỗi dữ liệu.
+- **Ví dụ sai lệch thật (định tính):** drug_333 (nguồn nói thuốc không ảnh hưởng lái xe, tóm tắt chỉ giữ "có thể gây buồn ngủ") và drug_9595 (nguồn cho phép dùng Dentanalgi khi cho con bú, tóm tắt thêm "không được khuyến nghị"). B2 đúng, Full sai ở cả hai câu. Hiếm nhưng đáng nêu vì liên quan an toàn thuốc.
+
+### 12.3 Quy lỗi trên test (P3)
+
+| Nguồn | B2 (74 câu không ĐÚNG) | Full (152 câu không ĐÚNG) |
+|---|---|---|
+| Lỗi dữ liệu | 40 (54%) | 53 (35%) |
+| Truy xuất không đủ | 3 (4%) | 5 (3%) |
+| Nén: `THIEU` / `ROI_RAC` / `SAI_LECH` | – | 47 (31%) / 4 (3%) / 2 (1%) |
+| Sinh / suy luận (gồm cả lỗi judge) | 31 (42%) | 41 (27%) |
+
+Bất đồng người–judge ở ĐÚNG/không là 5,8% trên câu một bước (R1), nên một phần của hàng cuối là lỗi judge.
+
+### 12.4 Giới hạn
+
+- Phân tích sau khóa trên output đã có; test đã dùng cho các phép so trước.
+- Bộ chấm được một người kiểm trên 40 mục dev (kappa 0,875), chưa kiểm trên test. 3 trong 5 câu "B2 không đủ, Full đủ" là nhiễu của bộ chấm khi đọc bằng chứng (disease_14883, drug_1394, medicine_4349: chấp nhận diễn đạt gần đúng ở tóm tắt); quá ít để đổi C1.
+- 20 mục đoạn thô ở vòng 2 đều `DU`, nên khả năng nhận ra đoạn thô `KHONG_DU` chỉ được kiểm ở vòng 1, với `suff-v1`.
+- C2 chọn câu theo nhãn của bộ chấm; prompt trả lời cho phép dùng hiểu biết riêng khi tài liệu không đủ.
+
+### 12.5 Câu chuyện báo cáo sau GĐ5
+
+Tóm tắt nhiều tầng của CLAIMS làm mất bằng chứng cần để trả lời ở hơn 1/4 câu một bước và gần 2/3 câu multi-hop, dù cùng 5 đoạn đầu vào. Mất mát này chiếm khoảng 2/3 khoảng cách B2–Full trên test và khoảng 6/7 khoảng cách B2g–Fullg. Nó làm mất lợi ích của truy xuất chứ không kéo câu trả lời xuống dưới mức không có ngữ cảnh. Phần thiếu chủ yếu là thông tin bị bỏ hẳn, không phải mất liên kết. S8: PR #29, kết quả trên Drive (`docs/vi_tri_output.md`).

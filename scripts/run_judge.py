@@ -24,6 +24,7 @@ import re
 import sqlite3
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from src.data import load_multihop, read_jsonl, write_jsonl
@@ -49,8 +50,8 @@ class Stop(Exception):
     """Dừng lượt chạy, giữ những gì đã chấm trong cache: hết --max-calls, hết hạn mức ngày, API lỗi liên tục."""
 
 
-def cache_key(question_idx: str, prediction: str) -> str:
-    return hashlib.sha256(f"{question_idx}\n{prediction}\n{JUDGE_VERSION}".encode("utf-8")).hexdigest()
+def cache_key(question_idx: str, prediction: str, version: str = JUDGE_VERSION) -> str:
+    return hashlib.sha256(f"{question_idx}\n{prediction}\n{version}".encode("utf-8")).hexdigest()
 
 
 def make_batches(items: list[dict], batch_size: int) -> list[list[dict]]:
@@ -76,29 +77,34 @@ def make_batches(items: list[dict], batch_size: int) -> list[list[dict]]:
     return batches
 
 
-def parse_output(raw: str | None, n: int, multihop: bool) -> list[dict] | None:
-    """Kết quả theo thứ tự id 1..n, hoặc None nếu sai định dạng (không phải mảng JSON, thiếu/trùng id, nhãn lạ)."""
+def parse_rows(raw: str | None, n: int, read: Callable[[dict], dict | None]) -> list[dict] | None:
+    """Kết quả theo thứ tự id 1..n, mỗi mục qua `read` (None nếu mục sai); None nếu sai định dạng (không phải mảng JSON,
+    thiếu/trùng id, mục sai)."""
     try:
         data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip()))
     except ValueError:
         return None
     if not isinstance(data, list) or len(data) != n:
         return None
-    fields = ("thuc_the", "noi_dung") if multihop else ("nhan",)
     out: dict[str, dict] = {}
     for d in data:
-        if not isinstance(d, dict) or not isinstance(d.get("ly_do"), str):
+        r = read(d) if isinstance(d, dict) else None
+        if r is None or str(d.get("id")) in out:
             return None
-        i = str(d.get("id"))
-        if multihop:
-            ok = d.get("thuc_the") in ENTITY_VALUES and d.get("noi_dung") in JUDGE_LABELS
-        else:
-            ok = d.get("nhan") in JUDGE_LABELS
-        if not ok or i in out:
-            return None
-        out[i] = {"ly_do": d["ly_do"], **{f: d[f] for f in fields}}
+        out[str(d.get("id"))] = r
     ids = [str(k) for k in range(1, n + 1)]
     return [out[i] for i in ids] if set(out) == set(ids) else None
+
+
+def parse_output(raw: str | None, n: int, multihop: bool) -> list[dict] | None:
+    """parse_rows với các trường của judge; nhãn lạ hoặc thiếu ly_do là sai định dạng."""
+    fields = {"thuc_the": ENTITY_VALUES, "noi_dung": JUDGE_LABELS} if multihop else {"nhan": JUDGE_LABELS}
+
+    def read(d: dict) -> dict | None:
+        ok = isinstance(d.get("ly_do"), str) and all(d.get(f) in allowed for f, allowed in fields.items())
+        return {"ly_do": d["ly_do"], **{f: d[f] for f in fields}} if ok else None
+
+    return parse_rows(raw, n, read)
 
 
 def final(result: dict, multihop: bool) -> dict:
@@ -109,6 +115,20 @@ def final(result: dict, multihop: bool) -> dict:
     return {"ly_do": result["ly_do"], "label": result["nhan"]}
 
 
+@dataclass(frozen=True)
+class Task:
+    """Một nhiệm vụ chấm bằng judge_items. Mặc định là judge câu trả lời; GĐ5 chấm ngữ cảnh (scripts/run_sufficiency.py)."""
+
+    version: str
+    prompt: Callable[..., str]  # (items, multihop) -> prompt
+    parse: Callable[[str | None, int, bool], list[dict] | None]
+    final: Callable[[dict, bool], dict]
+    empty: dict  # kết quả cho văn bản rỗng, không gọi API
+
+
+JUDGE = Task(JUDGE_VERSION, judge_prompt, parse_output, final, EMPTY)
+
+
 def judge_items(
     items: list[dict],
     call: Callable[[str], str],
@@ -116,6 +136,7 @@ def judge_items(
     max_calls: int,
     cache_path: str | Path,
     model: str = "",
+    task: Task = JUDGE,
 ) -> dict[str, dict]:
     """Chấm các câu chưa có trong cache. items: question_idx, question, reference, prediction (+ hidden_entity nếu
     multi-hop). Trả về {cache_key: {label, ly_do, (thuc_the, noi_dung)}} cho mọi câu đã có nhãn; câu chưa chấm được
@@ -127,11 +148,11 @@ def judge_items(
         "CREATE TABLE IF NOT EXISTS judge (key TEXT PRIMARY KEY, question_idx TEXT, judge_version TEXT, model TEXT, "
         "result TEXT, raw TEXT, batch_n INTEGER)"
     )
-    cached = {k: json.loads(r) for k, r in db.execute("SELECT key, result FROM judge WHERE judge_version = ?", (JUDGE_VERSION,))}
+    cached = {k: json.loads(r) for k, r in db.execute("SELECT key, result FROM judge WHERE judge_version = ?", (task.version,))}
 
     keyed = {}  # câu trả lời trùng (khác cấu hình) chỉ chấm một lần
     for it in items:
-        k = cache_key(it["question_idx"], it["prediction"])
+        k = cache_key(it["question_idx"], it["prediction"], task.version)
         if it["prediction"].strip() and k not in cached:
             keyed.setdefault(k, it | {"_key": k})
     pending = list(keyed.values())
@@ -157,13 +178,13 @@ def judge_items(
 
     def try_once(batch: list[dict]) -> bool:
         mh = "hidden_entity" in batch[0]
-        raw = ask(judge_prompt(batch, multihop=mh))
-        parsed = parse_output(raw, len(batch), mh)
+        raw = ask(task.prompt(batch, multihop=mh))
+        parsed = task.parse(raw, len(batch), mh)
         if parsed is None:
             log.warning("Output sai định dạng (lô %d câu): %r", len(batch), (raw or "")[:300])
             return False
         rows = [
-            (it["_key"], it["question_idx"], JUDGE_VERSION, model, json.dumps(r, ensure_ascii=False), raw, len(batch))
+            (it["_key"], it["question_idx"], task.version, model, json.dumps(r, ensure_ascii=False), raw, len(batch))
             for it, r in zip(batch, parsed)
         ]
         with db:
@@ -187,12 +208,12 @@ def judge_items(
 
     out = {}
     for it in items:
-        k = cache_key(it["question_idx"], it["prediction"])
+        k = cache_key(it["question_idx"], it["prediction"], task.version)
         mh = "hidden_entity" in it
         if not it["prediction"].strip():
-            out[k] = final(EMPTY, mh)  # rỗng: SAI, không gọi judge
+            out[k] = task.final(task.empty, mh)  # rỗng: SAI, không gọi judge
         elif k in cached:
-            out[k] = final(cached[k], mh)
+            out[k] = task.final(cached[k], mh)
     return out
 
 
