@@ -10,7 +10,7 @@ Vòng v2 bỏ các câu hỏi đã có ở vòng v1 (README 3.3: chấm lại 40
 Mỗi loại ngữ cảnh (đoạn thô, tóm tắt) 20 mục: 10 KHONG_DU + 10 DU theo bộ chấm, thiếu thì bù ô kia. Mỗi câu hỏi chỉ xuất
 hiện một lần, để người chấm không so hai ngữ cảnh của cùng một câu.
 
-Vòng test (docs/giai_doan_6/README.md, mục 11): B2, A1, A2, Full mỗi cấu hình 5 KHONG_DU + 5 DU; bỏ câu đã nêu trong tài
+Vòng test (docs/giai_doan_7/README.md, mục 11): B2, A1, A2, Full mỗi cấu hình 5 KHONG_DU + 5 DU; bỏ câu đã nêu trong tài
 liệu GĐ5, GĐ6 vì người chấm có thể đã đọc nhãn.
 
 Vòng lost (mục 12): chỉ ngữ cảnh Full, 40 câu bộ chấm nói đoạn thô đủ mà tóm tắt không đủ + 12 câu cả hai đều đủ.
@@ -38,7 +38,7 @@ PER_CELL = 10
 THRESHOLD = 0.6
 KINDS = ("đoạn thô", "tóm tắt")
 TEST_KINDS = ("B2", "A1", "A2", "Full")
-DOCS = [Path(f"docs/giai_doan_{i}/README.md") for i in (5, 6)]
+DOCS = [Path(f"docs/giai_doan_{i}/README.md") for i in (5, 7)]  # dàn ý báo cáo (gồm W3, W3b) chuyển từ giai_doan_6 sang giai_doan_7 ngày 24/12
 
 
 def pick(rows: list[dict], rng: random.Random, kinds: tuple = KINDS, per_cell: int = PER_CELL,

@@ -103,7 +103,7 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 - Chi tiết cần làm đúng: gộp thực thể trùng bằng clustering UPGMA (ngưỡng cosine 0.8, thực thể có hơn 50% ký tự là số thì không gộp); cạnh vô hướng, cho phép nhiều cạnh giữa hai nút; lấy top-10 claim, loại claim là láng giềng 1-hop của claim xếp hạng cao hơn; nén bằng KMeans khi ngữ cảnh vượt 2k token; khi tách triple lỗi thì thử lại → tách 2 thực thể → spaCy.
 - Bài báo chạy tuần tự mất trung bình 285 giây/câu (Table 8); 400 câu sẽ mất khoảng 32 giờ. Vì vậy bắt buộc batch lời gọi của nhiều câu hỏi cùng lúc bằng vLLM.
 
-**Lịch tổng** (nhóm 4 người, hạn nộp 31/12/2026)
+**Lịch tổng** (nhóm 4 người, hạn nộp ban đầu 31/12/2026, dời sang 07/01/2027; lịch mới từ 24/12: `docs/giai_doan_6/README.md` mục 9)
 
 | Thời gian | Giai đoạn | Xong khi |
 |---|---|---|
