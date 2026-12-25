@@ -148,6 +148,8 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 - A1g, A1cutg, TreeCutg, LayerCutg, A2g, B2gcut trên eval 120; B2g và Fullg đã có. Riêng A2g phải gọi LLM tóm tắt. Claim và đồ thị lấy từ `outputs/graphs/Fullg_multihop.jsonl`.
 - Chỉ **mô tả**: tập này đã phân tích nhiều. Báo riêng theo loại câu do người gắn ở H1.
 
+**Giới hạn về độ dài (25/12):** ở khối này L theo Fullg, không theo A2g, vì A2g sinh sau (3.1). Không ngữ cảnh cắt ngắn nào dài hơn Fullg, nhưng B2gcut dài hơn A2g ở 59/120 câu (LayerCutg 43/120). Vì vậy không gọi LayerCutg → A2g là "cùng độ dài" trên multi-hop.
+
 ### 4.3 Khối V: ViHERMES
 
 - **Dữ liệu:** Nguyen et al., ACIIDS 2026, repo `ura-hcmut/ViHERMES`; 1.561 câu, 998 đoạn. License của repo là MIT (README ghi cho code); phần dữ liệu không ghi riêng nên chỉ trích dẫn và dẫn link, không phát tán lại.
