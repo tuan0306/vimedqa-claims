@@ -139,6 +139,8 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 - **Đi lại toàn bộ pipeline:** truy xuất, S1–S9, rồi khối K. Kiểm R@5 mức bài; lệch hơn 5 điểm so với test cũ thì tìm lỗi trước khi sinh câu trả lời.
 - **Chỉ báo tập đủ.** Không gắn cờ lỗi dữ liệu cho tập này.
 
+- **Cổng truy xuất (25/12, đạt):** R@5 theo bài của 200 câu mới 97,5, test cũ 97,2; Hit@5 theo đoạn 96,5 so với 94,8.
+
 ### 4.2 Khối G: multi-hop đủ đoạn hai bài
 
 - A1g, A1cutg, TreeCutg, LayerCutg, A2g, B2gcut trên eval 120; B2g và Fullg đã có. Riêng A2g phải gọi LLM tóm tắt. Claim và đồ thị lấy từ `outputs/graphs/Fullg_multihop.jsonl`.
