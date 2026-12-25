@@ -1,6 +1,6 @@
 # Giai đoạn 6: Thực nghiệm bổ sung trước khi viết báo cáo
 
-**Trạng thái:** bản 2, Tuấn duyệt 24/12/2026. Chưa chạy gì của giai đoạn này.
+**Trạng thái (tối 25/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. Khối K và F **xong**, kết quả ở 5.2. Khối G: có đúng/sai, chưa có đủ/không đủ. Khối V: đã sinh câu trả lời, chưa chấm. Khối M: đang chạy trên Kaggle. Tiến độ từng việc ở mục 10.
 **Hạn:** khóa thực nghiệm trưa 31/12/2026. Viết báo cáo là Giai đoạn 7 (`docs/giai_doan_7/README.md`, 31/12 – 06/01). Hạn nộp mới 07/01/2027.
 
 **Đọc nhanh:** mục 1 (vì sao), mục 3 (chuỗi so sánh), mục 5 (phép so đặt trước), mục 9 (lịch), mục 10 (danh sách việc), mục 12 (đối chiếu yêu cầu giảng viên).
@@ -271,6 +271,7 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_k600_2512.txt`. B2 và Full 
 
 - GPU suy từ log `report_test_k5.json` của lượt test 400; model Llama có thể chậm hơn.
 - Gemini: lô 10 cho judge, lô 3 cho bộ chấm. Với 450 lượt mỗi ngày, một key mất khoảng 5,5 ngày (**không kịp** nếu bắt đầu 26/12), hai key như ở GĐ5 mất khoảng 2,8 ngày. Vậy cần cả hai key; nếu chỉ có một thì bỏ khối M và V. **Đây là đường găng**, không phải GPU.
+- **Cập nhật 25/12:** có thêm key thứ ba, nên không phải bỏ khối nào. Còn lại khoảng 870 lượt nếu không phải gọi lại: G 240 (đủ/không đủ), V 64 + 216, M 80 + 268.
 
 ---
 
@@ -309,6 +310,7 @@ Gom vào `scripts/analyze_robustness.py`, để không số nào trong báo cáo
 | 28/12 | Chạy V, M | H2 xong; H3 |
 | 29/12 | Chấm hết phần còn lại | H3, H4 |
 | 30/12 | T8: phân tích, tính lại số chính bằng code độc lập | H4 xong |
+| 25/12 (thực tế) | T1–T5, khóa code, notebook 09, 10, 11 xong; 12 đang chạy; chấm xong K, F và đúng/sai của G. **Nhanh hơn lịch khoảng ba ngày** | H1, H2, phiếu nút gộp xong; H3 đã có phiếu |
 | 31/12 | Trưa: **khóa**. Sửa dàn ý GĐ7 theo bảng 5.1; đưa output lên Drive | Tuấn duyệt dàn ý mới |
 
 Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01, đóng gói và nộp 06/01; 07/01 để dự phòng.
@@ -330,6 +332,17 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 | T7b | Độ đo tự động (ROUGE-L, BLEU-4, BERTScore) cho cấu hình mới và tập `fresh`, `vihermes` | `scripts/run_metrics.py` (regex tên tập), notebook 08 | `metrics.csv` có đủ dòng mới |
 | T8 | Phép so mục 5 | `scripts/analyze_gd6.py`, test | Số khớp bản tính độc lập |
 | T9 | Ghi kết quả, vị trí output, Drive | file này, `docs/vi_tri_output.md` | Mọi file có dòng vị trí |
+
+**Tiến độ (tối 25/12):**
+
+| Mã | Tình trạng |
+|---|---|
+| T0–T5 | Xong. T2: vế "giữ cùng độ dài" đã bỏ khỏi câu nêu tính mới |
+| T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, đang chạy |
+| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2 đã chấm; H3 chờ người chấm; H4 chờ nhãn khối V |
+| T7b | ROUGE-L, BLEU-4 xong cho K, F, G, V. BERTScore và khối M: chưa |
+| T8 | K1–K4, F1, F2 đã tính và khớp bản độc lập. V, M chờ nhãn |
+| T9 | Kết quả K, F ở 5.2; sổ vị trí cập nhật tới tối 25/12. Chưa đưa lên Drive |
 
 **Ba phép kiểm bắt buộc của T3:** (1) A1 dựng từ file đồ thị trùng ngữ cảnh A1 đã lưu ở mọi câu test; (2) bốn cấu hình mới không dài hơn L ở câu nào; (3) mọi claim của TreeCut và LayerCut nằm trong cây.
 

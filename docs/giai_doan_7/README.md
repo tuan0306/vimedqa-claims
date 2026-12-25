@@ -4,6 +4,18 @@
 
 **Cập nhật 24/12:** dàn ý này chuyển từ Giai đoạn 6 sang Giai đoạn 7. Số liệu và câu kết luận bên dưới là bản trước thực nghiệm bổ sung; phải đối chiếu lại với bảng 5.1 của `docs/giai_doan_6/README.md` trước khi viết. Các chữ "GĐ6" bên dưới chỉ đợt 21/12.
 
+**Chỗ đã lỗi thời sau khối K và F của GĐ6 (25/12).** Bảng này thắng nội dung bên dưới. Dàn ý được viết lại một lần khi khối V và M có đủ nhãn.
+
+| Chỗ trong dàn ý | Đang viết | Phải đổi thành (nguồn: GĐ6, 5.2) |
+|---|---|---|
+| 1.1; 1.4 bước 3; bảng "Không viết" ở mục 2; L16; 6.3; bảng ở mục 10 | Bằng chứng rơi ở **hai** chỗ: tách claim, và "chọn gốc + tóm tắt" | Bằng chứng hao dần. Chặng A1 → A2 (−14,0 trên test) nay tách thành: rút ngắn −5,2, đồ thị chọn −1,8, xếp theo tầng −3,5, viết lại −3,5. Trên 600 câu, trong ba bước được kiểm định (K1–K3) chỉ **rút ngắn** có ý nghĩa (−5,3; p Holm 0,0005) |
+| Đoạn sau L17: "Nhóm không tách được hai phần này" | Chưa tách được chọn và tóm tắt | Đã tách: K2 (đồ thị chọn) p Holm 0,19 và K3 (viết lại) p Holm 0,16, đều không có ý nghĩa |
+| Mọi câu quy lỗi cho việc LLM tóm tắt, viết lại | "Tóm tắt làm mất bằng chứng" | Nói "pipeline tóm tắt" làm mất bằng chứng. Riêng thao tác viết lại: P(đủ) −3,3 không có ý nghĩa; ĐÚNG −6,3 (p 0,0018) chỉ là mô tả. Báo cả hai |
+| 1.4 bước 1; 6.1; Bảng 1 | Chỉ có B2 so với Full trên test 400 | Thêm B2cut: ở cùng giới hạn độ dài, đoạn thô cắt ngắn 0,822 so với Full 0,615 (600 câu, K4). Đây là câu kết chính. Thêm 200 câu mới: 0,885 → 0,605 |
+| L12 | Loại trừ "do ngắn" bằng độ phủ từ vựng trên val | Thay bằng K4, có kiểm định và câu mới |
+| Hướng phát triển: "dùng đồ thị để tìm claim" | Suy từ L6, L7, L16 | Chưa có bằng chứng đồ thị chọn tốt hơn danh sách xếp hạng (K2). Giữ như câu hỏi mở |
+| Số B2 trên test | 0,815 | 0,815 là bản chính thức; khi so với cấu hình GĐ6 thì dùng bản sinh lại 0,810 (GĐ6, 3.4). Ghi rõ dùng bản nào |
+
 **Đọc nhanh:** mục 1 (hướng đi), mục 4 (dàn ý từng phần), mục 7 (việc cần làm trước khi viết).
 
 ---

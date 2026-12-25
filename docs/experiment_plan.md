@@ -112,8 +112,9 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
 | 11/12 – 21/12 | GĐ2: cài CLAIMS (A1, A2, Full), chỉnh trên val. Plan chi tiết và chia việc (14/12): `docs/giai_doan_2/README.md` | Full chạy được trên val 100 |
 | 14/12 – 23/12 | Chạy toàn bộ trên test 400 + multi-hop | Đủ output mọi cấu hình |
 | 18/12 – 27/12 | GĐ3 (Tuấn): phân tích lỗi → phương pháp cải tiến CLAIMS-Hop, chọn trên dev, đánh giá một lần trên test 400 + multi-hop eval 120. Plan chi tiết (18/12): `docs/giai_doan_3/README.md` | Đủ bảng và ví dụ cho báo cáo |
-| 24/12 – 30/12 | Viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive | Bản báo cáo hoàn chỉnh |
-| 31/12 | Dự phòng, nộp | |
+| 24/12 – 31/12 trưa | GĐ6: thực nghiệm bổ sung (`docs/giai_doan_6/README.md`) | Khóa thực nghiệm, dàn ý sửa theo kết quả |
+| 31/12 – 06/01/2027 | GĐ7: viết báo cáo (template ACL), đóng gói code, dữ liệu lên Google Drive (`docs/giai_doan_7/README.md`) | Bản báo cáo hoàn chỉnh |
+| 07/01/2027 | Dự phòng, hạn nộp | |
 
 - **Quota GPU:** mỗi thành viên có quota Kaggle riêng. Chia các lần chạy cho nhiều tài khoản (ví dụ mỗi người chạy một vài cấu hình). Để kết quả giống nhau giữa các tài khoản: ghim cùng phiên bản vLLM và model, chia sẻ cache và file đoạn đã truy xuất qua một Kaggle Dataset chung.
 - Lịch dồn khá sát. HyDE đã cắt 09/12. Nếu trễ, cắt theo thứ tự: **R → A1 → ablation T** (giữ cấu hình T mặc định). **Không cắt A2**: A2 (tóm tắt phẳng) so với Full là ablation duy nhất kiểm phần *multi-level* trong tên đề tài.
@@ -245,3 +246,4 @@ Hướng chính là **tiếng Việt, miền y khoa**, để được cộng đi
   6. **Bộ chấm:** vòng 1 (`suff-v1`) kappa 0,514, dưới ngưỡng 0,6, sửa một lần thành `suff-v2`; vòng 2, 40 mục mới: đồng ý 0,950, **kappa 0,875** (tóm tắt 0,800; đoạn thô 20/20, nhưng cả 20 mục đều `DU`). Hai mục lệch đều là tóm tắt, máy `DU` mà người chấm `KHONG_DU`.
   7. **Người chấm:** Tuấn chấm cả hai vòng (Tuấn xác nhận 21/12, trong lúc lượt test đang chạy, trước khi có bất kỳ kết quả test nào). Lúc commit đăng ký trước, điều kiện này còn để mở vì file chấm được lưu bằng openpyxl. Một người chấm, không mù loại ngữ cảnh.
 - **Kết quả GĐ5 (chạy một lần, 21/12; chi tiết và giới hạn: `docs/giai_doan_5/README.md`, mục 12).** C1 P(đủ) B2 → Full, test: 0,948 → 0,677, Δ −0,270 [−0,315, −0,223], 113/5, p Holm < 0,0001. C2 ĐÚNG B0 → Full trên 129 câu ngữ cảnh Full không đủ: 0,233 → 0,318, Δ +0,085 [+0,008, +0,171], 10/21, p Holm 0,071. C3 P(đủ) B2g → Fullg, multi-hop eval: 0,967 → 0,342, Δ −0,625 [−0,708, −0,533], 75/0, p Holm < 0,0001. **H1 xác nhận, H2 bị bác.** Mô tả: nén làm mất thông tin góp 12,5 trong 19,5 điểm khoảng cách B2–Full; khi cả hai ngữ cảnh đều đủ, Full vẫn kém 8,3 điểm (p 0,008, chưa hiệu chỉnh), nên câu "toàn bộ phần kém đến từ mất thông tin" ở GĐ3 đã được đính chính.
+- **Kết quả GĐ6, khối K và F (25/12; bảng và cách đọc: `docs/giai_doan_6/README.md`, 5.2).** Đăng ký trước ở mục 5 của file đó, code khóa `ec0e63fe6e`. Gộp 600 câu (400 test + 200 mới): K1 P(đủ) A1 → A1cut −5,3 điểm, p Holm 0,0005; K2 A1cut → TreeCut −1,5, p Holm 0,19; K3 LayerCut → A2 −3,3, p Holm 0,16; K4 ĐÚNG Full → B2cut +20,7, p Holm < 0,0001. Trên 200 câu mới, B2 → Full: ĐÚNG −28,0 (F1), P(đủ) −29,0 (F2), cả hai p Holm < 0,0001. **Kết quả chính lặp lại; không được quy lỗi chính cho việc LLM viết lại.** Khối G, V, M chưa đủ nhãn.
