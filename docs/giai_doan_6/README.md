@@ -1,6 +1,6 @@
 # Giai đoạn 6: Thực nghiệm bổ sung trước khi viết báo cáo
 
-**Trạng thái (tối 25/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. Khối K và F **xong**, kết quả ở 5.2. Khối G: có đúng/sai, chưa có đủ/không đủ. Khối V: đã sinh câu trả lời, chưa chấm. Khối M: đang chạy trên Kaggle. Tiến độ từng việc ở mục 10.
+**Trạng thái (tối 25/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. Khối K và F **xong**, kết quả ở 5.2. Khối G: có đúng/sai, chưa có đủ/không đủ. Khối V và M: đã sinh câu trả lời và kiểm xong, chưa chấm đủ. Hạn mức Gemini ngày 25/12 đã hết, chấm tiếp từ 15:00 ngày 26/12. Tiến độ từng việc ở mục 10.
 **Hạn:** khóa thực nghiệm trưa 31/12/2026. Viết báo cáo là Giai đoạn 7 (`docs/giai_doan_7/README.md`, 31/12 – 06/01). Hạn nộp mới 07/01/2027.
 
 **Đọc nhanh:** mục 1 (vì sao), mục 3 (chuỗi so sánh), mục 5 (phép so đặt trước), mục 9 (lịch), mục 10 (danh sách việc), mục 12 (đối chiếu yêu cầu giảng viên).
@@ -167,6 +167,9 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 - **Trượt cổng:** thử `aisingapore/Llama-SEA-LION-v3-8B-IT` (có hỗ trợ tiếng Việt; không có bản AWQ chính thức nên phải chạy fp16 trên cả hai T4). Trượt nữa thì bỏ khối M và ghi vào Limitations.
 - **Kết quả cổng (25/12, đạt cả bốn):** (a) 20/20; (b) 100/100 đoạn; (c) 0,4%; (d) 15/20. Dùng Llama, không cần SEA-LION. **Lưu ý khi diễn giải:** Llama tách 21,4 claim mỗi đoạn, 22/100 lời gọi tách claim và 62/100 lời gọi bổ sung bị cắt ở giới hạn token. Giữ nguyên prompt và giới hạn, không chỉnh theo model.
 - **Chạy trên 200 câu mới:** model thứ hai làm **mọi** bước LLM. Cấu hình B2, B2cut, TreeCut, Full. L tính theo Full, không sinh A2.
+- **Lượt chính (25/12, đã kiểm, chưa có nhãn):** 4 × 200 câu, đủ câu, không rỗng, không vượt L. Hai điều phải nói khi đọc M1, M2:
+  - **Tách claim bị cắt nhiều nhưng không thấy phủ kém đi:** 145/986 lượt tách và 494/986 lượt bổ sung chạm giới hạn token (Qwen: 2 và 0). Code chỉ bỏ claim cuối viết dở. Đo bằng độ phủ từ vựng: claim của Llama phủ 0,851 số từ của đoạn (Qwen 0,746); riêng 145 đoạn bị cắt là 0,795 so với 0,697; phủ đáp án 0,967 so với 0,942 (đoạn thô 0,970). Vì vậy không giải thích Full của Llama thua bằng việc bị cắt. Đây là độ phủ từ vựng, không phải nhãn đủ.
+  - **Ngữ cảnh Full của Llama dài hơn:** trung vị 3.374 ký tự (B2 4.318). L vì thế lớn hơn ở Qwen, nên B2cut và TreeCut của hai model không so trực tiếp với nhau; chỉ so trong cùng một model.
 - **Bẫy:** `run_claims` gộp claim theo `chunk_id`, nên phải dùng `--out-dir` và `--cache` riêng, nếu không claim của hai model sẽ trộn vào nhau.
 
 ### 4.5 Khối H: người chấm
@@ -310,7 +313,7 @@ Gom vào `scripts/analyze_robustness.py`, để không số nào trong báo cáo
 | 28/12 | Chạy V, M | H2 xong; H3 |
 | 29/12 | Chấm hết phần còn lại | H3, H4 |
 | 30/12 | T8: phân tích, tính lại số chính bằng code độc lập | H4 xong |
-| 25/12 (thực tế) | T1–T5, khóa code, notebook 09, 10, 11 xong; 12 đang chạy; chấm xong K, F và đúng/sai của G. **Nhanh hơn lịch khoảng ba ngày** | H1, H2, phiếu nút gộp xong; H3 đã có phiếu |
+| 25/12 (thực tế) | T1–T5, khóa code, notebook 09, 10, 11, 12 xong; chấm xong K, F và đúng/sai của G. **Nhanh hơn lịch khoảng ba ngày** | H1, H2, phiếu nút gộp xong; H3 đã có phiếu |
 | 31/12 | Trưa: **khóa**. Sửa dàn ý GĐ7 theo bảng 5.1; đưa output lên Drive | Tuấn duyệt dàn ý mới |
 
 Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01, đóng gói và nộp 06/01; 07/01 để dự phòng.
@@ -338,9 +341,9 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 | Mã | Tình trạng |
 |---|---|
 | T0–T5 | Xong. T2: vế "giữ cùng độ dài" đã bỏ khỏi câu nêu tính mới |
-| T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, đang chạy |
+| T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, xong và đã kiểm |
 | T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2 đã chấm; H3 chờ người chấm; H4 chờ nhãn khối V |
-| T7b | ROUGE-L, BLEU-4 xong cho K, F, G, V. BERTScore và khối M: chưa |
+| T7b | ROUGE-L, BLEU-4 và BERTScore xong cho K, F, G, V, M; `metrics.csv` đủ 81 dòng |
 | T8 | K1–K4, F1, F2 đã tính và khớp bản độc lập. V, M chờ nhãn |
 | T9 | Kết quả K, F ở 5.2; sổ vị trí cập nhật tới tối 25/12. Chưa đưa lên Drive |
 
