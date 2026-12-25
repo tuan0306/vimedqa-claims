@@ -180,7 +180,7 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 
 ## 5. Đăng ký trước
 
-**Commit khóa code và prompt:** _điền trước khi chạy test_.
+**Commit khóa code và prompt:** `ec0e63fe6e` (25/12/2026, trước khi chạy test, 200 câu mới và ViHERMES).
 Kiểm định McNemar chính xác, hai phía; CI bootstrap ghép cặp 95%; Holm trong từng nhóm.
 
 | Nhóm | Phép so | Tập | Giả thuyết |
