@@ -13,6 +13,10 @@ ANSWER_MAX_TOKENS = 256  # đáp án mẫu trung vị 97 ký tự; 1–3 câu ti
 _ANSWER_RULES = """Yêu cầu:
 - Trả lời ngắn gọn trong 1–3 câu, đi thẳng vào nội dung được hỏi.
 - Không thêm lời khuyên chung chung (như đi khám bác sĩ) nếu câu hỏi không hỏi."""
+# ViHERMES (GĐ6 4.3): câu hỏi gồm nhiều ý từ nhiều văn bản, nên bỏ giới hạn 1–3 câu; mọi cấu hình của tập này dùng chung
+FULL_ANSWER_MAX_TOKENS = 512
+_FULL_ANSWER_RULES = _ANSWER_RULES.replace("- Trả lời ngắn gọn trong 1–3 câu, đi thẳng vào nội dung được hỏi.",
+                                           "- Trả lời đủ từng ý được hỏi, đi thẳng vào nội dung được hỏi.")
 
 _ANSWER_WITH_CONTEXT = """Dựa vào các tài liệu dưới đây, trả lời câu hỏi y khoa bằng tiếng Việt.
 
@@ -41,11 +45,12 @@ def format_context(passages: list[str]) -> str:
     return "\n\n".join(f"[{i}] {p.strip()}" for i, p in enumerate(passages, 1))
 
 
-def answer_prompt(question: str, context: str | None) -> str:
-    """Prompt trả lời dùng chung. context=None (B0) thì không có phần tài liệu."""
+def answer_prompt(question: str, context: str | None, full: bool = False) -> str:
+    """Prompt trả lời dùng chung. context=None (B0) thì không có phần tài liệu. full=True: bản của ViHERMES."""
+    rules = _FULL_ANSWER_RULES if full else _ANSWER_RULES
     if context is None:
-        return _ANSWER_NO_CONTEXT.format(question=question.strip(), rules=_ANSWER_RULES)
-    return _ANSWER_WITH_CONTEXT.format(context=context, question=question.strip(), rules=_ANSWER_RULES)
+        return _ANSWER_NO_CONTEXT.format(question=question.strip(), rules=rules)
+    return _ANSWER_WITH_CONTEXT.format(context=context, question=question.strip(), rules=rules)
 
 
 # --- LLM-judge (Gemini 3.5 Flash-Lite). Tiêu chí và lý do: docs/judge.md. Đổi bất kỳ chữ nào dưới đây thì tăng

@@ -21,13 +21,12 @@ from pathlib import Path
 
 import numpy as np
 
-from src.data import load_multihop, read_jsonl, write_jsonl
+from src.data import QUESTION_FILES, load_split, read_jsonl, write_jsonl
 from src.retrieval import BM25, dense_search, rrf, tokenize
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
 
-SPLITS = {"val": "val_100.jsonl", "test": "test_400.jsonl"}
 EMB_MODEL = "BAAI/bge-m3"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 
@@ -60,8 +59,8 @@ def encode_chunks(model, texts: list[str], index_dir: Path, chunk_ids: list[str]
 def main() -> None:
     p = argparse.ArgumentParser(description="Bước 3: truy xuất.")
     p.add_argument("--data-dir", type=Path, default=Path("data"))
-    p.add_argument("--splits", nargs="+", choices=[*SPLITS, "multihop"], default=list(SPLITS),
-                   help="Tập câu hỏi cần truy xuất (multihop: data/multihop_final.jsonl).")
+    p.add_argument("--splits", nargs="+", choices=[s for s in QUESTION_FILES if s != "vihermes"], default=["val", "test"],
+                   help="Tập câu hỏi cần truy xuất (ViHERMES không đo truy xuất: scripts/prepare_vihermes.py).")
     p.add_argument("--bm25-only", action="store_true", help="Chỉ chạy BM25 (local, không cần GPU).")
     p.add_argument("--top-each", type=int, default=20, help="Số đoạn lấy từ mỗi nguồn và số đoạn đưa vào rerank.")
     p.add_argument("--keep", type=int, default=5, help="Số đoạn giữ lại sau rerank.")
@@ -73,8 +72,7 @@ def main() -> None:
     chunk_ids = [c["chunk_id"] for c in chunks]
     texts = [c["text"] for c in chunks]
     text_of = dict(zip(chunk_ids, texts))
-    splits = {n: load_multihop(args.data_dir) if n == "multihop" else read_jsonl(args.data_dir / SPLITS[n])
-              for n in args.splits}
+    splits = {n: load_split(args.data_dir, n) for n in args.splits}
     runs_dir = args.data_dir / "runs"
     log.info("Kho %d đoạn; %s", len(chunks), {n: len(q) for n, q in splits.items()})
 

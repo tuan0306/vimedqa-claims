@@ -56,7 +56,7 @@ def test_run_baseline_end_to_end_with_fake_llm(tmp_path, monkeypatch):
         return [("  Trả lời.  ", 10, 2) for _ in convs]
 
     real_llm = run_baseline.LLM
-    monkeypatch.setattr(run_baseline, "LLM", lambda **kw: real_llm(backend=fake_backend, **kw))
+    monkeypatch.setattr(run_baseline, "LLM", lambda *a, **kw: real_llm(*a, backend=fake_backend, **kw))
     argv = ["run_baseline", "--data-dir", str(data), "--out-dir", str(tmp_path / "out"),
             "--cache", str(tmp_path / "c.sqlite"), "--configs", "B0", "B2"]
     monkeypatch.setattr(sys, "argv", argv)

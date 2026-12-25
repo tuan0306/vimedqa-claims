@@ -21,7 +21,7 @@ from src.data import read_jsonl
 from src.evaluate import bertscore_f1, bleu, bootstrap_ci, rouge_l
 
 OUT = Path("outputs")
-NAME = re.compile(r"^(?P<config>.+)_(?P<split>val|test|multihop)(?P<subset>_dev|_eval)?\.jsonl$")
+NAME = re.compile(r"^(?P<config>.+)_(?P<split>val|test|multihop|fresh|vihermes)(?P<subset>_dev|_eval)?\.jsonl$")
 COLUMNS = ["split", "config", "n", "judge_dung", "judge_lo", "judge_hi", "judge_dung_motphan", "judge_missing",
            "rouge_l", "rouge_lo", "rouge_hi", "bleu4", "bertscore_f1", "pred_chars"]
 

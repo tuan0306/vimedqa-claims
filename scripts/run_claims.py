@@ -79,14 +79,13 @@ from src.claims.pipeline import (
     trial_summaries,
 )
 from src.baselines import select_passages
-from src.data import load_multihop, read_jsonl, write_jsonl
-from src.llm import CJK_TEXT
+from src.data import QUESTION_FILES, load_split, read_jsonl, write_jsonl
+from src.llm import CJK_TEXT, DEFAULT_MODEL
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # HuggingFace in mỗi yêu cầu HTTP ở mức INFO, làm ngập log
 
-SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": None}  # multihop: load_multihop
 RANKINGS = {5: "retrieved_{split}.jsonl", 10: "runs/rerank_{split}.jsonl", "g": "retrieved_{split}.jsonl"}
 MAX_MODEL_LEN = 8192  # Prompt 2 gồm cả đoạn lẫn danh sách claim lượt 1; giống baseline
 EMB_MODEL = "BAAI/bge-m3"  # cùng model và cách nạp với scripts/run_retrieval.py
@@ -100,7 +99,7 @@ AUX_BATCH = 16  # cỡ lô của bge-m3 và reranker khi chung GPU với vLLM (S
 
 def load_questions(data_dir: Path, split: str, limit: int | None) -> list[dict]:
     """Giống hệt scripts/run_baseline.py, để --limit 20 ra đúng 20 câu đã chạy baseline."""
-    questions = load_multihop(data_dir) if split == "multihop" else read_jsonl(data_dir / SPLIT_FILES[split])
+    questions = load_split(data_dir, split)
     if limit:
         keep = set(random.Random(42).sample(range(len(questions)), limit))
         questions = [q for i, q in enumerate(questions) if i in keep]  # giữ thứ tự gốc
@@ -177,16 +176,17 @@ def run_worker(job_path: Path) -> None:
     from src.llm import LLM
 
     job = json.loads(job_path.read_text(encoding="utf-8"))
+    model = job.get("model", DEFAULT_MODEL)
     if job["step"] == "s49":
-        llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN, gpu_memory_utilization=S49_VLLM_MEM)
+        llm = LLM(model, cache_path=job["cache"], max_model_len=MAX_MODEL_LEN, gpu_memory_utilization=S49_VLLM_MEM)
         parts, speed = process_questions(set(job["items"]), job["split"], job["top"], job["variants"], job["configs"],
                                          job["suffix"], Path(job["data_dir"]), Path(job["claims_dir"]), llm,
-                                         AuxModels(), job["coi_rank"])
+                                         AuxModels(model), job["coi_rank"])
         write_jsonl(parts, Path(job["out"]))
         Path(job["out"]).with_suffix(".speed.json").write_text(json.dumps(speed), encoding="utf-8")
         log.info("Worker xong s49: %d câu. Cache: %s", len(job["items"]), llm.usage())
         return
-    llm = LLM(cache_path=job["cache"], max_model_len=MAX_MODEL_LEN)
+    llm = LLM(model, cache_path=job["cache"], max_model_len=MAX_MODEL_LEN)
     if job["step"] in ("s1", "s12"):
         chunk_of = {c["chunk_id"]: c for c in read_jsonl(Path(job["data_dir"]) / "chunks.jsonl")}
         chunks = [chunk_of[c] for c in job["items"]]
@@ -389,12 +389,12 @@ class Reranker:
 
 
 class AuxModels:
-    """bge-m3, bge-reranker-v2-m3 và tokenizer của Qwen cho s4-s9. Nạp ở lần dùng đầu tiên, tức sau khi vLLM đã giữ phần
+    """bge-m3, bge-reranker-v2-m3 và tokenizer của model sinh cho s4-s9. Nạp ở lần dùng đầu tiên, tức sau khi vLLM đã giữ phần
     VRAM của nó ở S5, trên GPU của tiến trình; không có GPU thì chạy CPU (chậm, chỉ để thử ở local). Model và cách nạp
     giống S3, để điểm reranker của tóm tắt thử cùng thang với điểm claim–câu hỏi."""
 
-    def __init__(self, batch_size: int = AUX_BATCH):
-        self.batch_size = batch_size
+    def __init__(self, model: str = DEFAULT_MODEL, batch_size: int = AUX_BATCH):
+        self.model, self.batch_size = model, batch_size
         self._emb = self._rer = self._tok = None
 
     @staticmethod
@@ -427,9 +427,7 @@ class AuxModels:
         if self._tok is None:
             from transformers import AutoTokenizer
 
-            from src.llm import DEFAULT_MODEL
-
-            self._tok = AutoTokenizer.from_pretrained(DEFAULT_MODEL)
+            self._tok = AutoTokenizer.from_pretrained(self.model)
         return len(self._tok.encode(text, add_special_tokens=False))
 
 
@@ -572,7 +570,8 @@ def run_s49(questions: list[dict], args, gpus: list[str], suffix: str, claims_di
     chạy trong tiến trình chính."""
     qids = [q["question_idx"] for q in questions]
     common = {"split": args.split, "top": args.top, "variants": args.variants, "configs": args.configs,
-              "suffix": suffix, "data_dir": str(args.data_dir), "claims_dir": str(claims_dir), "coi_rank": args.coi_rank}
+              "suffix": suffix, "data_dir": str(args.data_dir), "claims_dir": str(claims_dir), "coi_rank": args.coi_rank,
+              "model": args.model}
     if len(gpus) > 1:
         # Tên file phần/log của worker phân biệt mọi tham số của lượt (v11: lượt noT ghi đè log worker của lượt T)
         prefix = claims_dir / "workers" / f"s49_{args.split}_k{args.top}{suffix}_{'_'.join(args.variants)}_{args.coi_rank}"
@@ -586,10 +585,10 @@ def run_s49(questions: list[dict], args, gpus: list[str], suffix: str, claims_di
     else:
         from src.llm import LLM
 
-        llm = LLM(cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN,
+        llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN,
                   gpu_memory_utilization=S49_VLLM_MEM)
         parts, speed = process_questions(set(qids), args.split, args.top, args.variants, args.configs, suffix,
-                                         args.data_dir, claims_dir, llm, AuxModels(), args.coi_rank)
+                                         args.data_dir, claims_dir, llm, AuxModels(args.model), args.coi_rank)
         log.info("Cache: %s", llm.usage())
     return write_s49(parts, questions, args.split, args.top, suffix, args.variants, args.configs, args.out_dir, speed,
                      args.coi_rank)
@@ -601,7 +600,9 @@ def main() -> None:
     p.add_argument("--data-dir", type=Path, default=Path("data"))
     p.add_argument("--out-dir", type=Path, default=Path("outputs"))
     p.add_argument("--cache", type=Path, default=Path("outputs/llm_cache.sqlite"))
-    p.add_argument("--split", choices=list(SPLIT_FILES), default="val")
+    p.add_argument("--split", choices=list(QUESTION_FILES), default="val")
+    p.add_argument("--model", default=DEFAULT_MODEL, help="Model vLLM (GĐ6 khối M). Claim gộp theo chunk_id và triple theo "
+                   "văn bản claim, nên model khác BẮT BUỘC dùng --out-dir và --cache riêng.")
     p.add_argument("--top", type=lambda s: s if s == "g" else int(s), choices=list(RANKINGS), default=5,
                    help="5 (B2), 10 (B2-10) hoặc g (đoạn của B2g, chỉ multihop).")
     p.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS),
@@ -621,6 +622,8 @@ def main() -> None:
     if args.worker:
         run_worker(args.worker)
         return
+    if args.model != DEFAULT_MODEL and args.out_dir == Path("outputs"):
+        p.error("model khác phải dùng --out-dir riêng, nếu không claim của hai model trộn vào nhau")
     if args.top == "g" and args.split != "multihop":
         p.error("--top g chỉ chạy được với --split multihop")
     for alone in ("s3", "s4-s9"):
@@ -669,13 +672,13 @@ def main() -> None:
             def parallel(step, items):  # noqa: E306
                 parts = shard(items, len(gpus))
                 jobs = [{"step": step, "items": part, "variants": args.variants, "cache": str(args.cache),
-                         "data_dir": str(args.data_dir)} for part in parts]
+                         "data_dir": str(args.data_dir), "model": args.model} for part in parts]
                 _launch_workers(jobs, gpus[: len(parts)],
                                 claims_dir / "workers" / f"{step}_{args.split}_k{args.top}{suffix}")
         log.info("GPU thấy được: %s -> %s", gpus or "không có",
                  f"chia {len(gpus)} worker" if parallel else "chạy trong tiến trình chính")
         # Có worker thì tiến trình chính chỉ đọc cache: mọi output đều do worker sinh
-        llm = LLM(cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN)
+        llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN)
         if parallel and {"s1", "s2"} <= set(args.steps):
             # Một lượt worker cho cả S1 và S2; tốc độ ghi ở s12_speed, S1 và S2 sau đó chỉ đọc cache
             _, report["s12_speed"] = measure(llm, "S1+S2 (worker)", lambda: parallel("s12", chunk_ids))

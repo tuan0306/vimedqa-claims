@@ -29,6 +29,13 @@ SETS = {
     "confirm": [("B2_test", None, "B2_test"), ("Full_test", None, "Full_test"),
                 ("B2g_multihop", "eval", "B2g_multihop_eval"), ("Fullg_multihop", "eval", "Fullg_multihop_eval")],
     "steps": [("A1_test", None, "A1_test"), ("A2_test", None, "A2_test")],  # GĐ6, khám phá: mất ở bước nào
+    # Thực nghiệm bổ sung GĐ6 (docs/giai_doan_6/README.md): K, F, G (120 câu eval), V, M
+    "gd6-k": [(f"{c}_test", None, f"{c}_test") for c in ("A1cut", "TreeCut", "LayerCut", "B2cut")],
+    "gd6-f": [(f"{c}_fresh", None, f"{c}_fresh") for c in ("B2", "B2cut", "A1", "A1cut", "TreeCut", "LayerCut", "A2", "Full")],
+    "gd6-g": [(f"{c}_multihop_eval", "eval", f"{c}_multihop_eval")
+              for c in ("A1g", "A1cutg", "TreeCutg", "LayerCutg", "A2g", "B2gcut")],
+    "gd6-v": [(f"{c}_vihermes", None, f"{c}_vihermes") for c in ("B2", "B2cut", "TreeCut", "Full")],
+    "gd6-m": [(f"{c}-llama_fresh", None, f"{c}-llama_fresh") for c in ("B2", "B2cut", "TreeCut", "Full")],
 }
 
 
@@ -76,9 +83,10 @@ def select(rows: list[dict], ids: set[str]) -> list[dict]:
 
 
 def load_items(path: Path, ids: set[str] | None, hidden: dict[str, str] | None) -> list[dict]:
-    """Các mục cần chấm của một file câu trả lời; không mang theo câu trả lời của model."""
+    """Các mục cần chấm của một file câu trả lời; không mang theo câu trả lời của model. Câu không có ngữ cảnh (không tách
+    được claim nào) là văn bản rỗng: judge_items gán KHONG_DU, không gọi API."""
     rows = read_jsonl(path)
-    return [{k: r[k] for k in ("question_idx", "question", "reference", "config")} | {"prediction": r["context"]}
+    return [{k: r[k] for k in ("question_idx", "question", "reference", "config")} | {"prediction": r["context"] or ""}
             | ({"hidden_entity": hidden[r["question_idx"]]} if hidden else {})
             for r in (select(rows, ids) if ids else rows)]
 
