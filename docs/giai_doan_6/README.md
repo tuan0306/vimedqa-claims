@@ -188,7 +188,7 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 
 ĐÚNG B2g → Fullg theo loại chỉ dẫn do người gán (mô tả): vị trí 0,647 → 0,265 (34 câu); một mục khác 0,714 → 0,310 (42); nội dung 0,750 → 0,477 (44). Cả ba loại đều giảm, nên phần thua không chỉ đến từ câu hỏi theo vị trí.
 
-**Cần xác nhận trước khi đưa vào báo cáo:** giờ ghi trong phiếu H1 (15:14–16:01) không khớp lần lưu cuối của file (15:18); H1b và H2 bỏ trống giờ.
+**Giờ chấm:** không dùng và không nêu trong báo cáo (Tuấn chốt 25/12), vì giờ ghi trong phiếu H1 không khớp giờ lưu file, còn H1b và H2 bỏ trống.
 
 ---
 
