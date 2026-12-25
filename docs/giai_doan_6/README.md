@@ -182,9 +182,9 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 
 | Phiếu | Người chấm | Kết quả |
 |---|---|---|
-| H1 | Điền 120 câu, Nhật 40 câu | Câu hỏi đạt 117/120, đáp án đạt 120/120. **Tập multi-hop sạch: 117 câu** (bỏ 3 câu có thực thể ẩn không duy nhất hoặc sai). Hai người: câu hỏi đồng ý 39/40 (kappa 0,655, thấp vì gần như chỉ có một nhãn), đáp án 40/40, loại chỉ dẫn 40/40 (kappa 1,0) |
-| H2 | Phong 52 mục | Máy nói không đủ: người xác nhận **40/40** [0,912; 1,000], đạt ngưỡng. Máy nói đủ: người xác nhận 8/12 [0,391; 0,862]; cả 4 mục lệch người ghi ROI_RAC. Tức máy không phóng đại phần mất ở multi-hop, có thể còn đếm thiếu |
-| Gộp thực thể | Tuấn 40 nút | 21/40 nút gộp từ hai tên trở lên bị gộp sai = 0,525 [0,375; 0,671]; 17 đúng, 2 không rõ. Một người chấm, lấy mẫu trong 3.790 nút gộp mờ, không phải trong mọi nút |
+| H1 | 2 người (120 và 40 câu) | Câu hỏi đạt 117/120, đáp án đạt 120/120. **Tập multi-hop sạch: 117 câu** (bỏ 3 câu có thực thể ẩn không duy nhất hoặc sai). Hai người: câu hỏi đồng ý 39/40 (kappa 0,655, thấp vì gần như chỉ có một nhãn), đáp án 40/40, loại chỉ dẫn 40/40 (kappa 1,0) |
+| H2 | 1 người, 52 mục | Máy nói không đủ: người xác nhận **40/40** [0,912; 1,000], đạt ngưỡng. Máy nói đủ: người xác nhận 8/12 [0,391; 0,862]; cả 4 mục lệch người ghi ROI_RAC. Tức máy không phóng đại phần mất ở multi-hop, có thể còn đếm thiếu |
+| Gộp thực thể | 1 người, 40 nút | 21/40 nút gộp từ hai tên trở lên bị gộp sai = 0,525 [0,375; 0,671]; 17 đúng, 2 không rõ. Một người chấm, lấy mẫu trong 3.790 nút gộp mờ, không phải trong mọi nút |
 
 ĐÚNG B2g → Fullg theo loại chỉ dẫn do người gán (mô tả): vị trí 0,647 → 0,265 (34 câu); một mục khác 0,714 → 0,310 (42); nội dung 0,750 → 0,477 (44). Cả ba loại đều giảm, nên phần thua không chỉ đến từ câu hỏi theo vị trí.
 
