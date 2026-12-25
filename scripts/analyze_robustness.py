@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import random
 import re
@@ -22,6 +21,7 @@ from scripts.analyze_human_check import read_xlsx
 from scripts.analyze_loss import answer_tokens
 from scripts.analyze_multihop import compare
 from scripts.analyze_multihop import labels as judge
+from scripts.sheets import write_sheet
 from src.claims.graph import build_graph, claim_neighbors, normalize_claim, select_claims_of_interest
 from src.data import load_multihop, read_jsonl
 
@@ -31,6 +31,20 @@ KINDS = {"VI_TRI": "vị trí trong danh sách", "LOAI_TRU": "một mục khác 
 # Chỉ xét vế đầu câu hỏi (trước dấu ;), là vế chỉ ra thực thể ẩn
 _POSITION = re.compile(r"ngay trước|ngay sau|nêu cuối|cuối cùng|đầu tiên|trước tiên|nêu giữa|\bgiữa\b.*\blà một|nêu sau|, sau hội chứng")
 _OTHER = re.compile(r"\bkhác\b")
+
+NODE_GUIDE = """GĐ6: đếm tỉ lệ gộp thực thể sai
+
+NGƯỜI CHẤM (tên):
+
+Mỗi dòng là một nút của đồ thị: máy đã coi các tên cách nhau bằng dấu | là cùng một thực thể.
+Tự đọc và tự quyết định. Không dùng ChatGPT, Gemini, Claude hay script.
+
+Cột gop_dung:
+DUNG: mọi tên chỉ cùng một thứ (từ đồng nghĩa, viết tắt, thêm bớt từ không đổi nghĩa).
+SAI: có ít nhất hai tên chỉ hai thứ khác nhau, kể cả khi chỉ khác liều lượng, bộ phận, loại hay phạm vi (vd "trạch tả 8g" với "táo nhân 8g"; "ung thư vú" với "điều trị ung thư vú").
+KHONG_RO: không đủ thông tin để quyết định.
+Cột ghi_chu: tùy chọn. Không sửa cột khác.
+"""
 
 
 def cue(question: str) -> str:
@@ -103,11 +117,10 @@ def node_sheet(n: int = 40) -> None:
     nodes = [x["members"] for g in read_jsonl("outputs/graphs/Full_test.jsonl") for x in g["nodes"]
              if len({normalize_claim(m) for m in x["members"]}) > 1]
     sample = random.Random(42).sample(nodes, n)
-    path = HC / "gop_thuc_the.csv"
-    with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["id", "cac_ten_bi_gop", "gop_dung", "ghi_chu"])
-        w.writerows([f"e{i:02d}", " | ".join(m), "", ""] for i, m in enumerate(sample, 1))
+    rows = [{"id": f"e{i:02d}", "cac_ten_bi_gop": " | ".join(m)} for i, m in enumerate(sample, 1)]
+    path = HC / "gop_thuc_the.xlsx"
+    write_sheet(path, ["id", "cac_ten_bi_gop", "gop_dung", "ghi_chu"], rows, {"gop_dung": ["DUNG", "SAI", "KHONG_RO"]},
+                NODE_GUIDE, {"id": 7, "cac_ten_bi_gop": 100, "ghi_chu": 40})
     print(f"\nPhiếu {path}: {n} nút trong {len(nodes)} nút gộp từ hai tên trở lên")
 
 
