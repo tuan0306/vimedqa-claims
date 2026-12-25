@@ -113,11 +113,10 @@ print("Top-5 val trùng bản đã khóa:", sum(old[q] == new[q] for q in old), 
 shutil.rmtree("data_check")
 
 # 2. ViHERMES: 14 câu của các bộ ngoài mẫu, đi hết đường ống. 3. Cổng model thứ hai: 20 câu val, mọi bước LLM
+together([(["scripts.prepare_vihermes", "--rerank", "--shard", f"{g}/{N_GPU}"], f"vh_rerank_gpu{g}") for g in range(N_GPU)])
+merge_rerank("data/vihermes")
 shutil.copytree("data/vihermes", "data/vihermes_pilot", dirs_exist_ok=True)
 shutil.copy("data/vihermes/vihermes_pilot.jsonl", "data/vihermes_pilot/vihermes_160.jsonl")
-together([(["scripts.prepare_vihermes", "--rerank", "--out-dir", "data/vihermes_pilot", "--shard", f"{g}/{N_GPU}"],
-           f"vh_rerank_gpu{g}") for g in range(N_GPU)])
-merge_rerank("data/vihermes_pilot")
 VH = ["--split", "vihermes", "--data-dir", "data/vihermes_pilot"]
 pipeline([("vh_pilot", [*VH, "--top", "10", "--out-dir", "outputs/vh_pilot", "--cache", "outputs/vh_pilot/llm_cache.sqlite"],
            ["Full"]),
