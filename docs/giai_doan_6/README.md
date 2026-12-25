@@ -119,6 +119,8 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 
 **Kiểm khả thi trên test (chỉ độ dài, không xem điểm):** dựng lại ngữ cảnh A1 từ file đồ thị trùng 400/400; gốc của A2 và Full giống nhau 400/400; 0 câu vượt L; trung vị A1cut 1.947, TreeCut 1.889, LayerCut 1.888, B2cut 1.980, L 1.994 ký tự.
 
+**Đính chính khi cài đặt (25/12, chưa có nhãn nào):** script xem trước ngày 24/12 không được lưu. Code chính thức (`src/contexts.py`) viết theo đúng định nghĩa ở 3.1 cho LayerCut hơi khác: trung vị test 1.884 (bảng trên 1.888), độ phủ val 0,800 (0,802), multi-hop dev 0,611 (0,622). A1cut và TreeCut trùng cả hai số độ phủ. Dùng code chính thức; không chỉnh thứ tự claim để khớp số cũ.
+
 ### 3.4 Chạy
 
 - **Dữ liệu:** test 400 (ngữ cảnh lấy nguyên từ output đã khóa) và 200 câu mới của khối F.

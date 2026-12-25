@@ -7,3 +7,4 @@ pytest
 scipy
 google-genai
 scikit-learn
+openpyxl
