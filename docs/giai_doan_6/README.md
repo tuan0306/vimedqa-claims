@@ -232,6 +232,27 @@ Kiểm định McNemar chính xác, hai phía; CI bootstrap ghép cặp 95%; Hol
 | V1 ngang hoặc Full thắng | CLAIMS có ích khi thông tin rải nhiều văn bản; thu hẹp kết luận về câu một bước |
 | M1 không lặp lại | Kết luận chỉ đúng với Qwen2.5-7B; ghi ngay trong abstract |
 
+### 5.2 Kết quả khối K và F (25/12, đã tính lại bằng code độc lập)
+
+Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_k600_2512.txt`. B2 và Full trên test 400 là bản sinh lại (3.4).
+
+| Phép so | test 400 | 200 câu mới | Gộp 600 [KTC 95%] | p Holm | Đọc theo 5.1 |
+|---|---|---|---|---|---|
+| K1, P(đủ), A1 → A1cut | −5,2 | −5,5 | 0,858 → 0,805, **−5,3** [−8,0; −2,7] | 0,0005 | Giảm: rút ngắn làm mất bằng chứng |
+| K2, P(đủ), A1cut → TreeCut | −1,8 | −1,0 | 0,805 → 0,790, −1,5 [−3,2; +0,5] | 0,19 | Không có ý nghĩa: báo KTC, không viết "đồ thị vô ích" |
+| K3, P(đủ), LayerCut → A2 | −3,5 | −3,0 | 0,757 → 0,723, −3,3 [−7,2; +0,2] | 0,16 | Không có ý nghĩa: không viết "viết lại không mất gì", cũng không quy lỗi cho viết lại |
+| K4, ĐÚNG, Full → B2cut | +18,2 | +25,5 | 0,615 → 0,822, **+20,7** [+16,3; +24,7] | < 0,0001 | Tăng: câu kết chính |
+| F1, ĐÚNG, B2 → Full | – | 0,885 → 0,605, **−28,0** [−35,5; −20,5] | – | < 0,0001 | Lặp lại trên câu mới |
+| F2, P(đủ), B2 → Full | – | 0,960 → 0,670, **−29,0** [−35,5; −22,5] | – | < 0,0001 | Lặp lại trên câu mới |
+
+**P(đủ) theo chuỗi, 600 câu:** B2 0,952 → A1 0,858 → A1cut 0,805 → TreeCut 0,790 → LayerCut 0,757 → A2 0,723 → Full 0,675; B2cut 0,887.
+
+- **Rơi vào dòng "K1 giảm, K3 không có ý nghĩa" của 5.1:** không quy lỗi chính cho việc LLM viết lại. GĐ7 phải sửa mọi câu đang viết như vậy.
+- **Mô tả, p chưa hiệu chỉnh:** bước rơi nhiều nhất là tách claim (B2 → A1, −9,3 điểm; độ dài hai bên gần bằng nhau, trung vị khoảng 4.450 ký tự). Chia tầng (A2 → Full) −4,8 (p 0,012). Bỏ câu hỏi khi xếp (TreeCut → LayerCut) −3,3 (p 0,019). Đoạn thô hơn claim ở cùng giới hạn độ dài: +8,2 (P(đủ)), +8,0 (ĐÚNG), cả hai p ≤ 0,0001.
+- **Độ đúng khi viết lại (LayerCut → A2) giảm 6,3 điểm, p 0,0018**, nhưng chỉ là mô tả: không dùng để thay K3. Hai độ đo lệch nhau ở điểm này, phải báo cả hai.
+- **P(đủ) và ĐÚNG đi cùng nhau:** ở mọi cấu hình, trả lời đúng 0,77–0,90 khi đủ và 0,22–0,41 khi không đủ.
+- **H3:** K3 không có ý nghĩa nên chuyển sang bước rơi nhiều nhất, theo quy tắc ở 4.5. Chọn B2 → A1. Phiếu `suff_h3.xlsx`.
+
 ---
 
 ## 6. Chi phí
