@@ -2,8 +2,9 @@
 
     notebooks/09_contexts.ipynb        khối K (test 400), khối G (multi-hop eval 120), truy xuất 200 câu mới, xếp đoạn ViHERMES
     notebooks/09_contexts_pilot.ipynb  chạy thử: khối K trên 20 câu val, cổng model thứ hai, 14 câu ViHERMES ngoài mẫu
-    notebooks/10_fresh.ipynb           khối F (Qwen) và khối M (model thứ hai) trên 200 câu mới
+    notebooks/10_fresh.ipynb           khối F, 200 câu mới
     notebooks/11_vihermes.ipynb        khối V
+    notebooks/12_model2.ipynb          khối M, model thứ hai trên 200 câu mới (tách riêng vì chạy lâu nhất)
 
 Chạy lại mỗi khi sửa code được nhúng:  python -m scripts.make_notebook_contexts
 """
@@ -141,17 +142,17 @@ contexts("multihop", ["--configs", "B2cut", "A1", "A1cut", "TreeCut", "LayerCut"
 !cp data/vihermes/runs/rerank_vihermes.jsonl outputs/data_gd6/vihermes/
 """
 
-FM = r"""
-# Khối F (Qwen) và khối M (model thứ hai) trên 200 câu mới: S1-S9, rồi khối K. Mỗi model một thư mục và một cache
-RUN_M = True  # False nếu model thứ hai trượt cổng
-jobs = [("fresh", ["--split", "fresh", "--out-dir", "outputs/qwen", "--cache", "outputs/llm_cache_fresh.sqlite"], ["A2", "Full"])]
-if RUN_M:
-    jobs.append(("llama_fresh", ["--split", "fresh", *LLAMA], ["Full"]))
-pipeline(jobs)
+F = r"""
+# Khối F trên 200 câu mới: S1-S9, rồi mọi cấu hình của khối K
+pipeline([("fresh", ["--split", "fresh", "--out-dir", "outputs/qwen", "--cache", "outputs/llm_cache_fresh.sqlite"], ["A2", "Full"])])
 contexts("fresh", ["--in-dir", "outputs/qwen", "--cache", CONTEXT_CACHE], "f_fresh")
-if RUN_M:
-    contexts("fresh", ["--in-dir", "outputs/llama", "--model", MODEL2, "--tag=-llama", "--no-a2", "--cache",
-                       "outputs/llm_cache_llama_ctx.sqlite", "--configs", "B2", "B2cut", "TreeCut", "Full"], "m_fresh")
+"""
+
+M = r"""
+# Khối M: model thứ hai làm mọi bước LLM, thư mục và cache riêng
+pipeline([("llama_fresh", ["--split", "fresh", *LLAMA], ["Full"])])
+contexts("fresh", ["--in-dir", "outputs/llama", "--model", MODEL2, "--tag=-llama", "--no-a2", "--cache",
+                   "outputs/llm_cache_llama_ctx.sqlite", "--configs", "B2", "B2cut", "TreeCut", "Full"], "m_fresh")
 """
 
 V = r"""
@@ -165,8 +166,9 @@ contexts("vihermes", ["--data-dir", "data/vihermes", "--in-dir", "outputs/viherm
 NOTEBOOKS = {
     "09_contexts_pilot": ("chạy thử khối K, cổng model thứ hai, ViHERMES", PILOT, ()),
     "09_contexts": ("khối K (test 400), khối G (multi-hop eval), truy xuất 200 câu mới", KG, ()),
-    "10_fresh": ("khối F và M trên 200 câu mới", FM, ("retrieved_fresh.jsonl",)),
+    "10_fresh": ("khối F trên 200 câu mới", F, ("retrieved_fresh.jsonl",)),
     "11_vihermes": ("khối V, ViHERMES", V, ("vihermes/runs/rerank_vihermes.jsonl",)),
+    "12_model2": ("khối M, model thứ hai trên 200 câu mới", M, ("retrieved_fresh.jsonl",)),
 }
 
 

@@ -159,6 +159,7 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 - **Model:** `hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4`. Khác họ Qwen và Gemini, cùng kiểu lượng tử hóa AWQ. Tiếng Việt không nằm trong danh sách ngôn ngữ của model nên phải qua cổng.
 - **Cổng, 20 câu val:** (a) ít nhất 19/20 câu trả lời bằng tiếng Việt; (b) ít nhất 95% đoạn tách được claim; (c) triple phải dùng cách dự phòng không quá 10%; (d) B2 đúng ít nhất 12/20.
 - **Trượt cổng:** thử `aisingapore/Llama-SEA-LION-v3-8B-IT` (có hỗ trợ tiếng Việt; không có bản AWQ chính thức nên phải chạy fp16 trên cả hai T4). Trượt nữa thì bỏ khối M và ghi vào Limitations.
+- **Kết quả cổng (25/12, đạt cả bốn):** (a) 20/20; (b) 100/100 đoạn; (c) 0,4%; (d) 15/20. Dùng Llama, không cần SEA-LION. **Lưu ý khi diễn giải:** Llama tách 21,4 claim mỗi đoạn, 22/100 lời gọi tách claim và 62/100 lời gọi bổ sung bị cắt ở giới hạn token. Giữ nguyên prompt và giới hạn, không chỉnh theo model.
 - **Chạy trên 200 câu mới:** model thứ hai làm **mọi** bước LLM. Cấu hình B2, B2cut, TreeCut, Full. L tính theo Full, không sinh A2.
 - **Bẫy:** `run_claims` gộp claim theo `chunk_id`, nên phải dùng `--out-dir` và `--cache` riêng, nếu không claim của hai model sẽ trộn vào nhau.
 
