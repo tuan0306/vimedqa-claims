@@ -59,7 +59,7 @@ Câu dùng trong Introduction: *"A summary can be faithful, relevant and source-
 
 ## 2. Tính mới: được nói gì, không được nói gì
 
-Tìm ngày 18/12 và 21/12 (hai lượt). Đã đọc trọn phần thân của 6 bài: KEEP-Bench, Joren, Zarrinkia, Panthi, Gong, Caruzzo; phụ lục chỉ đọc phần liên quan. Łajewska và Nourbakhsh mới đọc phần đầu.
+Tìm ngày 18/12, 21/12 (hai lượt) và 25/12 (GĐ6 T2, thêm bốn dòng cuối trước Nourbakhsh). Đã đọc trọn phần thân của 6 bài: KEEP-Bench, Joren, Zarrinkia, Panthi, Gong, Caruzzo; phụ lục chỉ đọc phần liên quan. Łajewska và Nourbakhsh mới đọc phần đầu.
 
 | Bài gần nhất | Họ làm | Khác biệt của nhóm |
 |---|---|---|
@@ -70,6 +70,10 @@ Tìm ngày 18/12 và 21/12 (hai lượt). Đã đọc trọn phần thân của 
 | Gong et al., 2026 (2611.25151) | Rate–distortion cho tóm tắt phân cấp trên văn bản dài; dùng cây tóm tắt để truy xuất thì tốt hơn embedding | Ở bước cuối họ **dùng cây để tìm rồi trả về văn bản gốc**, không đưa bản tóm tắt cho model đọc. Khớp với khuyến nghị của nhóm: cấu trúc để tìm, đoạn thô để trả lời |
 | Łajewska et al., Findings of EMNLP 2025 (2503.19114) | Nén prompt làm mất chi tiết | Không xét đồ thị hay tóm tắt theo tầng |
 | Caruzzo et al., 2026 (2607.09349) | *Deceptive grounding*: câu trả lời gán bằng chứng của thuốc Y cho thuốc X, qua được mọi phép kiểm faithfulness. Khi bằng chứng của X có đầy đủ thì lỗi còn tối đa 6,4%; Qwen2.5-7B lên tới 66,3% ở điều kiện xấu nhất | Nhóm thấy chính bước tóm tắt **tạo ra** điều kiện đó: `medicine_3101`, bằng chứng về cải trời bị mất, còn lại câu về núc nác, và model trả lời thành phần của núc nác cho cải trời. Một ví dụ, không phải tỉ lệ |
+| **Nishida et al., TACL 2026** (`2026.tacl-1.29`), *Dissecting GraphRAG* | Đổi từng mô-đun GraphRAG. Báo cáo theo mẫu cố định hơn GPT-4o-mini viết ở gần như mọi thiết lập (tốt nhất: 56,7 so với 33,5 trên CDR-QA; 26,7 so với 26,5 trên DocRED-QA); bản LLM viết hay bỏ sót chi tiết | Báo cáo của họ là đơn vị truy xuất; họ không đo bằng chứng còn hay mất sau từng thao tác. Cùng chiều thì viết "in line with" |
+| **NavTree**, Jayraj et al., 2026 (2610.06902) | Dùng cây để tìm đường, chỉ trả đoạn gốc: hơn RAPTOR ở cùng ngân sách từ 512 token. Nhưng xét từng nút thì tóm tắt lại nhỉnh hơn (55,7% so với 50,4%) | Truy xuất trong một tài liệu dài. Khuyến nghị "cấu trúc để tìm, nguyên văn để đọc" là của họ và Gong et al., nhóm chỉ đồng tình; phải nêu cả kết quả ngược chiều |
+| F-GraphRAG, Findings of EMNLP 2026 (`2026.findings-emnlp.2253`) | Tỉ lệ sự kiện còn lại sau trích xuất và sau chọn lọc | Dừng ở truy xuất, không có bước tóm tắt |
+| *When Does Graph Retrieval Become Answer-Supporting Evidence?*, NeurIPS 2026 (chỉ có abstract); GRACE, 2611.27350 (đọc phần đầu) | Đủ bằng chứng chưa chắc trả lời đúng; liên quan không phải là đủ | Đo ở truy xuất và đồ thị dựng sẵn, không đo tóm tắt |
 | Nourbakhsh et al., BioNLP 2026 (2606.04127) | RAG y sinh chỉ hơn không truy xuất 1–2 điểm | Ở dữ liệu này truy xuất giúp nhiều (0,313 → 0,815), nên chỗ hỏng nằm sau bước truy xuất, không phải do RAG vô ích |
 
 **Không dùng chữ "first".** KEEP-Bench đã chấm trực tiếp bằng chứng sau khi nén. Câu dùng được: *"KEEP-Bench shows that single compressors drop evidence; we locate where a published multi-level graph pipeline drops it, and how much of the accuracy gap those losses account for."*
