@@ -126,6 +126,8 @@ B2 ─cắt─> B2cut   (đối chứng: chỉ cắt ngắn đoạn thô)
 
 - **Dữ liệu:** test 400 (ngữ cảnh lấy nguyên từ output đã khóa) và 200 câu mới của khối F.
 - **Sinh câu trả lời:** bốn cấu hình mới, cộng B2 và Full sinh lại **cùng lượt**, cache riêng, vì vLLM không tất định theo lô. Số chính thức cũ giữ nguyên; số sinh lại chỉ dùng để so với cấu hình mới.
+  - **Đo mức lệch do sinh lại (25/12, test 400):** ngữ cảnh giống 400/400. B2 có 354 câu trả lời giống hệt, 9 câu đổi nhãn (ĐÚNG 0,815 bản chính thức, 0,810 bản sinh lại); Full có 365 câu giống hệt, 3 câu đổi nhãn (0,620 cả hai). Câu trả lời giống nhau thì nhãn judge giống nhau hoàn toàn. Khi viết phải ghi rõ đang dùng bản nào.
+  - **Giới hạn:** A1 và A2 trên test 400 là bản cũ, không sinh lại. Vì vậy phép so ĐÚNG giữa LayerCut và A2 (chỉ mô tả) có lẫn mức lệch này trên test 400; trên 200 câu mới thì mọi cấu hình cùng lượt. K1, K2, K3 đo trên ngữ cảnh nên không bị ảnh hưởng.
 - **Chấm:** judge-v2 và suff-v2, không đổi.
 
 ---
