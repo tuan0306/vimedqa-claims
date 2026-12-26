@@ -68,7 +68,7 @@ Tìm ngày 18/12, 21/12 (hai lượt) và 25/12 (GĐ6 T2, thêm bốn dòng cu�
 | **Man et al., 10/2026 (2610.26827), KEEP-Bench** | **Gần nhất.** Chấm thẳng bản nén có giữ đủ mệnh đề bằng chứng không; 4.102 câu, 17 bộ nén. LLM dưới 10B giữ đủ ở dưới 30% số câu, **dù prompt nén có câu hỏi**. Bằng chứng nằm xa nhau thì càng khó giữ (chỉ thử trên câu hai chuỗi song song, 3 model) | Họ thử từng bộ nén một lần, câu hỏi được thiết kế để khó, hơn một nửa dùng thực thể hư cấu. Nhóm kiểm **bên trong một pipeline đồ thị nhiều bước đã công bố**: mất ở bước nào, ở vị trí nào, chiếm bao nhiêu trong khoảng cách độ đúng. Hai kết quả độc lập cùng chiều |
 | Joren et al., ICLR 2025 (2411.06037) | Khái niệm *sufficient context*; chấm ngữ cảnh truy xuất, phân tầng lỗi RAG | Khái niệm là của họ, phải ghi rõ. **Định nghĩa của nhóm khác:** họ chỉ cần *tồn tại một đáp án hợp lý*, không cần đáp án mẫu; nhóm đòi đúng ý của đáp án mẫu, gần với *entailment* trong bài họ hơn. Báo cáo gọi rõ là *answer-conditioned sufficiency*. Họ cũng thấy chỉ dùng nhãn đủ / không đủ để chặn câu trả lời có thể làm giảm kết quả, cùng chiều với L14 |
 | Zarrinkia et al., 2026 (2603.14045) | Tách lỗi Graph-RAG: 73–84% lỗi của model 8B xảy ra dù đáp án có trong ngữ cảnh. Đo bằng khớp chuỗi đáp án | Ngữ cảnh của họ (KET-RAG) có tóm tắt cộng đồng **nhưng kèm** đoạn thô; họ xếp các hệ chỉ trả bản tóm tắt hoặc đoạn phẳng ra ngoài phạm vi phương pháp. Với hệ **thay** đoạn thô bằng tóm tắt, nút thắt là bằng chứng bị mất. **Điểm đối thoại hay nhất của báo cáo** |
-| Panthi & Abdelfattah, 2026 (2606.21807) | Giữ nguyên bản nén, đổi 8–20 model đọc: nén vừa cứu vừa làm hỏng câu trả lời, mức khác nhau theo model (HotpotQA: cứu 19,1% mọi cặp, hỏng 35,7% cặp vốn đúng) | Cảnh báo trực tiếp cho nhóm: **khoảng cách độ đúng chỉ đúng với một model đọc**. Nhãn sufficiency chấm ngữ cảnh nên không phụ thuộc model đọc. Ở nhóm: Full hỏng 104/326 = 31,9%, cứu chỉ 26/400 = 6,5% |
+| Panthi & Abdelfattah, 2026 (2606.21807) | Giữ nguyên bản nén, đổi 8–20 model đọc: nén vừa cứu vừa làm hỏng câu trả lời, mức khác nhau theo model (HotpotQA: cứu 19,1% mọi cặp, hỏng 35,7% cặp vốn đúng) | Cảnh báo trực tiếp cho nhóm: **khoảng cách độ đúng phụ thuộc model đọc**; nhóm mới thử hai model cùng cỡ (L21). Nhãn sufficiency chấm ngữ cảnh nên không phụ thuộc model đọc. Ở nhóm: Full hỏng 104/326 = 31,9%, cứu chỉ 26/400 = 6,5% |
 | Gong et al., 2026 (2611.25151) | Rate–distortion cho tóm tắt phân cấp trên văn bản dài; dùng cây tóm tắt để truy xuất thì tốt hơn embedding | Ở bước cuối họ **dùng cây để tìm rồi trả về văn bản gốc**, không đưa bản tóm tắt cho model đọc. Khớp với khuyến nghị của nhóm: cấu trúc để tìm, đoạn thô để trả lời |
 | Łajewska et al., Findings of EMNLP 2025 (2503.19114) | Nén prompt làm mất chi tiết | Không xét đồ thị hay tóm tắt theo tầng |
 | Caruzzo et al., 2026 (2607.09349) | *Deceptive grounding*: câu trả lời gán bằng chứng của thuốc Y cho thuốc X, qua được mọi phép kiểm faithfulness. Khi bằng chứng của X có đầy đủ thì lỗi còn tối đa 6,4%; Qwen2.5-7B lên tới 66,3% ở điều kiện xấu nhất | Nhóm thấy chính bước tóm tắt **tạo ra** điều kiện đó: `medicine_3101`, bằng chứng về cải trời bị mất, còn lại câu về núc nác, và model trả lời thành phần của núc nác cho cải trời. Một ví dụ, không phải tỉ lệ |
@@ -91,7 +91,7 @@ Tìm ngày 18/12, 21/12 (hai lượt) và 25/12 (GĐ6 T2, thêm bốn dòng cu�
 | Rút ngắn claim làm giảm độ đúng (câu một bước) | Rút ngắn làm giảm P(đủ) 5,3 điểm, còn ĐÚNG không đổi (0,742 → 0,742). Chỉ ở multi-hop cả hai cùng giảm |
 | Đồ thị vô ích | Không phát hiện khác biệt giữa chọn bằng đồ thị và lấy theo điểm xếp hạng (−1,5 [−3,2; +0,5], p Holm 0,19) |
 | Hai cấu hình "cùng độ dài" | "không dài hơn bản tóm tắt" (mỗi câu cắt theo L của chính nó) |
-| Tóm tắt là nguyên nhân duy nhất | 10,0 trong 27,0 điểm P(đủ) đã mất trước đó, ở bước tách claim |
+| Tóm tắt là nguyên nhân duy nhất | ĐÚNG đã giảm 9,3 điểm ngay ở bước tách claim (600 câu, mô tả). P(đủ) ở bước này chỉ là số của máy, người xác nhận 14/30 (L25) |
 | Độ sâu là nguyên nhân | Độ sâu **đi cùng** mất bằng chứng; phân tích khám phá |
 | Novel, first, breakthrough, outperform (cho Ours nói chung) | Nêu con số và tập dữ liệu |
 | Chọn gốc theo câu hỏi (Full-q) cải thiện CLAIMS | Tăng 5,5 điểm nhưng không có ý nghĩa sau hiệu chỉnh (p Holm 0,060) |
@@ -122,7 +122,6 @@ Số ở giữa hai mức làm tròn lên (319/400 = 0,798); bản in và tài l
 | L15 | CLAIMS đắt hơn nhiều | Test 400: 26.286 (tách claim, triple) + 4.000 (xếp hạng claim gốc) + 5.243 (tóm tắt) + 400 (trả lời) = 35.929 lời gọi, khoảng 90 mỗi câu; B2 gọi 1. Tách claim có thể làm sẵn một lần cho cả kho, khi đó còn khoảng 24 mỗi câu | Mô tả | `outputs/claims_test/report_test_k5.json` |
 | L16 | (Chi tiết hơn ở L19, L20) Bằng chứng rơi ở tách claim và ở chặng A1 → A2 | Test, P(đủ): B2 → A1 −0,100 (43/3), p Holm < 0,0001; A1 → A2 −0,140 (67/11), p Holm < 0,0001; A2 → Full −0,030 (43/31), p Holm 0,20. Tập sạch cùng chiều: −0,082 / −0,152 / −0,022. Tỉ lệ ĐÚNG đi cùng: −0,092 / −0,073 / −0,030 | Khám phá, cách đọc chốt trước (mục 10) | `analyze_depth_2112` |
 | L17 | Chọn claim gốc theo độ liên quan với câu hỏi giúp một phần, chưa chắc chắn | Test: Full 0,620 → Full-q 0,675, Δ +0,055 [+0,013, +0,098], 30/52, p 0,020, **p Holm 0,060: không có ý nghĩa**; vẫn thấp hơn B2 (84/28). Multi-hop eval: 0,183 → 0,183 (9/9) | Đặt trước (so với B2: khám phá) | `analyze_test_1812` |
-
 | L18 | **Câu kết chính.** Đoạn thô cắt ngắn, không dài hơn bản tóm tắt, hơn cả pipeline | 600 câu: Full 0,615 → B2cut 0,822, **+20,7** [+16,3; +24,7], 36/160, p Holm < 0,0001; test +18,2, câu mới +25,5. B2 → B2cut −1,3 (p 0,44, mô tả) | Đặt trước (K4) | `analyze_gd6_2612` |
 | L19 | Rút ngắn danh sách claim làm mất bằng chứng | 600 câu, P(đủ) 0,858 → 0,805, −5,3 [−8,0; −2,7], p Holm 0,0005; **ĐÚNG không đổi** 0,742 → 0,742 (mô tả) | Đặt trước (K1) | như trên |
 | L20 | Đồ thị chọn claim, và LLM viết lại: không phát hiện được khác biệt | K2 −1,5 [−3,2; +0,5], p Holm 0,19. K3 −3,3 [−7,2; +0,2], p Holm 0,16. Mô tả: gộp ba bước xếp, viết lại, chia tầng (TreeCut → Full) mất 11,5 điểm ở cả P(đủ) lẫn ĐÚNG | Đặt trước (K2, K3) | như trên |
@@ -249,7 +248,7 @@ Link Google Drive; nhắc license CC BY-NC 4.0 của ViMedAQA.
 
 ### Appendix (không chứa nội dung bắt buộc)
 
-A. Prompt. B. Bảng đủ cấu hình và ROUGE-L, BLEU, BERTScore. C. Multi-hop 180 câu và 4 phép so đặt trước (không phép nào có ý nghĩa). D. Bảng ngân sách ngữ cảnh (L12). E. Kiểm độ bền của phân tích độ sâu. F. Quy trình chấm tay, gồm vòng 1 của bộ chấm sufficiency kappa 0,51 rồi sửa prompt một lần. G. Thêm ví dụ.
+A. Prompt. B. Bảng đủ cấu hình và ROUGE-L, BLEU, BERTScore. C. Multi-hop 180 câu và 4 phép so đặt trước (không phép nào có ý nghĩa). D. Bảng ngân sách ngữ cảnh (L12). E. Kiểm độ bền của phân tích độ sâu. F. Quy trình chấm tay, gồm vòng 1 của bộ chấm sufficiency kappa 0,51 rồi sửa prompt một lần, và hai phiếu dưới ngưỡng H3, H4 kèm lượt chấm lại. G. Thêm ví dụ.
 
 ---
 
@@ -309,12 +308,12 @@ Các dòng đã làm tròn nên cộng lại có thể lệch 0,1. Trên riêng 
 
 | Câu hỏi | Trả lời |
 |---|---|
-| "Thua do cài lại sai?" | Không loại trừ hoàn toàn. Điều giảm bớt nghi ngờ: ở phần lớn câu một bước, claim chứa đáp án được tách và vào top-10 (301/375: 136 làm gốc, 165 bị loại khỏi gốc theo đúng luật láng giềng của bài gốc), và 63% mức giảm P(đủ) xảy ra sau bước tách claim (17,0 trong 27,0 điểm). Phần 37% ở bước tách claim thì có thể do prompt hoặc model của nhóm. Đưa vào Limitations |
+| "Thua do cài lại sai?" | Không loại trừ hoàn toàn. Điều giảm bớt nghi ngờ: ở phần lớn câu một bước, claim chứa đáp án được tách và vào top-10 (301/375: 136 làm gốc, 165 bị loại khỏi gốc theo đúng luật láng giềng của bài gốc), và theo máy, 63% mức giảm P(đủ) xảy ra sau bước tách claim (17,0 trong 27,0 điểm; phần ở bước tách claim có thể còn nhỏ hơn, L25). Phần mất ở bước tách claim có thể do prompt hoặc model của nhóm. Đưa vào Limitations |
 | "Thua chỉ vì tóm tắt ngắn hơn?" | Không: đoạn thô cắt ngắn không dài hơn bản tóm tắt vẫn hơn 20,7 điểm (L18) |
 | "Ngữ cảnh ngắn thì tóm tắt làm gì?" | Đúng, và đó là kết luận về phạm vi. Hai bài (L2) và nhiều văn bản (ViHERMES, L21) cũng không đảo chiều; chưa thử tài liệu dài vượt cửa sổ |
 | "Đối chứng cắt ngắn ăn may vì đoạn đúng đứng đầu?" | Có phần đó, và người dùng RAG cũng có sẵn reranker như vậy. Ở multi-hop và ViHERMES cần nhiều đoạn, nó vẫn hơn Full 34,2 và 25,6 điểm |
 | "Test đã dùng nhiều lần?" | Đúng; 200 câu mới chạy một lần, phép so đặt trước, cho cùng kết quả |
-| "LLM chấm LLM?" | Có người kiểm cả hai bộ chấm trên test, và tỉ lệ mất được hiệu chỉnh theo người; model chấm khác họ model trả lời; bộ chấm sufficiency không thấy câu trả lời |
+| "LLM chấm LLM?" | Có người kiểm cả hai bộ chấm trên test, và tỉ lệ mất được hiệu chỉnh theo người; hai phiếu không đạt (H3, H4) được báo thẳng và số liên quan hạ xuống mô tả; model chấm khác họ model trả lời; bộ chấm sufficiency không thấy câu trả lời |
 | "Sufficiency dùng cùng đáp án mẫu với judge, có vòng tròn không?" | Hai nhãn cùng dùng đáp án mẫu nên không hoàn toàn độc lập; nhưng một nhãn chấm ngữ cảnh, một nhãn chấm câu trả lời, và L9 cho thấy chúng không trùng nhau |
 | "KEEP-Bench đã làm rồi?" | Họ chứng minh bộ nén riêng lẻ làm rơi bằng chứng. Nhóm chỉ ra **chỗ rơi** trong một pipeline đồ thị đã công bố, trên câu hỏi tiếng Việt, và phần khoảng cách độ đúng đi cùng chỗ rơi đó |
 | "Vậy lỗi ở bước nào?" | Không có một bước duy nhất. Phép so đặt trước chỉ xác nhận bước rút ngắn, ở P(đủ). Chặng xếp + viết lại + chia tầng mất 11,5 điểm ở cả hai độ đo, và tách claim mất 9,3 điểm ĐÚNG, đều là mô tả (L20, L25) |
@@ -394,7 +393,7 @@ Thực nghiệm bổ sung đã xong phần máy (26/12): `docs/giai_doan_6/READM
 | A1 → A2, chọn gốc và tóm tắt phẳng | 0,848 → 0,708 | −0,140 | 67 / 11 | < 0,0001 | 52% |
 | A2 → Full, tóm tắt nhiều tầng | 0,708 → 0,678 | −0,030 | 43 / 31 | 0,20 | 11% |
 
-Trúng cách đọc thứ ba: giảm ở A1 → A2, không giảm thêm có ý nghĩa ở A2 → Full. Hệ quả: giữ hướng và tên bài, **bỏ** mọi câu quy lỗi cho cấu trúc nhiều tầng, và nêu thêm phần mất ở bước tách claim. "Không có ý nghĩa" không chứng minh hai cách tóm tắt ngang nhau. Bộ chấm chưa được người kiểm trên A1 và A2.
+Trúng cách đọc thứ ba: giảm ở A1 → A2, không giảm thêm có ý nghĩa ở A2 → Full. Hệ quả: giữ hướng và tên bài, **bỏ** mọi câu quy lỗi cho cấu trúc nhiều tầng, và nêu thêm phần mất ở bước tách claim. "Không có ý nghĩa" không chứng minh hai cách tóm tắt ngang nhau. Lúc đó bộ chấm chưa được người kiểm trên A1 và A2; sau đó có W3 (mục 11) và H3 (L25).
 
 ---
 
@@ -450,7 +449,7 @@ Trúng cách đọc thứ ba: giảm ở A1 → A2, không giảm thêm có ý n
 - **Không vững ở sát ngưỡng:** 5 câu người chấm ghi "phân vân" (4 `DU`, 1 `KHONG_DU`). Đổi hết về một phía thì kết quả là 26/40 (không đạt) tới 31/40.
 - **13 câu người đổi thành `DU`:** phần lớn do đáp án mẫu quá chung hoặc máy đòi đúng từng chữ (ví dụ "viên nén" mà không có chữ "đường uống").
 - **Khớp với độ đúng (mô tả, tính sau):** ở 27 câu người nói mất, B2 đúng 25, Full đúng 8. Ở 13 câu người nói còn đủ, cả hai đều đúng 9. Toàn bộ chênh lệch của mẫu nằm ở các câu người xác nhận là mất; phần đóng góp hiệu chỉnh cho L4 là khoảng 12,0 điểm [7,8, 16,2] trong 19,5.
-- **Chưa hiệu chỉnh được:** multi-hop (65%) và mức mất từng bước ở L16 vẫn là số của máy, có thể cũng bị phóng đại. Trong báo cáo phải ghi rõ "theo bộ chấm tự động".
+- **Chưa hiệu chỉnh được (tính đến 21/12):** multi-hop (65%) và mức mất từng bước ở L16 vẫn là số của máy, có thể cũng bị phóng đại. *Cập nhật 26/12:* multi-hop đã được xác nhận 40/40 (L23); bước tách claim chỉ 14/30 (L25). Trong báo cáo phải ghi rõ "theo bộ chấm tự động".
 
 ### Lỗi lệch câu của bộ chấm (phát hiện 21/12)
 

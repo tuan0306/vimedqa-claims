@@ -406,7 +406,7 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 | T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1–H4 đã chấm xong |
 | T7b | ROUGE-L, BLEU-4 và BERTScore xong cho K, F, G, V, M; `metrics.csv` đủ 81 dòng |
 | T8 | Đủ 10 phép so đặt trước (K, F, V, M), khớp bản độc lập |
-| T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12; Drive đã có 5 gói (trừ ViHERMES) |
+| T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12; Drive đã có 6 gói (trừ ViHERMES) |
 
 **Ba phép kiểm bắt buộc của T3:** (1) A1 dựng từ file đồ thị trùng ngữ cảnh A1 đã lưu ở mọi câu test; (2) bốn cấu hình mới không dài hơn L ở câu nào; (3) mọi claim của TreeCut và LayerCut nằm trong cây.
 
@@ -443,16 +443,16 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 |---|---|---|
 | Mô tả bài toán: phát biểu, phạm vi, vào / ra, ví dụ, hình | GĐ7 mục 2 và Hình 1 | Vẽ hình |
 | Dữ liệu: nguồn, quy mô, cách chia, tiền xử lý, chất lượng | GĐ7 mục 5; 200 câu mới, ViHERMES | Nêu rõ nhóm không huấn luyện nên không dùng tập train |
-| Điểm cộng: dữ liệu tiếng Việt, tự xây dữ liệu | ViMedAQA, 180 câu multi-hop, ViHERMES | H1: người kiểm |
+| Điểm cộng: dữ liệu tiếng Việt, tự xây dữ liệu | ViMedAQA, 180 câu multi-hop (người kiểm 120 câu eval, 117 đạt), ViHERMES | – |
 | Phương pháp, ít nhất một baseline, khác gì bài gốc | B0, B1, B2, B2cut; mục 4 của báo cáo | – |
-| Độ đo **tự động phổ biến** | ROUGE-L, BLEU, BERTScore đã tính cho cấu hình cũ | **Dàn ý đang để hết ở Appendix; đưa ROUGE-L vào Bảng 1.** T7b cho cấu hình mới |
+| Độ đo **tự động phổ biến** | ROUGE-L, BLEU-4, BERTScore cho mọi cấu hình (81 dòng); ROUGE-L đã vào Bảng 1 của dàn ý | – |
 | LLM-as-a-judge: tiêu chí và quy trình | `docs/judge.md`, có kappa với người | Tóm tắt tiêu chí trong thân bài |
-| Phân tích định lượng, ablation | Bảng 1, 2; chuỗi khối K | Chạy |
+| Phân tích định lượng, ablation | Bảng 1, 2; chuỗi khối K | – |
 | Phân tích định tính, ca khó, hạn chế | GĐ7 mục 6.5, 7 | Thêm ví dụ từ khối K |
-| Hướng phát triển bám kết quả | GĐ7 mục 7 | Sửa theo 5.1 |
+| Hướng phát triển bám kết quả | GĐ7, phần 7 của dàn ý (đã sửa theo 5.1) | – |
 | Mục 8: tóm tắt phương pháp đề xuất (nếu có) | Mention-Hop | – |
 | Mục 9: code, dữ liệu, notebook trên Drive | T9; gói nộp ở GĐ7 | Thử giải nén và chạy lại từ gói |
 | Tiếng Anh, ACL short, 4 trang, PDF, đúng template | GĐ7 | Viết |
-| Trích dẫn đủ dataset, model, code | GĐ7 mục 8 | Thêm ViHERMES, Llama-3.1, NavTree, F-GraphRAG, Nishida |
+| Trích dẫn đủ dataset, model, code | GĐ7 mục 8 (đã thêm ViHERMES, Llama 3.1, NavTree, F-GraphRAG, Nishida) | Lấy BibTeX |
 
 **Đúng đề tài:** "Local Knowledge Graphs" là đồ thị claim theo từng câu hỏi; "Multi-Level Information Summarization" là chuỗi A2 → Full; "Question Answering" là đầu ra. Khối K đo thẳng vào hai cụm đầu.
