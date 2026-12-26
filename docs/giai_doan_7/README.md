@@ -131,7 +131,7 @@ Số ở giữa hai mức làm tròn lên (319/400 = 0,798); bản in và tài l
 | L23 | Máy không phóng đại phần mất ở multi-hop | Người xác nhận 40/40 câu máy nói mất [0,912; 1,000]; 8/12 câu máy nói đủ | Người chấm (H2) | `check_sufficiency_h2` |
 | L24 | Multi-hop thua ở cả ba loại chỉ dẫn, không chỉ câu hỏi theo vị trí | ĐÚNG B2g → Fullg: vị trí 0,647 → 0,265 (34 câu), mục khác 0,714 → 0,310 (42), nội dung 0,750 → 0,477 (44) | Mô tả, loại do người gán (H1) | `analyze_robustness_2512` |
 | L25 | Bộ chấm phóng đại phần mất ở bước tách claim | Người xác nhận 14/30 [0,302; 0,639], **dưới ngưỡng**; máy nói đủ thì người đồng ý 10/10. Hiệu chỉnh: 62 → khoảng 29 câu [19; 40] trong 600 | Người chấm (H3) | `check_sufficiency_h3` |
-| L26 | Hai bộ chấm yếu hơn trên ViHERMES | Đủ / không đủ: kappa 0,533 [0,20; 0,80], **dưới ngưỡng 0,6**. Judge ĐÚNG hay không: đồng ý 24/30, kappa 0,600 [0,30; 0,87] | Người chấm (H4, 30 mục) | `check_sufficiency_h4` |
+| L26 | Hai bộ chấm yếu hơn trên ViHERMES | Đủ / không đủ: kappa 0,533 [0,20; 0,80], **dưới ngưỡng 0,6**. Judge ĐÚNG hay không: đồng ý 24/30, kappa 0,600 [0,30; 0,87] | Người chấm (H4, 30 mục). Chấm lại H3, H4 sau khi biết kết quả: 15/30 và kappa 0,467, vẫn dưới ngưỡng; nêu ở Appendix F | `check_sufficiency_h4`, `check_sufficiency_h3_h4_v2` |
 
 **Bản B2 nào:** trên test, B2 chính thức là 0,815, bản sinh lại cùng lượt với cấu hình GĐ6 là 0,810. Mọi số "600 câu" và mọi phép so với B2cut dùng bản sinh lại; L1 và Bảng 1 dùng bản chính thức. A1, A2 trên test là bản cũ.
 

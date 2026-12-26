@@ -312,6 +312,7 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
 | Judge, ĐÚNG hay không | 24/30 = 0,800 | 0,600 [0,30; 0,87] | Không đặt ngưỡng trước |
 | Judge, ba nhãn | 20/30 = 0,667 | 0,490 | như trên |
 
+- **Chấm lại (26/12, làm sau khi đã biết kết quả lượt 1, nên không thay số chính):** H3 xác nhận 15/30 [0,332; 0,668]; H4 kappa 0,467, judge ĐÚNG hay không 0,537. **Cả hai vẫn dưới ngưỡng, kết luận không đổi.** Hai lượt trùng nhau 39/40 mục ở H3 và 29/30 ở H4 (cột `du`). Số chính là lượt 1; báo cáo nêu cả hai lượt.
 - **Hệ quả:** 4.5 không ghi trước cách xử lý khi H4 trượt, nên áp dụng quy tắc của GĐ5 (kappa dưới 0,6 thì chỉ báo mô tả). **V2 và mọi số P(đủ) trên ViHERMES chỉ là mô tả**, không dùng p để kết luận. Không sửa prompt, không chấm lại.
 - **V1 giữ là phép so đặt trước**, vì dùng judge chứ không dùng bộ chấm đủ; phải báo kèm kappa 0,600 của judge trên tập này (câu một bước là 0,83).
 - **Chiều lệch không có lợi cho kết luận của nhóm (mẫu rất nhỏ):** ở B2, 3/5 mục máy nói không đủ được người sửa thành đủ; ở Full, 2/5 mục máy nói đủ bị người sửa thành không đủ. Nếu theo người thì khoảng cách B2 − Full còn rộng hơn, nhưng mỗi ô chỉ 5 mục nên không dùng làm số báo cáo.
