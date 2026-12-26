@@ -1,6 +1,6 @@
 # Giai đoạn 6: Thực nghiệm bổ sung trước khi viết báo cáo
 
-**Trạng thái (tối 26/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. **Mọi khối K, F, G, V, M đã chạy, chấm và tính lại độc lập**; kết quả ở 5.2 và 5.3. Còn chờ người chấm phiếu H3 và H4. Tiến độ từng việc ở mục 10.
+**Trạng thái (tối 26/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. **Mọi khối K, F, G, V, M đã chạy, chấm và tính lại độc lập**; kết quả ở 5.2 và 5.3. Phiếu H3 đã chấm, **dưới ngưỡng** (5.3). Còn chờ người chấm phiếu H4. Tiến độ từng việc ở mục 10.
 **Hạn:** khóa thực nghiệm trưa 31/12/2026. Viết báo cáo là Giai đoạn 7 (`docs/giai_doan_7/README.md`, 31/12 – 06/01). Hạn nộp mới 07/01/2027.
 
 **Đọc nhanh:** mục 1 (vì sao), mục 3 (chuỗi so sánh), mục 5 (phép so đặt trước), mục 9 (lịch), mục 10 (danh sách việc), mục 12 (đối chiếu yêu cầu giảng viên).
@@ -253,14 +253,14 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_k600_2512.txt`. B2 và Full 
 **P(đủ) theo chuỗi, 600 câu:** B2 0,952 → A1 0,858 → A1cut 0,805 → TreeCut 0,790 → LayerCut 0,757 → A2 0,723 → Full 0,675; B2cut 0,887.
 
 - **Rơi vào dòng "K1 giảm, K3 không có ý nghĩa" của 5.1:** không quy lỗi chính cho việc LLM viết lại. GĐ7 phải sửa mọi câu đang viết như vậy.
-- **Mô tả, p chưa hiệu chỉnh:** bước rơi nhiều nhất là tách claim (B2 → A1, −9,3 điểm; độ dài hai bên gần bằng nhau, trung vị khoảng 4.450 ký tự). Chia tầng (A2 → Full) −4,8 (p 0,012). Bỏ câu hỏi khi xếp (TreeCut → LayerCut) −3,3 (p 0,019). Đoạn thô hơn claim ở cùng giới hạn độ dài: +8,2 (P(đủ)), +8,0 (ĐÚNG), cả hai p ≤ 0,0001.
+- **Mô tả, p chưa hiệu chỉnh:** theo máy, bước rơi nhiều nhất là tách claim (B2 → A1, −9,3 điểm, người chỉ xác nhận 14/30, xem H3 ở 5.3; độ dài hai bên gần bằng nhau, trung vị khoảng 4.450 ký tự). Chia tầng (A2 → Full) −4,8 (p 0,012). Bỏ câu hỏi khi xếp (TreeCut → LayerCut) −3,3 (p 0,019). Đoạn thô hơn claim ở cùng giới hạn độ dài: +8,2 (P(đủ)), +8,0 (ĐÚNG), cả hai p ≤ 0,0001.
 - **Độ đúng khi viết lại (LayerCut → A2) giảm 6,3 điểm, p 0,0018**, nhưng chỉ là mô tả: không dùng để thay K3. Hai độ đo lệch nhau ở điểm này, phải báo cả hai.
 - **P(đủ) và ĐÚNG đi cùng nhau:** ở mọi cấu hình, trả lời đúng 0,77–0,90 khi đủ và 0,22–0,41 khi không đủ.
 - **Bổ sung 26/12, phải báo cùng K1 và K3:**
   - **K1 chỉ thấy ở P(đủ), không thấy ở độ đúng.** A1 → A1cut: P(đủ) −5,3 nhưng ĐÚNG 0,742 → 0,742 (36/36, p 1,0). Không viết "rút ngắn claim làm giảm độ đúng" trên câu một bước.
   - **K3 chưa ngã ngũ.** Trên tập sạch 316 câu (mô tả), LayerCut → A2 giảm 7,6 điểm P(đủ), p 0,002; trên 600 câu là −3,3, p Holm 0,16. Kết luận đặt trước vẫn là "không phát hiện được".
   - **Ba bước sau khi chọn claim, gộp lại, có mất** (mô tả, TreeCut → Full, TreeCut không dài hơn Full): P(đủ) 0,790 → 0,675 = −11,5 (105/36) và ĐÚNG 0,730 → 0,615 = −11,5 (123/54), cả hai p < 0,0001. Gồm bỏ câu hỏi khi xếp, viết lại và chia tầng; không quy được cho riêng bước nào.
-- **H3:** K3 không có ý nghĩa nên chuyển sang bước rơi nhiều nhất, theo quy tắc ở 4.5. Chọn B2 → A1. Phiếu `suff_h3.xlsx`.
+- **H3:** K3 không có ý nghĩa nên chuyển sang bước rơi nhiều nhất, theo quy tắc ở 4.5. Chọn B2 → A1. Phiếu `suff_h3.xlsx`; kết quả ở 5.3.
 
 ### 5.3 Kết quả khối V, M và G (26/12, đã tính lại bằng code độc lập)
 
@@ -296,6 +296,12 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
 - Tập sạch 117 câu và cả ba loại chỉ dẫn (H1) cho cùng chiều ở B2g → Fullg và ở bước rút ngắn.
 
 **Soát nhãn (26/12).** Bộ chấm đủ có lúc gán nhầm ý giữa các câu cùng lô. Dò bằng độ trùng từ giữa ý chính với câu hỏi và đáp án trên mọi nhãn GĐ6: K, F, G có 7/4.160 mục nghi ngờ (gồm nhãn B2g, Fullg cũ), V 0/640, M 2/800. Bỏ các câu test và câu mới nghi ngờ cùng 5 câu đã biết từ 21/12 (còn 590): K1 −5,6 (p 0,0001), K2 −1,4 (p 0,24), K3 −3,4 (p 0,08), F2 −28,9; kết luận không đổi. Không chấm lại, giữ số gốc.
+
+**Kết quả H3 (26/12, 1 người, 40 mục, bước tách claim B2 → A1): KHÔNG ĐẠT ngưỡng.** Máy nói mất: người xác nhận **14/30** = 0,467 [0,302; 0,639], cận dưới không vượt 0,5. Máy nói đủ: người xác nhận 10/10.
+- **Áp dụng quy tắc ở 4.5:** mức mất P(đủ) ở bước tách claim (−9,3) chỉ để mô tả, luôn kèm số hiệu chỉnh: 62 câu máy đếm × 0,467 = khoảng 29 câu [19; 40], tức 5% [3%; 7%] của 571 ngữ cảnh đủ, thay cho 11% của máy.
+- **Không vững ở sát ngưỡng:** 14/30 câu người ghi "sát ranh" (10 nghiêng `DU`, 4 nghiêng `KHONG_DU`). Đổi hết về một phía thì tỉ lệ xác nhận là 10/30 tới 24/30.
+- **Hệ quả rộng hơn:** bộ chấm khắt khe với ngữ cảnh dạng claim, nên P(đủ) của A1 có thể bị đánh giá thấp. So sánh giữa đoạn thô và claim (B2 → A1, A1cut → B2cut) chịu ảnh hưởng trực tiếp. K1, K2 so claim với claim, nên độ lệch có thể có ở cả hai bên, nhưng chưa được người kiểm riêng.
+- **Không bị ảnh hưởng:** mọi kết quả ĐÚNG, gồm K4, F1, V1, M1, và mức giảm ĐÚNG ở bước tách claim (−9,3; 94/38).
 
 **Phiếu H4:** `suff_h4.xlsx`, 30 mục (B2, B2cut, Full mỗi loại 5 đủ và 5 không đủ theo máy). Đã kiểm: không lộ nhãn hay tên cấu hình, không trùng câu với vòng khác.
 
@@ -384,10 +390,10 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 |---|---|
 | T0–T5 | Xong. T2: vế "giữ cùng độ dài" đã bỏ khỏi câu nêu tính mới |
 | T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, xong và đã kiểm |
-| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2 đã chấm; H3, H4 đã có phiếu, chờ người chấm |
+| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2, H3 đã chấm; H4 đã có phiếu, chờ người chấm |
 | T7b | ROUGE-L, BLEU-4 và BERTScore xong cho K, F, G, V, M; `metrics.csv` đủ 81 dòng |
 | T8 | Đủ 10 phép so đặt trước (K, F, V, M), khớp bản độc lập |
-| T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12 |
+| T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12; Drive đã có 5 gói (trừ ViHERMES) |
 
 **Ba phép kiểm bắt buộc của T3:** (1) A1 dựng từ file đồ thị trùng ngữ cảnh A1 đã lưu ở mọi câu test; (2) bốn cấu hình mới không dài hơn L ở câu nào; (3) mọi claim của TreeCut và LayerCut nằm trong cây.
 
