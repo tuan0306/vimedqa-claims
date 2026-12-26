@@ -1,6 +1,6 @@
 # Giai đoạn 6: Thực nghiệm bổ sung trước khi viết báo cáo
 
-**Trạng thái (tối 25/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. Khối K và F **xong**, kết quả ở 5.2. Khối G: có đúng/sai, chưa có đủ/không đủ. Khối V và M: đã sinh câu trả lời và kiểm xong, chưa chấm đủ. Hạn mức Gemini ngày 25/12 đã hết, chấm tiếp từ 15:00 ngày 26/12. Tiến độ từng việc ở mục 10.
+**Trạng thái (tối 26/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. **Mọi khối K, F, G, V, M đã chạy, chấm và tính lại độc lập**; kết quả ở 5.2 và 5.3. Còn chờ người chấm phiếu H3 và H4. Tiến độ từng việc ở mục 10.
 **Hạn:** khóa thực nghiệm trưa 31/12/2026. Viết báo cáo là Giai đoạn 7 (`docs/giai_doan_7/README.md`, 31/12 – 06/01). Hạn nộp mới 07/01/2027.
 
 **Đọc nhanh:** mục 1 (vì sao), mục 3 (chuỗi so sánh), mục 5 (phép so đặt trước), mục 9 (lịch), mục 10 (danh sách việc), mục 12 (đối chiếu yêu cầu giảng viên).
@@ -256,7 +256,48 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_k600_2512.txt`. B2 và Full 
 - **Mô tả, p chưa hiệu chỉnh:** bước rơi nhiều nhất là tách claim (B2 → A1, −9,3 điểm; độ dài hai bên gần bằng nhau, trung vị khoảng 4.450 ký tự). Chia tầng (A2 → Full) −4,8 (p 0,012). Bỏ câu hỏi khi xếp (TreeCut → LayerCut) −3,3 (p 0,019). Đoạn thô hơn claim ở cùng giới hạn độ dài: +8,2 (P(đủ)), +8,0 (ĐÚNG), cả hai p ≤ 0,0001.
 - **Độ đúng khi viết lại (LayerCut → A2) giảm 6,3 điểm, p 0,0018**, nhưng chỉ là mô tả: không dùng để thay K3. Hai độ đo lệch nhau ở điểm này, phải báo cả hai.
 - **P(đủ) và ĐÚNG đi cùng nhau:** ở mọi cấu hình, trả lời đúng 0,77–0,90 khi đủ và 0,22–0,41 khi không đủ.
+- **Bổ sung 26/12, phải báo cùng K1 và K3:**
+  - **K1 chỉ thấy ở P(đủ), không thấy ở độ đúng.** A1 → A1cut: P(đủ) −5,3 nhưng ĐÚNG 0,742 → 0,742 (36/36, p 1,0). Không viết "rút ngắn claim làm giảm độ đúng" trên câu một bước.
+  - **K3 chưa ngã ngũ.** Trên tập sạch 316 câu (mô tả), LayerCut → A2 giảm 7,6 điểm P(đủ), p 0,002; trên 600 câu là −3,3, p Holm 0,16. Kết luận đặt trước vẫn là "không phát hiện được".
+  - **Ba bước sau khi chọn claim, gộp lại, có mất** (mô tả, TreeCut → Full, TreeCut không dài hơn Full): P(đủ) 0,790 → 0,675 = −11,5 (105/36) và ĐÚNG 0,730 → 0,615 = −11,5 (123/54), cả hai p < 0,0001. Gồm bỏ câu hỏi khi xếp, viết lại và chia tầng; không quy được cho riêng bước nào.
 - **H3:** K3 không có ý nghĩa nên chuyển sang bước rơi nhiều nhất, theo quy tắc ở 4.5. Chọn B2 → A1. Phiếu `suff_h3.xlsx`.
+
+### 5.3 Kết quả khối V, M và G (26/12, đã tính lại bằng code độc lập)
+
+Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
+
+| Phép so đặt trước | Tập | Trước → sau [KTC 95%] | Mất / được | p Holm | Đọc theo 5.1 |
+|---|---|---|---|---|---|
+| V1, ĐÚNG, Raw → Full | ViHERMES 160 | 0,700 → 0,406, **−29,4** [−38,1; −20,0] | 60 / 13 | < 0,0001 | Giảm: không thu hẹp kết luận về câu một bước |
+| V2, P(đủ), Raw → Full | như trên | 0,900 → 0,569, **−33,1** [−40,6; −25,6] | 56 / 3 | < 0,0001 | Giảm |
+| M1, ĐÚNG, B2 → Full | 200 mới, Llama 3.1 8B | 0,865 → 0,580, **−28,5** [−36,0; −21,0] | 67 / 10 | < 0,0001 | Lặp lại với model thứ hai |
+| M2, P(đủ), B2 → Full | như trên | 0,960 → 0,670, **−29,0** [−35,5; −22,5] | 60 / 2 | < 0,0001 | Lặp lại |
+
+**Bốn cấu hình trên hai khối (mô tả):**
+
+| | P(đủ): B2 / B2cut / TreeCut / Full | ĐÚNG: B2 / B2cut / TreeCut / Full | ĐÚNG, Full → B2cut |
+|---|---|---|---|
+| F, Qwen, 200 mới | 0,960 / 0,905 / 0,815 / 0,670 | 0,885 / 0,860 / 0,740 / 0,605 | +25,5 |
+| M, Llama, 200 mới | 0,960 / 0,930 / 0,845 / 0,670 | 0,865 / 0,875 / 0,770 / 0,580 | +29,5 |
+| V, ViHERMES 160 | 0,900 / 0,831 / 0,556 / 0,569 | 0,700 / 0,663 / 0,506 / 0,406 | +25,6 |
+
+- **M2 trùng số với F2 là ngẫu nhiên, đã kiểm:** ngữ cảnh Full của hai model khác nhau ở cả 200 câu, nhãn lệch nhau ở 72 câu (36 mỗi chiều). Nhãn B2 giống nhau vì cùng một ngữ cảnh.
+- **ViHERMES theo số bước:** ĐÚNG giảm 35,0 điểm ở câu 2 bước và 23,7 ở câu 3 bước (80 câu mỗi loại, mô tả).
+- **Chỗ mất khác nhau giữa các tập (mô tả):** TreeCut → Full mất P(đủ) 14,5 điểm (Qwen) và 17,5 điểm (Llama) trên câu mới, nhưng không mất trên ViHERMES (+1,3; p 0,87), nơi phần mất đã xảy ra trước TreeCut. ĐÚNG vẫn giảm 10,0 điểm ở đó (p 0,029).
+
+**Khối G, multi-hop eval 120, đủ đoạn hai bài (chỉ mô tả, p chưa hiệu chỉnh):**
+
+| | B2g | A1g | A1cutg | TreeCutg | LayerCutg | A2g | Fullg | B2gcut |
+|---|---|---|---|---|---|---|---|---|
+| P(đủ) | 0,967 | 0,892 | 0,492 | 0,392 | 0,317 | 0,283 | 0,342 | 0,800 |
+| ĐÚNG | 0,708 | 0,608 | 0,358 | 0,417 | 0,408 | 0,325 | 0,358 | 0,700 |
+
+- **Rút ngắn danh sách claim là chỗ mất lớn nhất:** P(đủ) −40,0 (53/5) và ĐÚNG −25,0. Khác câu một bước, ở đây cả hai độ đo cùng giảm. Viết lại −3,3 (p 0,48).
+- Tập sạch 117 câu và cả ba loại chỉ dẫn (H1) cho cùng chiều ở B2g → Fullg và ở bước rút ngắn.
+
+**Soát nhãn (26/12).** Bộ chấm đủ có lúc gán nhầm ý giữa các câu cùng lô. Dò bằng độ trùng từ giữa ý chính với câu hỏi và đáp án trên mọi nhãn GĐ6: K, F, G có 7/4.160 mục nghi ngờ (gồm nhãn B2g, Fullg cũ), V 0/640, M 2/800. Bỏ các câu test và câu mới nghi ngờ cùng 5 câu đã biết từ 21/12 (còn 590): K1 −5,6 (p 0,0001), K2 −1,4 (p 0,24), K3 −3,4 (p 0,08), F2 −28,9; kết luận không đổi. Không chấm lại, giữ số gốc.
+
+**Phiếu H4:** `suff_h4.xlsx`, 30 mục (B2, B2cut, Full mỗi loại 5 đủ và 5 không đủ theo máy). Đã kiểm: không lộ nhãn hay tên cấu hình, không trùng câu với vòng khác.
 
 ---
 
@@ -274,6 +315,7 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_k600_2512.txt`. B2 và Full 
 
 - GPU suy từ log `report_test_k5.json` của lượt test 400; model Llama có thể chậm hơn.
 - Gemini: lô 10 cho judge, lô 3 cho bộ chấm. Với 450 lượt mỗi ngày, một key mất khoảng 5,5 ngày (**không kịp** nếu bắt đầu 26/12), hai key như ở GĐ5 mất khoảng 2,8 ngày. Vậy cần cả hai key; nếu chỉ có một thì bỏ khối M và V. **Đây là đường găng**, không phải GPU.
+- **Thực tế 26/12:** chấm nốt G, V, M hết khoảng 1.000 lượt gọi vì Gemini hay báo quá tải (503), xong trong 75 phút với ba key chạy song song.
 - **Cập nhật 25/12:** có thêm key thứ ba, nên không phải bỏ khối nào. Còn lại khoảng 870 lượt nếu không phải gọi lại: G 240 (đủ/không đủ), V 64 + 216, M 80 + 268.
 
 ---
@@ -336,16 +378,16 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 | T8 | Phép so mục 5 | `scripts/analyze_gd6.py`, test | Số khớp bản tính độc lập |
 | T9 | Ghi kết quả, vị trí output, Drive | file này, `docs/vi_tri_output.md` | Mọi file có dòng vị trí |
 
-**Tiến độ (tối 25/12):**
+**Tiến độ (tối 26/12):**
 
 | Mã | Tình trạng |
 |---|---|
 | T0–T5 | Xong. T2: vế "giữ cùng độ dài" đã bỏ khỏi câu nêu tính mới |
 | T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, xong và đã kiểm |
-| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2 đã chấm; H3 chờ người chấm; H4 chờ nhãn khối V |
+| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2 đã chấm; H3, H4 đã có phiếu, chờ người chấm |
 | T7b | ROUGE-L, BLEU-4 và BERTScore xong cho K, F, G, V, M; `metrics.csv` đủ 81 dòng |
-| T8 | K1–K4, F1, F2 đã tính và khớp bản độc lập. V, M chờ nhãn |
-| T9 | Kết quả K, F ở 5.2; sổ vị trí cập nhật tới tối 25/12. Chưa đưa lên Drive |
+| T8 | Đủ 10 phép so đặt trước (K, F, V, M), khớp bản độc lập |
+| T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12 |
 
 **Ba phép kiểm bắt buộc của T3:** (1) A1 dựng từ file đồ thị trùng ngữ cảnh A1 đã lưu ở mọi câu test; (2) bốn cấu hình mới không dài hơn L ở câu nào; (3) mọi claim của TreeCut và LayerCut nằm trong cây.
 
