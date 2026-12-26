@@ -1,6 +1,6 @@
 # Giai đoạn 6: Thực nghiệm bổ sung trước khi viết báo cáo
 
-**Trạng thái (tối 26/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. **Mọi khối K, F, G, V, M đã chạy, chấm và tính lại độc lập**; kết quả ở 5.2 và 5.3. Phiếu H3 đã chấm, **dưới ngưỡng** (5.3). Còn chờ người chấm phiếu H4. Tiến độ từng việc ở mục 10.
+**Trạng thái (tối 26/12/2026):** kế hoạch bản 2, Tuấn duyệt 24/12. Code khóa ở `ec0e63fe6e`. **Mọi khối K, F, G, V, M đã chạy, chấm và tính lại độc lập**; kết quả ở 5.2 và 5.3. Phiếu H3 đã chấm, **dưới ngưỡng** (5.3). Phiếu H4 đã chấm: bộ chấm đủ **dưới ngưỡng trên ViHERMES**, nên V2 chỉ là mô tả. Mọi việc chấm tay đã xong. Tiến độ từng việc ở mục 10.
 **Hạn:** khóa thực nghiệm trưa 31/12/2026. Viết báo cáo là Giai đoạn 7 (`docs/giai_doan_7/README.md`, 31/12 – 06/01). Hạn nộp mới 07/01/2027.
 
 **Đọc nhanh:** mục 1 (vì sao), mục 3 (chuỗi so sánh), mục 5 (phép so đặt trước), mục 9 (lịch), mục 10 (danh sách việc), mục 12 (đối chiếu yêu cầu giảng viên).
@@ -269,7 +269,7 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
 | Phép so đặt trước | Tập | Trước → sau [KTC 95%] | Mất / được | p Holm | Đọc theo 5.1 |
 |---|---|---|---|---|---|
 | V1, ĐÚNG, Raw → Full | ViHERMES 160 | 0,700 → 0,406, **−29,4** [−38,1; −20,0] | 60 / 13 | < 0,0001 | Giảm: không thu hẹp kết luận về câu một bước |
-| V2, P(đủ), Raw → Full | như trên | 0,900 → 0,569, **−33,1** [−40,6; −25,6] | 56 / 3 | < 0,0001 | Giảm |
+| V2, P(đủ), Raw → Full | như trên | 0,900 → 0,569, **−33,1** [−40,6; −25,6] | 56 / 3 | < 0,0001 | Giảm, nhưng **hạ xuống mô tả** vì H4 dưới ngưỡng |
 | M1, ĐÚNG, B2 → Full | 200 mới, Llama 3.1 8B | 0,865 → 0,580, **−28,5** [−36,0; −21,0] | 67 / 10 | < 0,0001 | Lặp lại với model thứ hai |
 | M2, P(đủ), B2 → Full | như trên | 0,960 → 0,670, **−29,0** [−35,5; −22,5] | 60 / 2 | < 0,0001 | Lặp lại |
 
@@ -303,7 +303,19 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
 - **Hệ quả rộng hơn:** bộ chấm khắt khe với ngữ cảnh dạng claim, nên P(đủ) của A1 có thể bị đánh giá thấp. So sánh giữa đoạn thô và claim (B2 → A1, A1cut → B2cut) chịu ảnh hưởng trực tiếp. K1, K2 so claim với claim, nên độ lệch có thể có ở cả hai bên, nhưng chưa được người kiểm riêng.
 - **Không bị ảnh hưởng:** mọi kết quả ĐÚNG, gồm K4, F1, V1, M1, và mức giảm ĐÚNG ở bước tách claim (−9,3; 94/38).
 
-**Phiếu H4:** `suff_h4.xlsx`, 30 mục (B2, B2cut, Full mỗi loại 5 đủ và 5 không đủ theo máy). Đã kiểm: không lộ nhãn hay tên cấu hình, không trùng câu với vòng khác.
+**Kết quả H4 (26/12, 1 người, 30 mục ViHERMES; B2, B2cut, Full mỗi loại 5 đủ và 5 không đủ theo máy):**
+
+| Bộ chấm | Đồng ý | Kappa [KTC 95%] | Kết luận |
+|---|---|---|---|
+| Đủ / không đủ | 23/30 = 0,767 | **0,533** [0,20; 0,80] | **Dưới ngưỡng 0,6** |
+| B2 / B2cut / Full (mô tả, 10 mục mỗi loại) | 0,6 / 0,9 / 0,8 | 0,2 / 0,8 / 0,6 | – |
+| Judge, ĐÚNG hay không | 24/30 = 0,800 | 0,600 [0,30; 0,87] | Không đặt ngưỡng trước |
+| Judge, ba nhãn | 20/30 = 0,667 | 0,490 | như trên |
+
+- **Hệ quả:** 4.5 không ghi trước cách xử lý khi H4 trượt, nên áp dụng quy tắc của GĐ5 (kappa dưới 0,6 thì chỉ báo mô tả). **V2 và mọi số P(đủ) trên ViHERMES chỉ là mô tả**, không dùng p để kết luận. Không sửa prompt, không chấm lại.
+- **V1 giữ là phép so đặt trước**, vì dùng judge chứ không dùng bộ chấm đủ; phải báo kèm kappa 0,600 của judge trên tập này (câu một bước là 0,83).
+- **Chiều lệch không có lợi cho kết luận của nhóm (mẫu rất nhỏ):** ở B2, 3/5 mục máy nói không đủ được người sửa thành đủ; ở Full, 2/5 mục máy nói đủ bị người sửa thành không đủ. Nếu theo người thì khoảng cách B2 − Full còn rộng hơn, nhưng mỗi ô chỉ 5 mục nên không dùng làm số báo cáo.
+- **Judge không thiên về cấu hình nào thấy được:** số câu ĐÚNG theo người và theo máy là 7 và 6 (B2), 3 và 3 (B2cut), 5 và 4 (Full).
 
 ---
 
@@ -390,7 +402,7 @@ Giai đoạn 7: viết 31/12 – 03/01, soát số và trích dẫn 04 – 05/01
 |---|---|
 | T0–T5 | Xong. T2: vế "giữ cùng độ dài" đã bỏ khỏi câu nêu tính mới |
 | T6 | Notebook 09 (K, G), 10 (F), 11 (V) xong và đã kiểm. Khối M tách ra notebook 12, xong và đã kiểm |
-| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1, H2, H3 đã chấm; H4 đã có phiếu, chờ người chấm |
+| T7 | Bộ chấm và phiếu xong cho H1, H2, H3. H1–H4 đã chấm xong |
 | T7b | ROUGE-L, BLEU-4 và BERTScore xong cho K, F, G, V, M; `metrics.csv` đủ 81 dòng |
 | T8 | Đủ 10 phép so đặt trước (K, F, V, M), khớp bản độc lập |
 | T9 | Kết quả ở 5.2, 5.3; sổ vị trí cập nhật tới tối 26/12; Drive đã có 5 gói (trừ ViHERMES) |

@@ -2,7 +2,7 @@
 
 **Trạng thái:** bản 4 (26/12/2026), viết lại theo bảng 5.1 của `docs/giai_doan_6/README.md` sau khi mọi khối thực nghiệm có đủ nhãn. **Chờ Tuấn duyệt.** Tên bài giữ như bản Tuấn duyệt 21/12. Chưa viết báo cáo; chỉ bắt đầu khi Tuấn bảo.
 
-**Còn chờ:** phiếu H4 (hai bộ chấm trên ViHERMES). Có kết quả thì điền vào L21 và Limitations. Phiếu H3 đã chấm, dưới ngưỡng: xem L25.
+**Chấm tay đã xong hết.** H3 (tách claim) và H4 (ViHERMES) đều dưới ngưỡng: xem L25, L26. Hệ quả: P(đủ) ở bước tách claim và mọi P(đủ) trên ViHERMES chỉ là mô tả.
 
 **Đổi chính so với bản 3:** (1) câu kết chính là so với đoạn thô cắt ngắn ở cùng giới hạn độ dài; (2) không quy lỗi cho riêng việc LLM viết lại; (3) thêm 200 câu mới, model thứ hai, ViHERMES, và từng bước trên multi-hop; (4) L12 và L16 thay bằng kết quả đặt trước.
 
@@ -126,11 +126,12 @@ Số ở giữa hai mức làm tròn lên (319/400 = 0,798); bản in và tài l
 | L18 | **Câu kết chính.** Đoạn thô cắt ngắn, không dài hơn bản tóm tắt, hơn cả pipeline | 600 câu: Full 0,615 → B2cut 0,822, **+20,7** [+16,3; +24,7], 36/160, p Holm < 0,0001; test +18,2, câu mới +25,5. B2 → B2cut −1,3 (p 0,44, mô tả) | Đặt trước (K4) | `analyze_gd6_2612` |
 | L19 | Rút ngắn danh sách claim làm mất bằng chứng | 600 câu, P(đủ) 0,858 → 0,805, −5,3 [−8,0; −2,7], p Holm 0,0005; **ĐÚNG không đổi** 0,742 → 0,742 (mô tả) | Đặt trước (K1) | như trên |
 | L20 | Đồ thị chọn claim, và LLM viết lại: không phát hiện được khác biệt | K2 −1,5 [−3,2; +0,5], p Holm 0,19. K3 −3,3 [−7,2; +0,2], p Holm 0,16. Mô tả: gộp ba bước xếp, viết lại, chia tầng (TreeCut → Full) mất 11,5 điểm ở cả P(đủ) lẫn ĐÚNG | Đặt trước (K2, K3) | như trên |
-| L21 | Kết quả chính lặp lại | Câu mới: ĐÚNG 0,885 → 0,605, P(đủ) 0,960 → 0,670. Llama: 0,865 → 0,580, 0,960 → 0,670. ViHERMES: 0,700 → 0,406, 0,900 → 0,569. Cả sáu p Holm < 0,0001. B2cut hơn Full 25,5–29,5 điểm ĐÚNG ở cả ba (mô tả) | Đặt trước (F, M, V) | như trên |
+| L21 | Kết quả chính lặp lại | Câu mới: ĐÚNG 0,885 → 0,605, P(đủ) 0,960 → 0,670. Llama: 0,865 → 0,580, 0,960 → 0,670. ViHERMES: 0,700 → 0,406 (P(đủ) 0,900 → 0,569 chỉ là mô tả, L26). Năm phép so còn lại p Holm < 0,0001. B2cut hơn Full 25,5–29,5 điểm ĐÚNG ở cả ba (mô tả) | Đặt trước (F, M, V) | như trên |
 | L22 | Multi-hop, đủ đoạn hai bài: mất nhiều nhất khi rút ngắn claim | P(đủ) 0,967 → A1 0,892 → A1cut **0,492** → TreeCut 0,392 → LayerCut 0,317 → A2 0,283 → Full 0,342; B2cut 0,800. ĐÚNG ở bước rút ngắn 0,608 → 0,358 | Mô tả (khối G) | như trên |
 | L23 | Máy không phóng đại phần mất ở multi-hop | Người xác nhận 40/40 câu máy nói mất [0,912; 1,000]; 8/12 câu máy nói đủ | Người chấm (H2) | `check_sufficiency_h2` |
 | L24 | Multi-hop thua ở cả ba loại chỉ dẫn, không chỉ câu hỏi theo vị trí | ĐÚNG B2g → Fullg: vị trí 0,647 → 0,265 (34 câu), mục khác 0,714 → 0,310 (42), nội dung 0,750 → 0,477 (44) | Mô tả, loại do người gán (H1) | `analyze_robustness_2512` |
 | L25 | Bộ chấm phóng đại phần mất ở bước tách claim | Người xác nhận 14/30 [0,302; 0,639], **dưới ngưỡng**; máy nói đủ thì người đồng ý 10/10. Hiệu chỉnh: 62 → khoảng 29 câu [19; 40] trong 600 | Người chấm (H3) | `check_sufficiency_h3` |
+| L26 | Hai bộ chấm yếu hơn trên ViHERMES | Đủ / không đủ: kappa 0,533 [0,20; 0,80], **dưới ngưỡng 0,6**. Judge ĐÚNG hay không: đồng ý 24/30, kappa 0,600 [0,30; 0,87] | Người chấm (H4, 30 mục) | `check_sufficiency_h4` |
 
 **Bản B2 nào:** trên test, B2 chính thức là 0,815, bản sinh lại cùng lượt với cấu hình GĐ6 là 0,810. Mọi số "600 câu" và mọi phép so với B2cut dùng bản sinh lại; L1 và Bảng 1 dùng bản chính thức. A1, A2 trên test là bản cũ.
 
@@ -166,7 +167,7 @@ Phải kiểm lại cách gọi ViHERMES theo bài gốc của họ trước khi
    - **RQ3.** Khi truy xuất thiếu bằng chứng, cái gì giúp, và có cần đồ thị không?
 4. **Đóng góp (3 gạch đầu dòng):**
    - Tách một pipeline tóm tắt đồ thị đã công bố thành từng thao tác, giữ nguyên truy xuất, kèm đối chứng cắt ngắn; phép so và cách đọc đặt trước khi chạy.
-   - Nhãn sufficiency có người kiểm (kappa 0,75; xác nhận 27/40 câu mất ở câu một bước, 40/40 ở multi-hop; riêng bước tách claim chỉ 14/30), lặp lại trên câu mới, model thứ hai và ViHERMES.
+   - Nhãn sufficiency có người kiểm (kappa 0,75; xác nhận 27/40 câu mất ở câu một bước, 40/40 ở multi-hop; riêng bước tách claim chỉ 14/30), lặp lại trên câu mới và model thứ hai. Trên ViHERMES chỉ khẳng định bằng tỉ lệ ĐÚNG.
    - Đối chứng truy xuất cho thấy bước nhảy theo tên được nhắc giúp câu multi-hop mà không cần đồ thị; kèm 180 câu hỏi multi-hop tiếng Việt, 120 câu eval có người kiểm.
 
 ### 2. Problem Description (200 từ + Hình 1)
@@ -231,7 +232,7 @@ Mỗi đoạn mở bằng một câu kết luận in đậm.
 ### 7. Conclusion and Future Work (180 từ)
 
 - Trả lời RQ1–RQ3, mỗi câu hỏi một câu. Một câu khuyến nghị (mục 1.4).
-- **Limitations (bắt buộc, gọn):** hai LLM trả lời cùng cỡ 7–8B; bản cài lại chưa đối chiếu được với số của bài gốc; test 400 đã phân tích nhiều lần, nên báo riêng 200 câu mới; câu multi-hop do LLM sinh, thuận lợi cho khớp tên; ViHERMES cũng do LLM sinh và phần lớn là câu hỏi song song; judge multi-hop chỉ đạt kappa 0,54; bộ chấm sufficiency khắt khe hơn người ở câu một bước, nên số từng bước có thể bị phóng đại; ở bước tách claim người chỉ xác nhận 14/30 câu mất; P(đủ) và ĐÚNG không khớp ở bước rút ngắn; thứ tự thao tác là một lựa chọn, đổi thứ tự có thể cho phần đóng góp khác; công suất chỉ đủ cho hiệu ứng khoảng 5 điểm, nên K2, K3 không có ý nghĩa không chứng minh là không có tác dụng; bộ chấm gán nhầm ý giữa các câu cùng lô ở rất ít mục (bỏ đi không đổi kết luận); phân tích độ sâu dùng độ phủ từ vựng.
+- **Limitations (bắt buộc, gọn):** trên ViHERMES bộ chấm sufficiency không đạt ngưỡng (kappa 0,53) nên chỉ báo tỉ lệ ĐÚNG, với judge kappa 0,60 (30 mục); hai LLM trả lời cùng cỡ 7–8B; bản cài lại chưa đối chiếu được với số của bài gốc; test 400 đã phân tích nhiều lần, nên báo riêng 200 câu mới; câu multi-hop do LLM sinh, thuận lợi cho khớp tên; ViHERMES cũng do LLM sinh và phần lớn là câu hỏi song song; judge multi-hop chỉ đạt kappa 0,54; bộ chấm sufficiency khắt khe hơn người ở câu một bước, nên số từng bước có thể bị phóng đại; ở bước tách claim người chỉ xác nhận 14/30 câu mất; P(đủ) và ĐÚNG không khớp ở bước rút ngắn; thứ tự thao tác là một lựa chọn, đổi thứ tự có thể cho phần đóng góp khác; công suất chỉ đủ cho hiệu ứng khoảng 5 điểm, nên K2, K3 không có ý nghĩa không chứng minh là không có tác dụng; bộ chấm gán nhầm ý giữa các câu cùng lô ở rất ít mục (bỏ đi không đổi kết luận); phân tích độ sâu dùng độ phủ từ vựng.
 - **Hướng phát triển, mỗi ý bám một kết quả:**
   - lấy đoạn thô cắt ngắn làm baseline bắt buộc khi đánh giá tóm tắt trong RAG (từ L18, L21);
   - tóm tắt kèm đoạn thô, thay vì chọn một trong hai (từ L13, L14);
@@ -332,7 +333,7 @@ Các dòng đã làm tròn nên cộng lại có thể lệch 0,1. Trên riêng 
 | W2 | **Xong 21/12.** Đọc phần thân 6 bài: KEEP-Bench, Joren, Zarrinkia, Panthi, Gong, Caruzzo | Có | Bảo đảm mô tả đúng việc họ làm; chữ "first" đã bỏ |
 | W3 | **Xong 21/12:** kappa 0,75 (mục 11); W3b xác nhận 27/40 (mục 12). Người thứ hai (chưa xem nhãn) chấm 40 mục sufficiency lấy từ **test**, 10 mục mỗi cấu hình B2, A1, A2, Full | Nên | Trước đó bộ chấm chỉ được kiểm trên dev; đây là chỗ yếu nhất của luận điểm chính |
 | W3c | Tuấn duyệt bản 4 của dàn ý này | Có | Câu kết chính đã đổi |
-| W3d | Người chấm phiếu H4 (30 mục). H3 xong 26/12, dưới ngưỡng (L25) | Nên | H4 kiểm hai bộ chấm trên ViHERMES. Không có thì ghi vào Limitations |
+| W3d | **Xong 26/12.** Phiếu H3 và H4, đều dưới ngưỡng (L25, L26) | Nên | Đã hạ các số liên quan xuống mô tả |
 | W4 | Vẽ Hình 1, Hình 2 | Có | – |
 | W5 | Viết báo cáo theo mục 4, kiểm 4 trang | Có | Hạn nộp 07/01/2027 |
 | W6 | Lấy BibTeX từ nguồn chính thức cho các bài ở mục 8 | Có | Không gõ BibTeX từ trí nhớ |
