@@ -282,7 +282,7 @@ Bảng đầy đủ: `outputs/phan_tich/analyze_gd6_2612.txt`.
 | V, ViHERMES 160 | 0,900 / 0,831 / 0,556 / 0,569 | 0,700 / 0,663 / 0,506 / 0,406 | +25,6 |
 
 - **M2 trùng số với F2 là ngẫu nhiên, đã kiểm:** ngữ cảnh Full của hai model khác nhau ở cả 200 câu, nhãn lệch nhau ở 72 câu (36 mỗi chiều). Nhãn B2 giống nhau vì cùng một ngữ cảnh.
-- **ViHERMES theo số bước:** ĐÚNG giảm 35,0 điểm ở câu 2 bước và 23,7 ở câu 3 bước (80 câu mỗi loại, mô tả).
+- **ViHERMES theo số bước:** ĐÚNG giảm 35,0 điểm ở câu 2 bước và 23,8 ở câu 3 bước (80 câu mỗi loại, mô tả).
 - **Chỗ mất khác nhau giữa các tập (mô tả):** TreeCut → Full mất P(đủ) 14,5 điểm (Qwen) và 17,5 điểm (Llama) trên câu mới, nhưng không mất trên ViHERMES (+1,3; p 0,87), nơi phần mất đã xảy ra trước TreeCut. ĐÚNG vẫn giảm 10,0 điểm ở đó (p 0,029).
 
 **Khối G, multi-hop eval 120, đủ đoạn hai bài (chỉ mô tả, p chưa hiệu chỉnh):**
