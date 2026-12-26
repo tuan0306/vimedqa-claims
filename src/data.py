@@ -372,9 +372,17 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
 
 
 MULTIHOP_FILE = "multihop_final.jsonl"
+# Tập câu hỏi -> file trong data-dir. fresh, vihermes: GĐ6 (docs/giai_doan_6/README.md, 4.1 và 4.3)
+QUESTION_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": MULTIHOP_FILE,
+                  "fresh": "fresh_200.jsonl", "vihermes": "vihermes_160.jsonl"}
 
 
 def load_multihop(data_dir: str | Path) -> list[dict[str, Any]]:
     """Tập multi-hop dưới dạng giống câu val/test: question_idx = question_id, topic = link_type."""
     rows = read_jsonl(Path(data_dir) / MULTIHOP_FILE)
     return [r | {"question_idx": r["question_id"], "topic": r["link_type"]} for r in rows]
+
+
+def load_split(data_dir: str | Path, split: str) -> list[dict[str, Any]]:
+    """Câu hỏi của một tập trong QUESTION_FILES, theo thứ tự file."""
+    return load_multihop(data_dir) if split == "multihop" else read_jsonl(Path(data_dir) / QUESTION_FILES[split])

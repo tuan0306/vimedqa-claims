@@ -21,15 +21,14 @@ import statistics
 from pathlib import Path
 
 from src.baselines import CONFIGS, HOP_CONFIGS, MULTIHOP_CONFIGS, RUN_SOURCES, load_run, select_passages
-from src.data import load_multihop, read_jsonl, write_jsonl
+from src.data import QUESTION_FILES, load_split, read_jsonl, write_jsonl
 from src.hop import QUERIES, choose_hop
-from src.llm import CJK_TEXT, LLM
+from src.llm import CJK_TEXT, DEFAULT_MODEL, LLM
 from src.prompts import ANSWER_MAX_TOKENS, answer_prompt, format_context
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
 
-SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": None}  # multihop: load_multihop
 MAX_MODEL_LEN = 8192  # top-10 dài nhất khoảng 4,2–4,8k token, không vừa 4096 mặc định của src/llm.py
 
 
@@ -53,7 +52,8 @@ def main() -> None:
     p.add_argument("--data-dir", type=Path, default=Path("data"))
     p.add_argument("--out-dir", type=Path, default=Path("outputs"))
     p.add_argument("--cache", type=Path, default=Path("outputs/llm_cache.sqlite"))
-    p.add_argument("--split", choices=list(SPLIT_FILES), default="val")
+    p.add_argument("--split", choices=list(QUESTION_FILES), default="val")
+    p.add_argument("--model", default=DEFAULT_MODEL, help="Model vLLM (GĐ6 khối M); model khác thì đặt --out-dir, --cache riêng")
     p.add_argument("--configs", nargs="+", choices=(*MULTIHOP_CONFIGS, *HOP_CONFIGS),
                    help="Mặc định: B0 B1 B2 B2-10 Bstar; thêm B2g khi --split multihop.")
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu lấy ngẫu nhiên (seed 42), để chạy thử.")
@@ -72,7 +72,7 @@ def main() -> None:
     args.configs = args.configs or list(MULTIHOP_CONFIGS if multihop else CONFIGS)
     if "B2g" in args.configs and not multihop:
         p.error("B2g chỉ chạy được với --split multihop")
-    questions = load_multihop(args.data_dir) if multihop else read_jsonl(args.data_dir / SPLIT_FILES[args.split])
+    questions = load_split(args.data_dir, args.split)
     if args.limit:
         keep = set(random.Random(42).sample(range(len(questions)), args.limit))
         questions = [q for i, q in enumerate(questions) if i in keep]  # giữ thứ tự gốc
@@ -95,7 +95,7 @@ def main() -> None:
     rows = build_rows(args.configs, questions, args.data_dir, args.split)
     log.info("%d câu × %d cấu hình = %d prompt", len(questions), len(args.configs), len(rows))
 
-    llm = LLM(cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN)
+    llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN)
     preds = llm.generate([answer_prompt(r["question"], r["context"]) for r in rows], max_tokens=ANSWER_MAX_TOKENS)
 
     suffix = (f"_n{args.limit}" if args.limit else "") + (f"_{args.subset.rsplit(':', 1)[1]}" if args.subset else "")

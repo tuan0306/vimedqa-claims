@@ -8,7 +8,7 @@ import pytest
 import src.llm
 from scripts import run_claims as R
 from src.data import read_jsonl, write_jsonl
-from src.llm import LLM, CacheMiss
+from src.llm import DEFAULT_MODEL, LLM, CacheMiss
 
 
 def fake_backend(convs, max_tokens, temperature):
@@ -159,6 +159,9 @@ class FakeAux:
     """Thay AuxModels: vector one-hot theo văn bản, reranker chấm theo độ dài, token = số ký tự."""
     vocab: list = []
 
+    def __init__(self, *a):
+        pass
+
     def embed(self, texts):
         for t in texts:
             if t not in self.vocab:
@@ -219,7 +222,7 @@ def s49_setup(tmp_path, monkeypatch):
 def _s49_args(tmp_path, data, cache):
     import argparse
     return argparse.Namespace(split="val", top=5, variants=["T"], configs=list(R.CONFIGS), data_dir=data,
-                              out_dir=tmp_path / "out", cache=cache, cache_only=False, coi_rank="trial")
+                              out_dir=tmp_path / "out", cache=cache, cache_only=False, coi_rank="trial", model=DEFAULT_MODEL)
 
 
 def test_s49_two_workers_match_single_process(s49_setup, monkeypatch):

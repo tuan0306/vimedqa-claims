@@ -11,17 +11,17 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
-from src.data import read_jsonl
+from src.data import load_split, read_jsonl
 from src.retrieval import gold_chunk_ids, retrieval_metrics
 
 METHODS = {"bm25": "BM25", "dense": "Dense (bge-m3)", "rrf": "Hybrid RRF", "rerank": "Hybrid RRF + rerank"}
-SPLIT_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl"}
+SPLITS = ("val", "test", "fresh")
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Bảng độ đo truy xuất.")
     p.add_argument("--data-dir", type=Path, default=Path("data"))
-    p.add_argument("--split", choices=list(SPLIT_FILES), default="val")
+    p.add_argument("--split", choices=SPLITS, default="val")
     args = p.parse_args()
 
     chunks = read_jsonl(args.data_dir / "chunks.jsonl")
@@ -29,7 +29,7 @@ def main() -> None:
     by_url = defaultdict(list)
     for c in chunks:
         by_url[c["url"]].append(c)
-    questions = read_jsonl(args.data_dir / SPLIT_FILES[args.split])
+    questions = load_split(args.data_dir, args.split)
     gold = {q["question_idx"]: gold_chunk_ids(q, by_url[q["article_url"]]) for q in questions}
     assert all(gold.values()), "Có câu không xác định được đoạn đúng"
 
