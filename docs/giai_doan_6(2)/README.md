@@ -229,7 +229,7 @@ Phần đủ/không đủ của Passages lấy lại nhãn khối F vì cùng ng
 | U4 | **Ghi commit khóa vào mục 8**, chạy C | 28–29/12 | Đủ câu, không rỗng, không vượt L |
 | U5 | P1 nộp, tạo và chấm P2 | 29–30/12 | Nhãn đủ |
 | U6 | Chấm bằng Gemini, phân tích, tính lại bằng code độc lập | 30/12 | Hai cách tính trùng nhau |
-| U7 | Sửa dàn ý GĐ7 thành bản 6 theo 2.3, 3.3; thêm nhận định 12B của Ross et al.; dàn thử lại 4 trang; cập nhật `vi_tri_output.md`, Drive | 31/12 | Tuấn duyệt bản 6 |
+| U7 | Sửa dàn ý GĐ7 thành bản 6 theo 2.3, 3.3; thêm nhận định 12B của Ross et al.; dàn thử lại 4 trang; cập nhật `vi_tri_output.md`, Drive. *27/12: xong bản 6, còn Drive* | 31/12 | Tuấn duyệt bản 6 |
 
 **Trễ thì cắt** C phụ trước, rồi C. **Không cắt P.**
 
