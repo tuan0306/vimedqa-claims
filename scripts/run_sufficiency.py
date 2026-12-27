@@ -35,6 +35,8 @@ SETS = {
     "gd6-g": [(f"{c}_multihop_eval", "eval", f"{c}_multihop_eval")
               for c in ("A1g", "A1cutg", "TreeCutg", "LayerCutg", "A2g", "B2gcut")],
     "gd6-v": [(f"{c}_vihermes", None, f"{c}_vihermes") for c in ("B2", "B2cut", "TreeCut", "Full")],
+    # GĐ6(2) khối C: model viết 14B, model trả lời 7B; ngữ cảnh của B2 trùng khối F nên không chấm lại
+    "gd6-c": [(f"{c}-w14_fresh", None, f"{c}-w14_fresh") for c in ("B2cut", "A1", "Full")],
     "gd6-m": [(f"{c}-llama_fresh", None, f"{c}-llama_fresh") for c in ("B2", "B2cut", "TreeCut", "Full")],
 }
 

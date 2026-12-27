@@ -97,6 +97,14 @@ def test_run_contexts_names_shards_and_check(workspace, capsys):
         run("--check")
 
 
+def test_tensor_parallel_reaches_engine(workspace, monkeypatch):
+    run, _ = workspace
+    seen, fake = [], run_contexts.LLM
+    monkeypatch.setattr(run_contexts, "LLM", lambda *a, **kw: seen.append(kw) or fake(*a, **kw))
+    run("--configs", "B2", "--tensor-parallel", "2")
+    assert seen[0]["tensor_parallel_size"] == 2
+
+
 def test_out_names():
     n = run_contexts.out_name
     assert [n(c, "multihop") for c in ("B2cut", "A1cut", "A2")] == ["B2gcut", "A1cutg", "A2g"]

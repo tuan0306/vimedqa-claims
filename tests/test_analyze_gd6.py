@@ -35,3 +35,8 @@ def test_table_pools_splits_and_rows_have_direction(out, capsys):
     assert s["diff"] == pytest.approx(-0.8) and j["diff"] == 1.0 and s["holm"] >= s["p"]
     assert "holm" not in A.rows(t, [("x", "P(đủ)", "A", "B")], ids)[0]
     assert A.table(("test",), ("A", "C")) is None and "chưa đủ nhãn" in capsys.readouterr().out
+
+
+def test_evidence_first():
+    assert A.evidence_first(["b", "a", "x"], ["a", "b"])
+    assert not A.evidence_first(["a", "x", "b"], ["a", "b"]) and not A.evidence_first(["a", "x"], ["a", "b"])

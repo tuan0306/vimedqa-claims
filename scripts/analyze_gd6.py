@@ -6,18 +6,23 @@ K (4 phép, 600 câu = test 400 + 200 mới), F, V, M (2 phép mỗi nhóm). McN
 95%, Holm trong từng nhóm. Nhóm K luôn báo riêng test 400, 200 câu mới và gộp; p Holm chỉ tính trên tập gộp.
 P(đủ) lấy từ outputs/sufficiency, ĐÚNG từ outputs/judge. Trên test, B2 và Full trong phép so với cấu hình mới là bản sinh
 lại cùng lượt (-gd6); A1, A2 là số chính thức. Bảng từng bước, khối G và phân theo loại câu chỉ là mô tả.
+Khối X (thêm 26/12, khám phá): phép so ĐÚNG chia theo vị trí bằng chứng trong 5 đoạn, theo câu B0 đã trả lời đúng hay chưa,
+và theo việc hai ngữ cảnh cùng đủ hay không. Không chọn hay sửa cấu hình nào.
 """
 
 from __future__ import annotations
 
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
+from scripts.analyze_gold_rank import GROUPS, rank_group
 from scripts.analyze_human_check import HC, read_xlsx
+from scripts.analyze_loss import gold_rank
 from scripts.analyze_multihop import compare, holm
 from scripts.analyze_robustness import H1, KINDS, cue
 from src.data import load_multihop, read_jsonl
+from src.retrieval import gold_chunk_ids
 
 OUT = Path("outputs")
 CHAIN = ("B2", "A1", "A1cut", "TreeCut", "LayerCut", "A2", "Full", "B2cut")
@@ -147,6 +152,72 @@ def block_g() -> None:
     show(rows(t, chain, ids))
 
 
+def evidence_first(chunk_ids: list[str], evidence: list[str]) -> bool:
+    """Mọi đoạn bằng chứng đứng liền ở đầu danh sách, không có đoạn nhiễu xen trước đoạn nào."""
+    return set(chunk_ids[:len(set(evidence))]) == set(evidence)
+
+
+def show_groups(t: dict, pairs: list[Pair], groups: dict[str, list[str]]) -> None:
+    for name, ids in groups.items():
+        print(f" {name}, {len(ids)} câu")
+        if ids:
+            show(rows(t, pairs, ids))
+
+
+def block_x() -> None:
+    print("\nKhối X. Khám phá, p chưa hiệu chỉnh")
+    pairs = [("cắt đoạn thô", "ĐÚNG", "B2", "B2cut"), ("pipeline / cắt ngắn", "ĐÚNG", "Full", "B2cut")]
+    t, v = table(("test", "fresh"), SHORT), table(("vihermes",), SHORT)
+    b0 = load("ĐÚNG", "B0", "test")
+    if t is None or v is None or b0 is None:
+        return
+    chunks = defaultdict(list)
+    for c in read_jsonl(Path("data/chunks.jsonl")):
+        chunks[c["url"]].append(c)
+    print("Hạng của đoạn đúng trong 5 đoạn B2, 600 câu:")
+    ctx = {r["question_idx"]: r["chunk_ids"] for s in ("test", "fresh") for r in read_jsonl(OUT / f"B2_{s}.jsonl")}
+    by_rank = {g: [] for g in GROUPS}
+    for f in ("test_400", "fresh_200"):
+        for q in read_jsonl(Path("data") / f"{f}.jsonl"):
+            i = q["question_idx"]
+            by_rank[rank_group(gold_rank(ctx[i], gold_chunk_ids(q, chunks[q["article_url"]])))].append(i)
+    show_groups(t, pairs, by_rank)
+    print("ViHERMES, vị trí các đoạn bằng chứng:")
+    order = {r["question_idx"]: r["chunk_ids"] for r in read_jsonl(Path("data/vihermes/runs/rerank_vihermes.jsonl"))}
+    first = {q["question_idx"]: evidence_first(order[q["question_idx"]], q["evidence_chunk_ids"])
+             for q in read_jsonl(Path("data/vihermes/vihermes_160.jsonl"))}
+    show_groups(v, pairs, {"bằng chứng đứng đầu": [q for q in first if first[q]],
+                           "có đoạn nhiễu xen trước": [q for q in first if not first[q]]})
+    print("Câu model tự trả lời được khi không có ngữ cảnh (B0), test 400:")
+    show_groups(t, pairs, {"B0 đúng": [q for q in b0 if b0[q] == "DUNG"], "B0 không đúng": [q for q in b0 if b0[q] != "DUNG"]})
+    print("Hai ngữ cảnh cùng đủ, 600 câu:")
+    for a, b in (("B2", "Full"), ("B2cut", "Full")):
+        both = [q for q in t["P(đủ)", a] if t["P(đủ)", a][q] == t["P(đủ)", b][q] == "DUNG"]
+        show_groups(t, [("cùng đủ", "ĐÚNG", a, b)], {f"{a} và {b}": both})
+
+
+def block_c() -> None:
+    """GĐ6(2) khối C (docs/giai_doan_6(2)/README.md, mục 3): model viết 14B, model trả lời 7B, 200 câu mới."""
+    print("\nNhóm C. Model viết 14B trên 200 câu mới; C1, C2 đặt trước")
+    writers = {"7B": "", "14B": "-w14"}
+    t = {(m, f"{c}/{w}"): load(m, c, "fresh", "" if (m, c) == ("P(đủ)", "B2") else tag)  # B2: cùng ngữ cảnh ở hai lượt
+         for m in ("P(đủ)", "ĐÚNG") for c in ("B2", "B2cut", "A1", "Full") for w, tag in writers.items()}
+    if None in t.values():
+        print("  chưa đủ nhãn:", [k for k, v in t.items() if v is None])
+        return
+    ids = list(t["ĐÚNG", "Full/7B"])
+    show(rows(t, [("C1 cỡ model viết", "ĐÚNG", "Full/7B", "Full/14B"),
+                  ("C2 pipeline / cắt ngắn", "ĐÚNG", "Full/14B", "B2cut/14B")], ids, corrected=True))
+    print("  mô tả, p chưa hiệu chỉnh:")
+    show(rows(t, [("sinh lại, cùng ngữ cảnh", "ĐÚNG", "B2/7B", "B2/14B"), ("cỡ model viết", "ĐÚNG", "A1/7B", "A1/14B"),
+                  ("cỡ model viết", "P(đủ)", "A1/7B", "A1/14B"), ("cỡ model viết", "P(đủ)", "Full/7B", "Full/14B"),
+                  ("đoạn thô / pipeline", "ĐÚNG", "B2/14B", "Full/14B"), ("đoạn thô / pipeline", "P(đủ)", "B2/14B", "Full/14B")], ids))
+    r14 = {("ĐÚNG", c): load("ĐÚNG", c, "fresh", "-w14r14") for c in ("B2", "B2cut", "Full")}
+    if None not in r14.values():
+        print("  model trả lời cũng là 14B:")
+        show(rows(r14, [("đoạn thô / pipeline", "ĐÚNG", "B2", "Full"), ("pipeline / cắt ngắn", "ĐÚNG", "Full", "B2cut")], ids))
+
+
 def main() -> None:
     bad = set(json.loads((OUT / "qa_errors_final.json").read_text(encoding="utf-8")))
     block_k(bad)
@@ -154,6 +225,8 @@ def main() -> None:
     block_two("ViHERMES 160 câu; B2 = Raw, B2cut = RawCut", "V", "vihermes", by_topic=True)
     block_two("200 câu mới, model thứ hai cho mọi bước LLM", "M", "fresh", tag="-llama")
     block_g()
+    block_x()
+    block_c()
     print("\nKiểu không đủ:")
     for c, s in (("A1cut", "fresh"), ("A2", "fresh"), ("Full", "fresh"), ("Full", "vihermes")):
         path = OUT / "sufficiency" / f"{c}_{s}.jsonl"
