@@ -11,7 +11,7 @@
 | Cỡ model viết | Chỉ 7–8B, để ngỏ phản biện "model nhỏ nên tóm tắt kém" | Đã thử Qwen2.5-14B viết (L31, L32): khoảng cách hẹp lại nhưng còn 15,0 điểm so với PassagesCut. Thêm vào Abstract, 1.1, 6.1, Conclusion, Bảng 1 |
 | "Hai phần ba khoảng cách là câu mất bằng chứng" | Nói chung | Ghi rõ là với model viết 7B, 600 câu. Với 14B, 200 câu: 9,0 trong 16,5 điểm |
 | Model lớn giúp ở đâu | Chưa biết | Giữ được nhiều bằng chứng hơn; phần thua khi bằng chứng vẫn đủ gần như không đổi (6.2, mô tả) |
-| Độ dài | 1.890 từ | 1.905 từ: thêm chữ cho 6.1, 6.2 và Abstract, bớt ở mục 3, 4, 7. Dàn thử lại vẫn vừa 4 trang (cuối mục 4) |
+| Độ dài | 1.890 từ | 1.875 từ: thêm chữ cho 6.1, 6.2 và Abstract, bớt ở mục 3, 4, 6.5, 7. Dàn thử lại vẫn vừa 4 trang (cuối mục 4) |
 | Limitations | "LLM trả lời cỡ 7–8B" | "model viết và model trả lời không quá 14B" |
 | Ross et al. | Chưa nhắc cỡ model viết | Thêm: 12B là cỡ nhỏ nhất ngang bản 27B, ở kiểu trích đoạn theo câu hỏi (mục 2) |
 
@@ -212,7 +212,7 @@ Mục này dùng mã nội bộ của cấu hình (bảng ở 1.6). Số ở gi�
 
 **Cách viết về hạn chế (Tuấn chốt 26/12): không phơi điểm yếu quá mức.** Mỗi hạn chế nói một lần, một câu, ở đúng một chỗ; chi tiết phụ xuống Appendix; không tự hạ mình ở Abstract, Introduction và Conclusion. Ranh giới: vẫn ghi điều gì mà thiếu nó người đọc sẽ hiểu sai một con số trong bài. Vì vậy số nào người chấm đã hiệu chỉnh thì báo số hiệu chỉnh, không báo số máy cao hơn.
 
-Giới hạn 4 trang, chỉ trừ References. **Ngân sách khoảng 1.900 từ**, cộng Hình 1 (hai cột, cao 5 cm), Hình 2 (một cột, cao 4,5 cm) và Bảng 1. Ngân sách tính cả trích dẫn trong dòng. Đã dàn thử bằng chữ độn trên template ACL: xem dòng cuối mục này. Thứ tự và tên mục theo yêu cầu giảng viên.
+Giới hạn 4 trang, chỉ trừ References. **Ngân sách khoảng 1.875 từ**, cộng Hình 1 (hai cột, cao 5 cm), Hình 2 (một cột, cao 4,5 cm) và Bảng 1. Ngân sách tính cả trích dẫn trong dòng. Đã dàn thử bằng chữ độn trên template ACL: xem dòng cuối mục này. Thứ tự và tên mục theo yêu cầu giảng viên.
 
 ### Abstract (khoảng 140 từ)
 
@@ -244,13 +244,13 @@ Phải đọc được mà chưa cần phần Method.
 - **Ngoài phạm vi:** tư vấn lâm sàng, cập nhật kiến thức y khoa, huấn luyện model.
 - **Ví dụ vào / ra và hình:** Hình 1.
 
-### 3. Related Work (170 từ, 3 đoạn, viết theo ý)
+### 3. Related Work (160 từ, 3 đoạn, viết theo ý)
 
 1. **Tóm tắt và đồ thị trong RAG:** RAPTOR, GraphRAG, SiReRAG, CLAIMS; RAG vs. GraphRAG; Nishida; NavTree và Gong (cấu trúc để tìm, nguyên văn để đọc).
 2. **Biến đổi ngữ cảnh làm mất gì:** RECOMP, Łajewska, KEEP-Bench, Ross, An; Panthi là kết quả ngược chiều. Khác biệt: họ đổi một biểu diễn mỗi lần.
 3. **Lỗi do ngữ cảnh hay do model:** Joren, Zarrinkia. Kết bằng câu định vị ở mục 2.
 
-### 4. Method (210 từ)
+### 4. Method (200 từ)
 
 - **CLAIMS cài lại:** tách claim (hai lượt) → mỗi claim một triple → gộp thực thể (UPGMA 0,8) → rerank, lấy 10 claim → **xếp lại 10 claim theo điểm bản tóm tắt thử của láng giềng 1 bước** → bỏ claim là láng giềng của claim đã giữ, còn lại là *gốc* → tóm tắt từ tầng ngoài vào gốc. Hình 1 là sơ đồ kiến trúc.
 - **Khác bài gốc** (một câu cho mỗi ý): prompt tiếng Việt có neo tiêu đề bài; Qwen2.5-7B thay Mistral-7B; câu hỏi mở thay trắc nghiệm; một kho thay bốn; không viết lại câu hỏi hay HyDE vì Recall@10 mức bài đã 98,2%. Tự cài lại vì link code của bài không truy cập được.
@@ -259,7 +259,7 @@ Phải đọc được mà chưa cần phần Method.
 - **Bộ chấm sufficiency:** Gemini 3.5 Flash-Lite thấy câu hỏi, đáp án mẫu, ngữ cảnh; không thấy câu trả lời hay tên cấu hình. Model chép bằng chứng cho từng ý, luật cố định ra nhãn.
 - **Mention-Hop:** tìm tên bài khác được nhắc trong claim của 5 đoạn, thêm 3 đoạn điểm rerank cao nhất vào sau 5 đoạn gốc.
 
-### 5. Experimental Setup (345 từ; bản nháp 340 từ đủ mọi ý, nay thêm một vế về 14B nên phải bớt vài chữ)
+### 5. Experimental Setup (340 từ; bản nháp 340 từ đủ mọi ý, nay thêm một vế về 14B nên phải bớt vài chữ)
 
 - **ViMedAQA** (Tran et al., 2024): 44.313 câu, câu hỏi do Gemini 1.0 sinh rồi người kiểm, CC BY-NC 4.0. Không huấn luyện nên không dùng train. Dev: 100 câu val để chỉnh prompt; test: 400 câu, 100 mỗi chủ đề (bộ phận cơ thể, bệnh, thuốc, dược liệu); **200 câu mới** từ split test, mỗi cấu hình chạy một lần. Tổng 600 câu.
 - **Tiền xử lý:** 2.665 bài chia theo mục, đoạn 1.200 ký tự gối 200, ra 29.322 đoạn; chuẩn hóa Unicode.
@@ -301,7 +301,7 @@ Mỗi đoạn mở bằng một câu kết luận in đậm, tiếp theo là s�
 - **Ca khó, mất câu nối:** `mhf_127`. Quá liều Natrilix SR → suy hô hấp. Tóm tắt giữ "buồn ngủ là triệu chứng của suy hô hấp mạn tính" nhưng mất câu nối với quá liều. Người và máy cùng xếp là rời rạc.
 - **Mention-Hop thất bại** (`disease_15617`, đoạn thêm làm lệch trọng tâm): Appendix.
 
-### 7. Conclusion and Future Work (115 từ)
+### 7. Conclusion and Future Work (110 từ)
 
 - Trả lời RQ1–RQ3, mỗi câu một câu (câu RQ1 nhắc 14B thu hẹp nhưng không xóa khoảng cách), rồi quy tắc ở 1.5.
 - **Limitations, bốn ý, mỗi ý một câu:** (1) bản cài lại chưa đối chiếu được với code gốc; (2) model viết và model trả lời không quá 14B; (3) nhãn ĐÚNG và nhãn đủ là nhãn tự động của Gemini, cùng họ với model sinh câu hỏi ViMedAQA, có người chấm đối chiếu; (4) câu hai bài do LLM sinh và thuận lợi cho khớp tên. Công suất phép so và độ khắt khe của bộ chấm sufficiency: Appendix.
@@ -328,8 +328,9 @@ A. Prompt. B. Bảng khoảng cách chia theo sufficiency, hiệu chỉnh theo n
 | 1.900 từ + 2 hình + Bảng 1 + Bảng 2 | tràn sang trang 5 |
 | 1.750 từ + 2 hình + Bảng 1 + Bảng 2 | vừa 4 trang |
 | 1.890 từ + 2 hình + Bảng 1 (bản 5) | vừa 4 trang |
-| **1.905 từ + 2 hình + Bảng 1 có cột 14B (bản 6, chọn)** | **vừa 4 trang, dư khoảng 4 dòng** |
-| 1.920 từ, như trên | kín hết trang 4, không dư |
+| **1.875 từ + 2 hình + Bảng 1 có cột 14B (bản 6, chọn)** | **vừa 4 trang, dư khoảng 3 dòng; thử ba cách chia từ đều vừa** |
+| 1.880–1.890 từ, như trên | lúc vừa, lúc tràn, tùy hình và bảng rơi vào đâu (1 trong 4 cách chia bị tràn) |
+| 1.905 từ, như trên | tràn sang trang 5 |
 
 Bản 6 dàn lại ngày 27/12 bằng Tectonic. Bảng 1 thêm cột nên tràn lề nếu giữ cách cũ; cách vừa khít: cỡ `\footnotesize`, `\tabcolsep` 2,4 pt, bỏ số 0 trước dấu thập phân, ba cột 7B / 14B / Llama gộp dưới một tiêu đề "New 200", và ghi NoRerank thay Passages-NoRerank.
 
