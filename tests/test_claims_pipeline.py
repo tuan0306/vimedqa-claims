@@ -288,6 +288,8 @@ def test_compress_children_kmeans_then_drop_lowest(tmp_path):
                                      lambda t: np.array([vec[x] for x in t]), rerank=None)
     assert out == [["gộp", "gộp"], ["ngắn"]] and flags == [True, False]
     assert len(prompts) == 2 and all("claim X" in p for p in prompts)
+    P.compress_children(llm, [("Hỏi gì?", "claim X", kids)], len, lambda t: np.array([vec[x] for x in t]), None, question_aware=True)
+    assert len(prompts) == 4 and all("Câu hỏi cần trả lời: Hỏi gì?" in p for p in prompts[2:])  # GĐ6(3): cả prompt nén cụm
 
     # Tóm tắt cụm vẫn dài (1.500 ký tự mỗi cụm) và hai cụm có vector khác hẳn nhau, nên các vòng sau chỉ ra cụm một
     # phần tử (giữ nguyên): sau 3 vòng phải bỏ dần tóm tắt có điểm reranker thấp nhất

@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 from scripts.analyze_human_check import read_xlsx
-from scripts.check_sufficiency import COLS, GUIDE, GUIDE_JUDGE, HC, used_before, wilson
+from scripts.check_sufficiency import COLS, GUIDE_JUDGE, GUIDE_SHORT, HC, used_before, wilson
 from scripts.sheets import write_sheet
 from src.data import read_jsonl
 from src.evaluate import cohen_kappa
@@ -31,7 +31,6 @@ KEEP, DESCRIBE = 27, 19  # số câu nhóm A được xác nhận đủ: từ 27
 REASONS = ("MAU_THUAN", "LAN", "MO_HO", "DOC_SOT")
 P2_COLS = ["id", "cau_hoi", "dap_an_mau", "ngu_canh", "cau_tra_loi", "nhan", "vi_sao", "ly_do"]
 WIDTHS = {"cau_hoi": 40, "dap_an_mau": 40, "ngu_canh": 90, "cau_tra_loi": 50, "ly_do": 30, "id": 7}
-GUIDE_P1 = re.sub(r"(BẮT ĐẦU|KẾT THÚC) \(ngày, giờ\):\n", "", GUIDE)
 GUIDE_P2 = """Chấm tay: câu trả lời đúng chưa, và vì sao sai
 
 NGƯỜI CHẤM (tên):
@@ -86,8 +85,8 @@ def make_p1(rng: random.Random) -> None:
     rng.shuffle(sample)
     items = [(f"p{i:02d}", r) for i, r in enumerate(sample, 1)]
     cols, choices = [c for c in COLS if c != "thuc_the_an"], {"du": ["DU", "KHONG_DU"], "loai": ["THIEU", "ROI_RAC", "SAI_LECH"]}
-    write("p1", cols, items, choices, GUIDE_P1)
-    write("p1b", cols, sorted(rng.sample(items, N_SECOND), key=lambda x: x[0]), choices, GUIDE_P1)
+    write("p1", cols, items, choices, GUIDE_SHORT)
+    write("p1b", cols, sorted(rng.sample(items, N_SECOND), key=lambda x: x[0]), choices, GUIDE_SHORT)
 
 
 def make_p2(rng: random.Random) -> None:

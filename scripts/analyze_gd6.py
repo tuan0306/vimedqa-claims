@@ -218,6 +218,64 @@ def block_c() -> None:
         show(rows(r14, [("đoạn thô / pipeline", "ĐÚNG", "B2", "Full"), ("pipeline / cắt ngắn", "ĐÚNG", "Full", "B2cut")], ids))
 
 
+def block_q() -> None:
+    """GĐ6(3) khối Q (docs/giai_doan_6(3)/README.md, mục 2): prompt tóm tắt có câu hỏi, 600 câu."""
+    print("\nNhóm Q. Prompt tóm tắt có câu hỏi; Q1, Q2 đặt trước, p Holm chỉ trên tập gộp 600 câu")
+    configs = ("B2", "B2cut", "A2", "Full", "Full-cq", "B2cut-cq", "A2-cq")
+    parts = {s: table((s,), configs) for s in ("test", "fresh")}
+    for name, splits in (("gộp 600", ("test", "fresh")), ("test 400", ("test",)), ("200 câu mới", ("fresh",))):
+        if any(parts[s] is None for s in splits):
+            continue
+        t = {k: {q: v for s in splits for q, v in parts[s][k].items()} for k in parts[splits[0]]}
+        ids = list(t["ĐÚNG", "Full"])
+        print(f" {name}:")
+        show(rows(t, [("Q1 thêm câu hỏi", "ĐÚNG", "Full", "Full-cq"),
+                      ("Q2 pipeline / cắt ngắn", "ĐÚNG", "Full-cq", "B2cut-cq")], ids, corrected=len(splits) == 2))
+        steps(t, ids, configs)
+        print("  mô tả, p chưa hiệu chỉnh:")
+        show(rows(t, [("thêm câu hỏi", "P(đủ)", "Full", "Full-cq"), ("pipeline / cắt ngắn", "P(đủ)", "Full-cq", "B2cut-cq"),
+                      ("chia tầng, có câu hỏi", "ĐÚNG", "A2-cq", "Full-cq"), ("chia tầng, có câu hỏi", "P(đủ)", "A2-cq", "Full-cq"),
+                      ("thêm câu hỏi, phẳng", "ĐÚNG", "A2", "A2-cq"), ("thêm câu hỏi, phẳng", "P(đủ)", "A2", "A2-cq"),
+                      ("đoạn thô / có câu hỏi", "ĐÚNG", "B2", "Full-cq"), ("đoạn thô / có câu hỏi", "P(đủ)", "B2", "Full-cq")], ids))
+
+
+def gold_ranks(split: str, file: str) -> dict[str, int | None]:
+    """question_idx -> hạng của đoạn đúng trong 5 đoạn B2."""
+    chunks = defaultdict(list)
+    for c in read_jsonl(Path("data/chunks.jsonl")):
+        chunks[c["url"]].append(c)
+    ctx = {r["question_idx"]: r["chunk_ids"] for r in read_jsonl(OUT / f"B2_{split}.jsonl")}
+    return {q["question_idx"]: gold_rank(ctx[q["question_idx"]], gold_chunk_ids(q, chunks[q["article_url"]]))
+            for q in read_jsonl(Path("data") / file)}
+
+
+def block_r() -> None:
+    """GĐ6(3) khối R (mục 3): câu mới có đoạn đúng ở hạng 2–5."""
+    print("\nNhóm R. Đoạn đúng ở hạng 2–5; R1, R2, R3 đặt trước")
+    keys = [("ĐÚNG", "B2"), ("ĐÚNG", "B2cut"), ("ĐÚNG", "Full"), ("P(đủ)", "B2cut"), ("P(đủ)", "Full")]
+    t = {k: load(*k, "hard") for k in keys}
+    if None in t.values():
+        print("  chưa đủ nhãn:", [k for k, v in t.items() if v is None])
+        return
+    pairs = [("R1 đoạn thô / pipeline", "ĐÚNG", "Full", "B2"), ("R2 pipeline / cắt ngắn", "ĐÚNG", "Full", "B2cut"),
+             ("R3 cắt đoạn thô", "ĐÚNG", "B2", "B2cut")]
+    suff = [("pipeline / cắt ngắn", "P(đủ)", "Full", "B2cut")]
+    rank, ids = gold_ranks("hard", "hard_500.jsonl"), list(t["ĐÚNG", "Full"])
+    assert set(rank) == set(ids) and set(rank.values()) <= {2, 3, 4, 5}
+    show(rows(t, pairs, ids, corrected=True))
+    print("  mô tả, p chưa hiệu chỉnh:")
+    show(rows(t, suff, ids))
+    show_groups(t, pairs + suff, {"hạng 2": [q for q in ids if rank[q] == 2], "hạng 3–5": [q for q in ids if rank[q] > 2]})
+    topic = {r["question_idx"]: r["topic"] for r in read_jsonl(OUT / "Full_hard.jsonl")}
+    show_groups(t, pairs, {k: [q for q in ids if topic[q] == k] for k in sorted(set(topic.values()))})
+    old = {s: gold_ranks(s, f) for s, f in (("test", "test_400.jsonl"), ("fresh", "fresh_200.jsonl"))}
+    for k in keys:
+        for s, r in old.items():
+            t[k] |= {q: v for q, v in load(*k, s).items() if rank_group(r[q]) == "hạng 2–5"}
+    both = list(t["ĐÚNG", "Full"])
+    show_groups(t, pairs + suff, {"gộp với câu cũ ở hạng 2–5": both})
+
+
 def main() -> None:
     bad = set(json.loads((OUT / "qa_errors_final.json").read_text(encoding="utf-8")))
     block_k(bad)
@@ -227,6 +285,8 @@ def main() -> None:
     block_g()
     block_x()
     block_c()
+    block_q()
+    block_r()
     print("\nKiểu không đủ:")
     for c, s in (("A1cut", "fresh"), ("A2", "fresh"), ("Full", "fresh"), ("Full", "vihermes")):
         path = OUT / "sufficiency" / f"{c}_{s}.jsonl"

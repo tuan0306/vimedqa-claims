@@ -384,6 +384,13 @@ Mệnh đề chính cần được làm giàu ngữ cảnh:
 
 Bản tóm tắt:"""
 
+# GĐ6(3) khối Q: bản có câu hỏi của hai prompt tóm tắt trên. Viết một lần, không chỉnh theo kết quả.
+_LAST_RULE_END = "không chuyển sang tiếng Anh)."
+_SUMMARY_HEAD = "\n\nBản tóm tắt:"
+_QUESTION_RULE = ("\n6. Giữ nguyên văn mọi chi tiết giúp trả lời câu hỏi; không trả lời thay, không thêm kiến thức ngoài "
+                  "dữ liệu.")
+_QUESTION_LINE = "\n\nCâu hỏi cần trả lời: {question}"
+
 _TRIPLE_PROMPT = """Hãy trích xuất đúng MỘT bộ ba quan hệ (RDF triple) quan trọng nhất dạng SUBJECT - PREDICATE - OBJECT từ mệnh đề y khoa tiếng Việt dưới đây để dựng đồ thị tri thức.
 
 Quy tắc BẮT BUỘC:
@@ -482,24 +489,34 @@ def coi_prompt(question: str, claim: str, neighbors: list[str]) -> str:
     )
 
 
-def layer_prompt(child_summaries: list[str], claim: str) -> str:
+def _summary_prompt(template: str, question: str | None, **fields: str) -> str:
+    """question=None: đúng prompt gốc. Có question (GĐ6(3) khối Q): thêm một quy tắc và dòng câu hỏi, còn lại giữ nguyên."""
+    if question is not None:
+        template = template.replace(_LAST_RULE_END, _LAST_RULE_END + _QUESTION_RULE)
+        template = template.replace(_SUMMARY_HEAD, _QUESTION_LINE + _SUMMARY_HEAD)
+        fields["question"] = question.strip()
+    return template.format(**fields)
+
+
+def layer_prompt(child_summaries: list[str], claim: str, question: str | None = None) -> str:
     """Prompt 5 (tóm tắt theo tầng từ ngoài vào trong và khi nén cụm KMeans)."""
     cleaned = [s.strip() for s in child_summaries if s.strip()]
     if not cleaned:
         raise ValueError("child_summaries không được rỗng")
     context_summaries = "\n".join(f"- {s}" for s in cleaned)
-    return _LAYER_PROMPT.format(
+    return _summary_prompt(
+        _LAYER_PROMPT, question,
         context_summaries=context_summaries,
         claims=claim.strip(),
     )
 
 
-def flat_prompt(claim: str, related: list[str]) -> str:
+def flat_prompt(claim: str, related: list[str], question: str | None = None) -> str:
     """Prompt tóm tắt phẳng của A2: mệnh đề chính cùng mọi claim khác trong thành phần liên thông, tóm tắt một lần."""
     cleaned = [r.strip() for r in related if r.strip()]
     if not cleaned:
         raise ValueError("related không được rỗng")
-    return _FLAT_PROMPT.format(related="\n".join(f"- {r}" for r in cleaned), claim=claim.strip())
+    return _summary_prompt(_FLAT_PROMPT, question, related="\n".join(f"- {r}" for r in cleaned), claim=claim.strip())
 
 
 def triple_prompt(claim: str) -> str:

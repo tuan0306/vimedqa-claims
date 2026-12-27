@@ -9,8 +9,12 @@
     notebooks/13_writer14b_pilot.ipynb GĐ6(2) khối C: chạy thử model viết 14B trên 20 câu val, in bảng cổng
     notebooks/13_writer14b.ipynb       GĐ6(2) khối C trên 200 câu mới
 
+    notebooks/16_question_pilot.ipynb  GĐ6(3): truy xuất ứng viên khối R, chạy thử khối Q trên 20 câu val, in bảng cổng
+    notebooks/17_question.ipynb        GĐ6(3) khối Q trên 600 câu (test 400, 200 câu mới)
+    notebooks/18_hard.ipynb            GĐ6(3) khối R trên các câu có đoạn đúng ở hạng 2–5
+
 Chạy lại mỗi khi sửa code được nhúng:  python -m scripts.make_notebook_contexts [tên notebook ...]
-Notebook 09-12 đã chạy và khóa: chỉ sinh lại khi cần chạy lại, để bản trong repo vẫn là bản đã chạy.
+Notebook 09-13 đã chạy và khóa: chỉ sinh lại khi cần chạy lại, để bản trong repo vẫn là bản đã chạy.
 """
 
 import hashlib
@@ -25,6 +29,8 @@ EMBEDDED = ("src/data.py", "src/llm.py", "src/prompts.py", "src/baselines.py", "
             "scripts/prepare_vihermes.py")
 DATA_FILES = ("chunks.jsonl", "val_100.jsonl", "test_400.jsonl", "multihop_final.jsonl", "fresh_200.jsonl",
               "vihermes/chunks.jsonl", "vihermes/vihermes_160.jsonl", "vihermes/candidates.jsonl")
+GD63_FILES = ("hard_cand0.jsonl", "hard_cand1.jsonl", "graphs_fresh/Full_fresh.jsonl", "graphs_fresh/A2_fresh.jsonl")
+HARD_FILES = ("hard_500.jsonl", "retrieved_hard.jsonl")
 MODEL2 = "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4"
 
 SETUP = r"""
@@ -214,6 +220,67 @@ contexts("fresh", R7, "w14_fresh_r7")
 run(["scripts.run_contexts", "--split", "fresh", *R14], "w14_fresh_r14")
 """
 
+Q_SETUP = r"""
+Q = ["--question-aware", "--cache", "outputs/llm_cache_cq.sqlite"]
+"""
+
+Q_PILOT = Q_SETUP + r"""
+# 1. Truy xuất: val để so với bản đã khóa, rồi mọi ứng viên của khối R, mỗi GPU một nửa
+shutil.copytree("data", "data_check", dirs_exist_ok=True)
+together([(["scripts.run_retrieval", "--splits", "hardcand0", "val", "--data-dir", "data_check"], "retrieval_hard0"),
+          (["scripts.run_retrieval", "--splits", "hardcand1", "--data-dir", "data"], "retrieval_hard1")])
+old, new = ({r["question_idx"]: r["chunk_ids"] for r in map(json.loads, open(f"{d}/retrieved_val.jsonl", encoding="utf-8"))}
+            for d in ("data", "data_check"))
+print("Top-5 val trùng bản đã khóa:", sum(old[q] == new[q] for q in old), "/", len(old))
+os.makedirs("outputs/data_gd6_3/runs", exist_ok=True)
+for d, i in (("data_check", 0), ("data", 1)):
+    shutil.copy(f"{d}/retrieved_hardcand{i}.jsonl", "outputs/data_gd6_3/")
+    shutil.copy(f"{d}/runs/rerank_hardcand{i}.jsonl", "outputs/data_gd6_3/runs/")
+shutil.rmtree("data_check")
+
+# 2. Khối Q trên 20 câu val
+import time
+t0 = time.time()
+contexts("val", ["--limit", "20", *Q], "q_val20")
+seconds = time.time() - t0
+
+# Bảng cổng (README 6). Thời gian ngoại suy theo số prompt tóm tắt, tính cả lúc nạp model nên là cận trên
+from src.contexts import tree_plans
+from src.llm import CJK_TEXT
+rows = lambda f: [json.loads(l) for l in open(f, encoding="utf-8")]
+calls = lambda gs: sum(bool(ch) for g in gs for p in tree_plans(g).values() for layer in p for _, ch in layer)
+new = {c: {r["question_idx"]: r for r in rows(f"outputs/{c}-cq_val_n20.jsonl")} for c in ("Full", "A2", "B2cut")}
+graphs = rows("outputs/graphs/Full-cq_val_n20.jsonl")
+texts = [t for c in ("Full", "A2") for g in rows(f"outputs/graphs/{c}-cq_val_n20.jsonl") for t in g["summaries"].values()]
+n_sum = len(texts)
+texts += [r["prediction"] for c in new.values() for r in c.values()]
+n_main = calls(rows("outputs/graphs/Full_test.jsonl") + rows("data/graphs_fresh/Full_fresh.jsonl"))
+gate = {
+    "đủ 20 câu mỗi cấu hình": ([len(c) for c in new.values()], lambda x: x == [20, 20, 20]),
+    "tóm tắt, câu trả lời rỗng = 0": (sum(not t.strip() for t in texts), lambda x: x == 0),
+    "còn chữ Hán = 0": (sum(bool(CJK_TEXT.search(t)) for t in texts), lambda x: x == 0),
+    "PassagesCut-Q không dài hơn CLAIMS+Q": (sum(len(new["B2cut"][q]["context"]) <= len(r["context"]) for q, r in new["Full"].items()), lambda x: x == 20),
+    "giờ ngoại suy cho 600 câu <= 8": (round(seconds * n_main / calls(graphs) / 3600, 2), lambda x: x <= 8),
+}
+for name, (value, ok) in gate.items():
+    print("ĐẠT  " if ok(value) else "TRƯỢT", name, "|", value)
+print(f"{n_sum} tóm tắt, {len(texts) - n_sum} câu trả lời; {calls(graphs)} prompt theo tầng ở lượt thử, {n_main} ở lượt chính; {seconds:.0f} giây")
+"""
+
+Q_MAIN = Q_SETUP + r"""
+contexts("test", Q, "q_test")
+os.makedirs("outputs/qwen/graphs", exist_ok=True)
+for c in ("Full", "A2"):
+    shutil.copy(f"data/graphs_fresh/{c}_fresh.jsonl", "outputs/qwen/graphs/")
+contexts("fresh", ["--in-dir", "outputs/qwen", *Q], "q_fresh")
+"""
+
+# Có A2 để L của PassagesCut tính như 600 câu cũ (ngắn nhất của A2, Full); câu trả lời của A2 không chấm
+R_MAIN = r"""
+pipeline([("hard", ["--split", "hard", "--out-dir", "outputs/hard", "--cache", "outputs/llm_cache_hard.sqlite"], ["A2", "Full"])])
+contexts("hard", ["--in-dir", "outputs/hard", "--cache", "outputs/llm_cache_gd6_hard.sqlite", "--configs", "B2", "B2cut", "Full"], "r_hard")
+"""
+
 NOTEBOOKS = {
     "09_contexts_pilot": ("chạy thử khối K, cổng model thứ hai, ViHERMES", PILOT, ()),
     "09_contexts": ("khối K (test 400), khối G (multi-hop eval), truy xuất 200 câu mới", KG, ()),
@@ -221,24 +288,33 @@ NOTEBOOKS = {
     "11_vihermes": ("khối V, ViHERMES", V, ("vihermes/runs/rerank_vihermes.jsonl",)),
     "12_model2": ("khối M, model thứ hai trên 200 câu mới", M, ("retrieved_fresh.jsonl",)),
     "13_writer14b_pilot": ("(2) khối C, chạy thử model viết 14B trên 20 câu val", C_PILOT, ()),
+    "16_question_pilot": ("(3) truy xuất ứng viên khối R, chạy thử khối Q trên 20 câu val", Q_PILOT, ()),
+    "17_question": ("(3) khối Q, prompt tóm tắt có câu hỏi, 600 câu", Q_MAIN, ("retrieved_fresh.jsonl",)),
+    "18_hard": ("(3) khối R, đoạn đúng ở hạng 2–5", R_MAIN, ()),
     "13_writer14b": ("(2) khối C, model viết 14B trên 200 câu mới", C_MAIN, ("retrieved_fresh.jsonl",)),
 }
 
 
 def build(name: str, title: str, body: str, need: tuple[str, ...]) -> None:
     nb = Notebook()
-    hashes = {f: hashlib.sha256((REPO / "data" / f).read_bytes()).hexdigest() for f in DATA_FILES}
+    gd63 = name[:2] in ("16", "17", "18")
+    files = DATA_FILES + (GD63_FILES if gd63 else ()) + (HARD_FILES if name.startswith("18") else ())
+    # graphs_fresh/ là outputs/qwen/graphs/ ở máy, đi cùng dataset vimedqa-gd6-3
+    local = lambda f: REPO / f.replace("graphs_fresh", "outputs/qwen/graphs") if f.startswith("graphs_fresh") else REPO / "data" / f  # noqa: E731
+    hashes = {f: hashlib.sha256(local(f).read_bytes()).hexdigest() for f in files}
     doc, models, gpu = ("docs/giai_doan_6/README.md", f"Qwen2.5-7B-Instruct-AWQ (và {MODEL2.split('/')[1]} ở khối M)",
                         "chạy được với một GPU")
     if name.startswith("13_"):
         doc, models, gpu = ("docs/giai_doan_6(2)/README.md", f"{MODEL14.split('/')[1]} viết, Qwen2.5-7B-Instruct-AWQ trả lời",
                             "bắt buộc đủ hai GPU")
+    if gd63:
+        doc, models = "docs/giai_doan_6(3)/README.md", "Qwen2.5-7B-Instruct-AWQ"
     nb.md(f"""
 # GĐ6: {title}
 
 Đặc tả và phép so đặt trước: `{doc}`. {models}, vLLM 0.34.0, greedy.
 
-**Chuẩn bị:** gắn `nddttt/vimedqa-data` và `nddttt/vimedqa-gd6`. **Chạy:** GPU T4 x2, Internet On; {gpu}. **Xong thì:** tải `gd6_outputs.zip`.
+**Chuẩn bị:** gắn `nddttt/vimedqa-data`, `nddttt/vimedqa-gd6`{" và `nddttt/vimedqa-gd6-3`" if gd63 else ""}. **Chạy:** GPU T4 x2, Internet On; {gpu}. **Xong thì:** tải `gd6_outputs.zip`.
 
 Notebook này được sinh bởi `scripts/make_notebook_contexts.py`.
 """)
@@ -249,7 +325,7 @@ Notebook này được sinh bởi `scripts/make_notebook_contexts.py`.
     nb.md("## Dữ liệu, kiểm tra giống hệt bản của nhóm")
     nb.code(f"""
 import glob, hashlib, json, shutil, subprocess
-for marker in ("retrieved_val.jsonl", "fresh_200.jsonl"):  # vimedqa-data rồi vimedqa-gd6
+for marker in {("retrieved_val.jsonl", "fresh_200.jsonl", *(("hard_cand0.jsonl",) if gd63 else ()))}:  # vimedqa-data, vimedqa-gd6{", vimedqa-gd6-3" if gd63 else ""}
     src = os.path.dirname(glob.glob(f"/kaggle/input/**/{{marker}}", recursive=True)[0])
     shutil.copytree(src, "data", dirs_exist_ok=True)
 shutil.copytree("data/graphs", "outputs/graphs", dirs_exist_ok=True)

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from itertools import zip_longest
 
+from src.claims.graph import claim_neighbors, plan_to_layers, summary_plan
 from src.claims.pipeline import _num, _ranked_texts, build_context
 from src.prompts import format_context
 
@@ -29,6 +30,14 @@ def graph_state(graph: dict, flat: dict[str, str] | None = None) -> dict:
             "claims_of_interest": graph["claims_of_interest"], "summaries": graph["summaries"],
             "flat_summaries": flat or {},
             "plans": {k: [[(c, []) for c in layer] for layer in ls] for k, ls in graph["layers"].items()}}
+
+
+def tree_plans(graph: dict) -> dict[str, list]:
+    """Kế hoạch tóm tắt có con (graph.summary_plan), dựng lại từ cạnh của file đồ thị; phải trùng các tầng đã lưu."""
+    neighbors = claim_neighbors(graph)
+    plans = {k: summary_plan(neighbors, k) for k in graph["claims_of_interest"]}
+    assert {k: plan_to_layers(p) for k, p in plans.items()} == graph["layers"], f"cây dựng lại khác file: {graph['question_idx']}"
+    return plans
 
 
 def tree_claims(state: dict) -> set[str]:
