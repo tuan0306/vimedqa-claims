@@ -165,6 +165,24 @@ Notebook chạy thử tự in bảng này. Không xem tỉ lệ ĐÚNG của lư
 
 ---
 
+### 3.6 Kết quả (27/12)
+
+Lượt chính chạy một lần ở kernel `nddttt/vimedqa-15-writer14b`, đúng commit khóa. Mọi số dưới đây đã tính lại bằng code độc lập, khớp.
+
+| Mã | Phép so (ĐÚNG, 200 câu) | Kết quả | Hiệu, KTC 95% | Câu lệch | p (Holm) |
+|---|---|---|---|---|---|
+| **C1** | CLAIMS 7B viết → 14B viết | 0,605 → 0,725 | +12,0 điểm [4,5; 19,5] | 22/46 | 0,0049 |
+| **C2** | CLAIMS 14B viết → PassagesCut cùng L | 0,725 → 0,875 | +15,0 điểm [9,0; 21,0] | 7/37 | 0,00001 |
+
+**Rơi vào dòng 2 của bảng 3.3:** model viết lớn hơn thu hẹp khoảng cách nhưng chưa đủ. Khoảng cách với PassagesCut còn 15,0 điểm (7B: 25,5); với Passages còn 16,5 điểm (7B: 28,0).
+
+Mô tả, p chưa hiệu chỉnh:
+- P(đủ) của CLAIMS: 0,670 → 0,830 (p 0,0002); Passages vẫn 0,960.
+- Claims: ĐÚNG 0,780 → 0,835 (p 0,11), P(đủ) 0,880 → 0,915 (p 0,26). Từ Claims sang CLAIMS, P(đủ) mất 21,0 điểm ở 7B và 8,5 điểm ở 14B, nên phần cải thiện nằm chủ yếu ở bước tóm tắt.
+- 14B cũng trả lời: Passages 0,905, PassagesCut 0,885, CLAIMS 0,715. Model đọc lớn hơn không kéo CLAIMS lên (7B đọc: 0,725; p 0,87).
+- Sinh lại Passages: 0,885 → 0,890, lệch 1 câu, nên nhiễu do sinh lại không đáng kể.
+- CLAIMS 14B thua PassagesCut ở cả bốn chủ đề.
+
 ## 4. Khối Q: đã bỏ (Tuấn chốt 26/12)
 
 Ý định là gộp "cắt" và "lấy thêm" thành một cấu hình. Bỏ vì xa đề tài nhất và báo cáo không còn chỗ. Mục 8 của báo cáo ghi rõ là **chưa thử gộp**.
