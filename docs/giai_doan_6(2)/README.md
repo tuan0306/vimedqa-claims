@@ -219,7 +219,7 @@ Phần đủ/không đủ của Passages lấy lại nhãn khối F vì cùng ng
 
 ## 8. Đăng ký trước
 
-**Commit khóa:** *chưa có, ghi ở U4 trước khi chạy C.* Ngưỡng của P có hiệu lực từ 26/12, trước khi gửi P1.
+**Commit khóa:** `6171300f90` (27/12, nhánh `gd6-model-viet-14b`), ghi trước khi chạy lượt chính của C. Ngưỡng của P có hiệu lực từ 26/12, trước khi gửi P1.
 
 Tóm tắt: P1 ngưỡng 27/40; C1, C2 (Holm 2). Mọi so sánh khác là mô tả. Mỗi khối chạy một lần; chạy lại chỉ khi lỗi kỹ thuật và phải ghi lý do.
 
