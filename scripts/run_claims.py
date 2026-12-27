@@ -586,9 +586,11 @@ def run_s49(questions: list[dict], args, gpus: list[str], suffix: str, claims_di
         from src.llm import LLM
 
         llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only, max_model_len=MAX_MODEL_LEN,
-                  gpu_memory_utilization=S49_VLLM_MEM)
+                  gpu_memory_utilization=S49_VLLM_MEM, tensor_parallel_size=args.tensor_parallel)
+        t0 = time.time()
         parts, speed = process_questions(set(qids), args.split, args.top, args.variants, args.configs, suffix,
                                          args.data_dir, claims_dir, llm, AuxModels(args.model), args.coi_rank)
+        speed["seconds"] = round(time.time() - t0, 1)
         log.info("Cache: %s", llm.usage())
     return write_s49(parts, questions, args.split, args.top, suffix, args.variants, args.configs, args.out_dir, speed,
                      args.coi_rank)
@@ -617,6 +619,8 @@ def main() -> None:
     p.add_argument("--batch-size", type=int, default=64, help="Cỡ lô của bge-m3 và reranker (S3).")
     p.add_argument("--gpus", default="auto",
                    help="Số GPU cho S1, S2: auto (mọi GPU thấy được) hoặc một số; 1 = chạy trong tiến trình chính.")
+    p.add_argument("--tensor-parallel", type=int, default=1, help="Trải MỘT model lên N GPU trong tiến trình chính, thay vì mỗi "
+                   "GPU một worker; cho model không vừa một T4 (GĐ6(2) khối C, 14B). Áp dụng cho mọi bước gọi LLM.")
     p.add_argument("--worker", type=Path, help=argparse.SUPPRESS)  # nội bộ: một worker của --gpus
     args = p.parse_args()
     if args.worker:
@@ -648,6 +652,10 @@ def main() -> None:
         if not args.gpus.isdigit() or int(args.gpus) < 1:
             p.error("--gpus phải là auto hoặc số nguyên >= 1")
         gpus = gpus[: int(args.gpus)]
+    if args.tensor_parallel > 1 and not args.cache_only and "s3" not in args.steps:  # S3 không gọi LLM
+        if len(gpus) < args.tensor_parallel:
+            p.error(f"--tensor-parallel {args.tensor_parallel} nhưng chỉ thấy {len(gpus)} GPU")
+        gpus = []  # không chia worker
 
     if "s3" in args.steps:
         report["s3"] = run_s3(questions, ranking, args.variants, claims_dir, args.split, args.top, suffix,
@@ -660,7 +668,7 @@ def main() -> None:
         s49 = report.setdefault("s4_s9", {})
         s49.setdefault("answers", {}).update(res.pop("answers", {}))
         s49.setdefault("speed", {})["_".join(args.variants) + ("-q" if args.coi_rank == "s3" else "")] = \
-            res.pop("speed") | {"gpus": len(gpus)}
+            res.pop("speed") | {"gpus": len(gpus) or args.tensor_parallel}
         s49.update(res)
     else:
         from src.llm import LLM
@@ -675,10 +683,11 @@ def main() -> None:
                          "data_dir": str(args.data_dir), "model": args.model} for part in parts]
                 _launch_workers(jobs, gpus[: len(parts)],
                                 claims_dir / "workers" / f"{step}_{args.split}_k{args.top}{suffix}")
-        log.info("GPU thấy được: %s -> %s", gpus or "không có",
-                 f"chia {len(gpus)} worker" if parallel else "chạy trong tiến trình chính")
+        log.info("s1, s2: %s", f"chia {len(gpus)} worker, GPU {gpus}" if parallel else
+                 f"chạy trong tiến trình chính, model trải {args.tensor_parallel} GPU")
         # Có worker thì tiến trình chính chỉ đọc cache: mọi output đều do worker sinh
-        llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN)
+        llm = LLM(args.model, cache_path=args.cache, cache_only=args.cache_only or parallel is not None, max_model_len=MAX_MODEL_LEN,
+                  tensor_parallel_size=args.tensor_parallel)
         if parallel and {"s1", "s2"} <= set(args.steps):
             # Một lượt worker cho cả S1 và S2; tốc độ ghi ở s12_speed, S1 và S2 sau đó chỉ đọc cache
             _, report["s12_speed"] = measure(llm, "S1+S2 (worker)", lambda: parallel("s12", chunk_ids))
@@ -687,7 +696,7 @@ def main() -> None:
             report["s1"] = run_s1(llm, chunks, args.variants, claims_dir, parallel)
         if "s2" in args.steps:
             report["s2"] = run_s2(llm, chunks, args.variants, claims_dir, parallel)
-        report["gpus"] = len(gpus)
+        report["gpus"] = len(gpus) or args.tensor_parallel
         log.info("Cache: %s", llm.usage())
 
     report_path.parent.mkdir(parents=True, exist_ok=True)

@@ -6,11 +6,16 @@
     notebooks/11_vihermes.ipynb        khối V
     notebooks/12_model2.ipynb          khối M, model thứ hai trên 200 câu mới (tách riêng vì chạy lâu nhất)
 
-Chạy lại mỗi khi sửa code được nhúng:  python -m scripts.make_notebook_contexts
+    notebooks/13_writer14b_pilot.ipynb GĐ6(2) khối C: chạy thử model viết 14B trên 20 câu val, in bảng cổng
+    notebooks/13_writer14b.ipynb       GĐ6(2) khối C trên 200 câu mới
+
+Chạy lại mỗi khi sửa code được nhúng:  python -m scripts.make_notebook_contexts [tên notebook ...]
+Notebook 09-12 đã chạy và khóa: chỉ sinh lại khi cần chạy lại, để bản trong repo vẫn là bản đã chạy.
 """
 
 import hashlib
 import json
+import sys
 
 from scripts.notebook_utils import REPO, Notebook
 
@@ -163,24 +168,77 @@ contexts("vihermes", ["--data-dir", "data/vihermes", "--in-dir", "outputs/viherm
                       "--configs", "B2", "B2cut", "TreeCut", "Full"], "v_vihermes")
 """
 
+MODEL14, MODEL14_SHA = "Qwen/Qwen2.5-14B-Instruct-AWQ", "539535859b135b0244c91f3e59816150c8056698"
+C_SETUP = f"""
+from huggingface_hub import HfApi
+MODEL14 = "{MODEL14}"
+assert HfApi().model_info(MODEL14).sha == "{MODEL14_SHA}", "model trên Hugging Face đã đổi bản"
+assert N_GPU == 2, "cần GPU T4 x2: 14B không vừa một T4 ở bước tóm tắt"
+# 14B chiếm 9,6 GiB, một T4 không còn đủ KV cache cho 8192 token (lượt thử 26/12): mọi bước 14B trải hai GPU
+W14 = ["--model", MODEL14, "--out-dir", "outputs/w14", "--cache", "outputs/llm_cache_w14.sqlite", "--tensor-parallel", "2"]
+R7 = ["--in-dir", "outputs/w14", "--no-a2", "--tag=-w14", "--cache", "outputs/llm_cache_w14_r7.sqlite",
+      "--configs", "B2", "B2cut", "A1", "Full"]                       # model trả lời 7B: C chính
+R14 = ["--in-dir", "outputs/w14", "--no-a2", "--tag=-w14r14", "--cache", "outputs/llm_cache_w14_r14.sqlite",
+       "--model", MODEL14, "--tensor-parallel", "2", "--configs", "B2", "B2cut", "Full"]  # model trả lời 14B: C phụ, mô tả
+"""
+
+C_PILOT = C_SETUP + r"""
+pipeline([("w14_val20", ["--split", "val", "--limit", "20", *W14], ["Full"])])
+contexts("val", ["--limit", "20", "--graphs-limited", *R7], "w14_val20_r7")
+run(["scripts.run_contexts", "--split", "val", "--limit", "20", "--graphs-limited", *R14], "w14_val20_r14")
+
+# Bảng cổng (README 3.5). Thời gian ngoại suy tính cả lúc nạp model nên là cận trên
+from src.llm import CJK_TEXT
+rep = json.load(open("outputs/w14/claims/report_val_k5_n20.json", encoding="utf-8"))
+s1, s2, s49 = rep["s1"]["T"], rep["s2"], rep["s4_s9"]["speed"]["T"]
+texts = [t for g in map(json.loads, open("outputs/w14/graphs/Full_val_n20.jsonl", encoding="utf-8")) for t in g["summaries"].values()]
+n_sum = len(texts)
+texts += [json.loads(l)["prediction"] for f in glob.glob("outputs/*-w14*_val_n20.jsonl") for l in open(f, encoding="utf-8")]
+hours = ((rep["s1"]["speed"]["seconds"] + s2["speed"]["seconds"]) / s1["chunks"] * 986 + s49["seconds"] / 20 * 200) / 3600
+gate = {
+    "đoạn tách được claim >= 95%": (1 - s1["chunks_without_claims"] / s1["chunks"], lambda x: x >= 0.95),
+    "triple dùng cách dự phòng <= 10%": (s2["fallback_share"], lambda x: x <= 0.10),
+    "tóm tắt, câu trả lời rỗng = 0": (sum(not t.strip() for t in texts), lambda x: x == 0),
+    "còn chữ Hán = 0": (sum(bool(CJK_TEXT.search(t)) for t in texts), lambda x: x == 0),
+    "giờ ngoại suy cho 200 câu <= 10": (round(hours, 2), lambda x: x <= 10),
+}
+for name, (value, ok) in gate.items():
+    print("ĐẠT  " if ok(value) else "TRƯỢT", name, "|", value)
+print(f"{n_sum} tóm tắt, {len(texts) - n_sum} câu trả lời; claim mỗi đoạn {s1['claims_per_chunk_mean']}; "
+      f"bị cắt: lượt 1 {s1['truncated_p1']}, bổ sung {s1['truncated_p2']} trên {s1['chunks']} đoạn")
+"""
+
+C_MAIN = C_SETUP + r"""
+pipeline([("w14_fresh", ["--split", "fresh", *W14], ["Full"])])
+contexts("fresh", R7, "w14_fresh_r7")
+run(["scripts.run_contexts", "--split", "fresh", *R14], "w14_fresh_r14")
+"""
+
 NOTEBOOKS = {
     "09_contexts_pilot": ("chạy thử khối K, cổng model thứ hai, ViHERMES", PILOT, ()),
     "09_contexts": ("khối K (test 400), khối G (multi-hop eval), truy xuất 200 câu mới", KG, ()),
     "10_fresh": ("khối F trên 200 câu mới", F, ("retrieved_fresh.jsonl",)),
     "11_vihermes": ("khối V, ViHERMES", V, ("vihermes/runs/rerank_vihermes.jsonl",)),
     "12_model2": ("khối M, model thứ hai trên 200 câu mới", M, ("retrieved_fresh.jsonl",)),
+    "13_writer14b_pilot": ("(2) khối C, chạy thử model viết 14B trên 20 câu val", C_PILOT, ()),
+    "13_writer14b": ("(2) khối C, model viết 14B trên 200 câu mới", C_MAIN, ("retrieved_fresh.jsonl",)),
 }
 
 
 def build(name: str, title: str, body: str, need: tuple[str, ...]) -> None:
     nb = Notebook()
     hashes = {f: hashlib.sha256((REPO / "data" / f).read_bytes()).hexdigest() for f in DATA_FILES}
+    doc, models, gpu = ("docs/giai_doan_6/README.md", f"Qwen2.5-7B-Instruct-AWQ (và {MODEL2.split('/')[1]} ở khối M)",
+                        "chạy được với một GPU")
+    if name.startswith("13_"):
+        doc, models, gpu = ("docs/giai_doan_6(2)/README.md", f"{MODEL14.split('/')[1]} viết, Qwen2.5-7B-Instruct-AWQ trả lời",
+                            "bắt buộc đủ hai GPU")
     nb.md(f"""
 # GĐ6: {title}
 
-Đặc tả và phép so đặt trước: `docs/giai_doan_6/README.md`. Qwen2.5-7B-Instruct-AWQ (và {MODEL2.split('/')[1]} ở khối M), vLLM 0.34.0, greedy.
+Đặc tả và phép so đặt trước: `{doc}`. {models}, vLLM 0.34.0, greedy.
 
-**Chuẩn bị:** gắn `nddttt/vimedqa-data` và `nddttt/vimedqa-gd6`. **Chạy:** GPU T4 x2, Internet On; chạy được với một GPU. **Xong thì:** tải `gd6_outputs.zip`.
+**Chuẩn bị:** gắn `nddttt/vimedqa-data` và `nddttt/vimedqa-gd6`. **Chạy:** GPU T4 x2, Internet On; {gpu}. **Xong thì:** tải `gd6_outputs.zip`.
 
 Notebook này được sinh bởi `scripts/make_notebook_contexts.py`.
 """)
@@ -215,5 +273,5 @@ print("Dữ liệu khớp;", sorted(os.listdir("outputs/graphs")))
 
 
 if __name__ == "__main__":
-    for name, (title, body, need) in NOTEBOOKS.items():
-        build(name, title, body, need)
+    for name in sys.argv[1:] or NOTEBOOKS:
+        build(name, *NOTEBOOKS[name])

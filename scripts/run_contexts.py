@@ -98,6 +98,7 @@ def main() -> None:
     p.add_argument("--out-dir", type=Path, default=Path("outputs"))
     p.add_argument("--cache", type=Path, default=Path("outputs/llm_cache_gd6.sqlite"))
     p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--tensor-parallel", type=int, default=1, help="Trải model lên N GPU (14B không vừa một T4); không dùng cùng --shard")
     p.add_argument("--no-a2", dest="use_a2", action="store_false", help="Không có A2: L tính theo Full (khối V, M)")
     p.add_argument("--tag", default="", help="Thêm vào tên cấu hình, vd -llama")
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu (seed 42, giống run_claims)")
@@ -114,7 +115,7 @@ def main() -> None:
     if args.check:
         check(states, contexts, args.split, args.in_dir)
         return
-    llm = LLM(args.model, cache_path=args.cache, max_model_len=MAX_MODEL_LEN)
+    llm = LLM(args.model, cache_path=args.cache, max_model_len=MAX_MODEL_LEN, tensor_parallel_size=args.tensor_parallel)
     shard, n_shards = map(int, args.shard.split("/"))
     suffix = ("_eval" if multihop else "") + (f"_n{args.limit}" if args.limit else "") + (f"_s{shard}" if n_shards > 1 else "")
     if multihop and "A2" in args.configs:

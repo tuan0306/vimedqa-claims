@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 
 import pytest
 
@@ -147,6 +148,38 @@ def test_combined_s12_workers_cover_both_steps(setup):
     assert rep2["by_source"]["rule"] == 5
 
 
+def test_main_tensor_parallel_covers_s1_s2(setup, monkeypatch):
+    # Lượt thử 26/12: S1-S2 vẫn nạp 14B lên từng T4 nên hết KV cache; giờ phải là một model trải hai GPU, không worker
+    tmp_path, data, chunks = setup
+    seen = []
+
+    class RecordingLLM(LLM):
+        def __init__(self, *a, **kw):
+            seen.append(kw)
+            super().__init__(*a, backend=fake_backend, **kw)
+
+    monkeypatch.setattr(src.llm, "LLM", RecordingLLM)
+    monkeypatch.setattr(R, "_launch_workers", lambda *a: pytest.fail("không được chia worker"))
+    monkeypatch.setattr(R, "load_questions", lambda *a: [{"question_idx": "q0"}])
+    monkeypatch.setattr(R, "load_ranking", lambda *a: {"q0": [c["chunk_id"] for c in chunks]})
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,1")
+    cmd = ["run_claims", "--data-dir", str(data), "--out-dir", str(tmp_path / "o"), "--cache", str(tmp_path / "tp.sqlite"),
+           "--model", "m14", "--tensor-parallel", "2", "--variants", "T", "--steps", "s1", "s2"]
+    monkeypatch.setattr(sys, "argv", cmd)
+    R.main()
+    assert [(k["tensor_parallel_size"], k["cache_only"]) for k in seen] == [(2, False)]
+    rep = json.loads((tmp_path / "o" / "claims" / "report_val_k5.json").read_text(encoding="utf-8"))
+    assert rep["gpus"] == 2 and rep["s1"]["speed"]["new_calls"] and rep["s2"]["speed"]["new_calls"]  # bảng cổng đọc
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    with pytest.raises(SystemExit):
+        R.main()
+    # Lượt thử 27/12: notebook truyền cùng tham số cho S3, bước này không dùng LLM và mỗi tiến trình chỉ thấy một GPU
+    monkeypatch.setattr(R, "run_s3", lambda *a: {"ok": 1})
+    monkeypatch.setattr(sys, "argv", cmd[:-2] + ["s3"])
+    R.main()
+    assert json.loads((tmp_path / "o" / "claims" / "report_val_k5.json").read_text(encoding="utf-8"))["s3"] == {"ok": 1}
+
+
 # --- s4-s9 -----------------------------------------------------------------------------------------------------------
 
 import numpy as np
@@ -222,7 +255,8 @@ def s49_setup(tmp_path, monkeypatch):
 def _s49_args(tmp_path, data, cache):
     import argparse
     return argparse.Namespace(split="val", top=5, variants=["T"], configs=list(R.CONFIGS), data_dir=data,
-                              out_dir=tmp_path / "out", cache=cache, cache_only=False, coi_rank="trial", model=DEFAULT_MODEL)
+                              out_dir=tmp_path / "out", cache=cache, cache_only=False, coi_rank="trial", model=DEFAULT_MODEL,
+                              tensor_parallel=1)
 
 
 def test_s49_two_workers_match_single_process(s49_setup, monkeypatch):
@@ -292,6 +326,23 @@ def test_s49_coi_rank_s3_two_workers(s49_setup, monkeypatch):
     g = read_jsonl(out / "graphs" / "Full-q_val.jsonl")[0]
     assert g["config"] == "Full-q" and g["claims_of_interest"][0] == max(g["coi_scores"], key=g["coi_scores"].get)
     assert (out / "claims" / "r_signals_Full-q_val.jsonl").exists() and "T-q" in rep and "T" not in rep
+
+
+def test_s49_tensor_parallel_reaches_engine(s49_setup, monkeypatch):
+    tmp_path, data, claims_dir, qs = s49_setup
+    seen = {}
+
+    class RecordingLLM(LLM):
+        def __init__(self, *a, **kw):
+            seen.update(kw)
+            super().__init__(*a, backend=s49_backend, **kw)
+
+    monkeypatch.setattr(src.llm, "LLM", RecordingLLM)
+    args = _s49_args(tmp_path, data, tmp_path / "tp.sqlite")
+    args.tensor_parallel = 2
+    rep = R.run_s49(qs, args, [], "", claims_dir)
+    assert seen["tensor_parallel_size"] == 2 and seen["gpu_memory_utilization"] == R.S49_VLLM_MEM
+    assert rep["speed"]["seconds"] >= 0  # bảng cổng của notebook 13 đọc khóa này
 
 
 def test_s49_requires_s3_outputs(s49_setup):
