@@ -1,6 +1,6 @@
 # Giai đoạn 6(3): lấp ba chỗ hở của phần lõi
 
-**Trạng thái:** Tuấn duyệt 27/12/2026. V2 xong 28/12: qua cổng thử (mục 6), đã chọn câu cho R (mục 3.1). Lượt chính Q, R: xem mục 9.
+**Trạng thái:** Tuấn duyệt 27/12/2026. V2 xong 28/12: qua cổng thử (mục 6), đã chọn câu cho R (mục 3.1). **V3–V5 xong 28/12: kết quả ở mục 11.** V6: dàn ý bản 8 (`docs/giai_doan_7/README.md`), dàn thử 4 trang, Drive xong 28/12; chờ Tuấn duyệt bản 8.
 **Hạn:** xong hết 31/12. Từ 01/01 chỉ viết báo cáo; hạn nộp 07/01/2027.
 
 ## 1. Vì sao làm
@@ -167,3 +167,51 @@ Q1, Q2 (Holm 2); R1, R2, R3 (Holm 3); ngưỡng của N là 50% trên 113 câu. 
 | "Chỉ thử một prompt" | Khai ở Limitations. Chỉnh theo kết quả thì hỏng tập test |
 | Câu hỏi ViMedAQA có lỗi dữ liệu | R không lọc tay, giống 200 câu mới; so ghép cặp trên cùng câu |
 | Người chấm trễ | N không chặn Q, R; tới 31/12 chưa xong thì giữ số cũ 27/40 |
+
+## 11. Kết quả (28/12, mỗi khối chạy một lần)
+
+Bản in: `outputs/phan_tich/analyze_gd6_2812.txt` (mọi dòng cũ giữ nguyên so với bản 27/12), `check_sufficiency_lost2.txt`. Mọi phép so đặt trước và số của khối N đã tính lại bằng code riêng từ file nhãn thô, khớp.
+
+### 11.1 Phép so đặt trước (tỉ lệ ĐÚNG)
+
+| Mã | Phép so | n | Trước → sau | Chênh (điểm) [CI 95%] | Mất / được | p Holm |
+|---|---|---|---|---|---|---|
+| **Q1** | CLAIMS → CLAIMS+Q | 600 | 0,615 → 0,620 | +0,5 [−4,0; +5,0] | 98/101 | 0,89 |
+| **Q2** | CLAIMS+Q → PassagesCut-Q | 600 | 0,620 → 0,787 | **+16,7** [+12,3; +20,8] | 50/150 | < 0,0001 |
+| **R1** | CLAIMS → Passages | 464 | 0,629 → 0,703 | **+7,3** [+2,4; +12,7] | 59/93 | 0,014 |
+| **R2** | CLAIMS → PassagesCut | 464 | 0,629 → 0,610 | −1,9 [−6,9; +3,0] | 77/68 | 0,51 |
+| **R3** | Passages → PassagesCut | 464 | 0,703 → 0,610 | **−9,3** [−13,1; −5,4] | 69/26 | < 0,0001 |
+
+- **Q trúng hàng 1 của bảng 2.3:** thêm câu hỏi không cứu được pipeline.
+- **R trúng hàng 2 của bảng 3.3:** đoạn thô đủ dài vẫn hơn; cắt theo hạng chỉ nên khuyên khi tin được hạng 1.
+- **N đạt:** người xác nhận 85/113 = 75%, trên ngưỡng 50%. L3, L4 giữ, dùng số của người.
+
+### 11.2 Mô tả, khối Q (p chưa hiệu chỉnh)
+
+- **P(đủ):** CLAIMS 0,675 → CLAIMS+Q 0,722 (74/102, p 0,04); PassagesCut-Q 0,837 (53/122, p < 0,0001). Có câu hỏi thì giữ được thêm bằng chứng, nhưng độ đúng không tăng theo.
+- **Vì sao:** thấy câu hỏi, model viết hay trả lời luôn trong bản tóm tắt, và trả lời sai. Ngữ cảnh **nói ngược** đáp án mẫu tăng từ 4 lên 60 trong 600 câu (tóm tắt phẳng: 5 lên 37), dù prompt cấm trả lời thay; ngữ cảnh **thiếu** giảm từ 178 còn 105. Theo bộ chấm tự động, chưa có người kiểm. Đọc 12 trong 60 câu: phần lớn đúng là nói ngược (ví dụ `body-part_2215`, `disease_6105`), nhưng có câu chỉ là "không có thông tin" (`medicine_856`).
+- **Nhiều tầng so với phẳng, cùng có câu hỏi:** CLAIMS+Q kém FlatSum+Q 7,3 điểm ĐÚNG (0,620 so với 0,693; 101/57, p 0,0006) và 7,0 điểm P(đủ).
+- **Hai phần của 600 câu lệch nhau ở Q1:** test −4,3 (75/58, p 0,17), 200 câu mới +10,0 (23/43, p 0,02); hoán vị nhãn tập cho p 0,006, tính sau khi thấy số. Q2 cùng chiều ở cả hai: +18,8 và +12,5. Đã tìm lỗi kỹ thuật và không thấy: dựng lại mọi prompt theo tầng từ cache, 592/600 bản tóm tắt trùng từng chữ (8 câu còn lại có bước nén, không dựng lại được ở máy), 1.800 câu trả lời trùng. Nhãn CLAIMS cũ chấm ngày 25–26/12, nên đã chấm lại riêng 600 câu trả lời đó (`outputs/gd6_3/rejudge/`, không thay nhãn chính thức): 45/600 nhãn đổi, test 248 → 249 câu đúng, câu mới 121 → 129. Với nhãn chấm lại, Q1 gộp là −1,0 điểm (101/95, p 0,72), test −4,5, câu mới +6,0 (24/36, p 0,16): kết luận Q1 không đổi, và một phần độ lệch giữa hai tập là nhiễu của bộ chấm. Số chính vẫn là số gộp như đã đặt trước; **không** viết là câu hỏi giúp hay hại ở riêng tập nào.
+
+### 11.3 Mô tả, khối R (p chưa hiệu chỉnh)
+
+| Nhóm | n | R1 CLAIMS → Passages | R2 CLAIMS → PassagesCut | R3 Passages → PassagesCut |
+|---|---|---|---|---|
+| Hạng 2 | 299 | +11,4 (30/64, p 0,0006) | +2,0 (43/49) | −9,4 (40/12) |
+| Hạng 3–5 | 165 | 0,0 (29/29) | −9,1 (34/19, p 0,05) | −9,1 (29/14) |
+| Bỏ 23 câu ở mục 3.1 | 441 | +6,8 (59/89, p 0,02) | −2,3 (75/65) | −9,1 (66/26) |
+| Gộp 100 câu cũ | 564 | +9,8 (67/122) | −0,4 (91/89) | −10,1 (87/30) |
+
+P(đủ): CLAIMS 0,744, PassagesCut 0,713 (75/61, p 0,26). Phần hơn của đoạn thô nằm ở hạng 2; từ hạng 3 trở xuống không thấy khác biệt với CLAIMS.
+
+### 11.4 Khối N
+
+- Phiếu `lost2` (100 mục): máy nói không đủ, người xác nhận 57/70; máy nói đủ, người đồng ý 28/30. Gộp 43 câu đã chấm trước (28 xác nhận): **85/113**.
+- Tức 85/379 = **22%** ngữ cảnh đủ trên test bị hỏng, thay cho 76 [59, 90] suy từ mẫu. Con số này chỉ kiểm câu máy nói mất; trong 30 câu máy nói cả hai đều đủ, người thấy 2 câu CLAIMS không đủ.
+- Khoảng cách Passages − CLAIMS trên test 19,5 điểm: câu máy nói mất 12,5, trong đó câu người xác nhận **11,25** (58%).
+- Nguồn nhãn: Tuấn xác nhận 28/12 là 100% do người chấm.
+
+### 11.5 Vận hành
+
+- R còn 464 câu (hết nguồn). Q, R đủ câu, không rỗng, không chữ Hán, đoạn cắt không dài hơn tóm tắt ở mọi câu.
+- Ba lượt chấm Gemini bị dừng giữa chừng vì máy thiếu RAM, chạy tiếp từ cache; không chấm lại câu nào đã có nhãn.
