@@ -1,6 +1,6 @@
 # Giai đoạn 6(3): lấp ba chỗ hở của phần lõi
 
-**Trạng thái:** Tuấn duyệt 27/12/2026. V2 xong 28/12: qua cổng thử (mục 6), đã chọn câu cho R (mục 3.1). **V3–V5 xong 28/12: kết quả ở mục 11.** V6: dàn ý bản 8 (`docs/giai_doan_7/README.md`), dàn thử 4 trang, Drive xong 28/12; chờ Tuấn duyệt bản 8.
+**Trạng thái:** Tuấn duyệt 27/12/2026. V2 xong 28/12: qua cổng thử (mục 6), đã chọn câu cho R (mục 3.1). **V3–V5 xong 28/12: kết quả ở mục 11.** V6: dàn ý bản 8 (`docs/giai_doan_7/README.md`), dàn thử 4 trang, Drive xong 28/12; Tuấn duyệt bản 9 ngày 28/12.
 **Hạn:** xong hết 31/12. Từ 01/01 chỉ viết báo cáo; hạn nộp 07/01/2027.
 
 ## 1. Vì sao làm
@@ -146,7 +146,7 @@ Quota Kaggle còn **24,8 giờ** tới 02/01 (kiểm 27/12). Gemini chia ba key,
 | V3 | Ghi commit khóa vào mục 9, chạy Q và R | 29/12 | Đủ câu |
 | V4 | Chấm bằng Gemini | 29–30/12 | Đủ nhãn |
 | V5 | Phân tích, tính lại bằng code độc lập; nhận phiếu N | 30–31/12 | Hai cách tính khớp |
-| V6 | Dàn ý bản 8, dàn thử 4 trang; cập nhật `vi_tri_output.md`, Drive | 31/12 | Tuấn duyệt bản 8 |
+| V6 | Dàn ý bản 8 (nay là bản 9), dàn thử 4 trang; cập nhật `vi_tri_output.md`, Drive | 31/12 | Xong 28/12, Tuấn duyệt bản 9 |
 
 **Trễ thì cắt:** FlatSum+Q trước, rồi R còn 300 câu. **Không cắt Q.**
 

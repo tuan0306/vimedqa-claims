@@ -11,6 +11,12 @@
 % T5 cho chữ tiếng Việt trong ví dụ; T1 (nạp sau cùng) là mặc định cho phần tiếng Anh.
 \usepackage[T5,T1]{fontenc}
 \usepackage[utf8]{inputenc}
+% Tectonic chạy XeTeX, bỏ qua inputenc nên chữ T5 bị vỡ: nạp bảng ánh xạ Unicode -> T5 bằng tay. pdfLaTeX không vào nhánh này.
+\ifdefined\XeTeXversion
+  \providecommand\DeclareUnicodeCharacter[2]{%
+    \catcode"#1=13 \begingroup\lccode`\~="#1 \lowercase{\endgroup\protected\def~}{#2}}
+  \makeatletter\input{t5enc.dfu}\makeatother
+\fi
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{graphicx}
@@ -19,17 +25,20 @@
 % Dùng cho mọi đoạn tiếng Việt: \vi{Thuốc này điều trị bệnh gì?}
 \newcommand{\vi}[1]{{\fontencoding{T5}\selectfont #1}}
 
-\title{Vietnamese Medical Question Answering with Multi-Level Summarization on Local Knowledge Graphs}
+\title{Sufficient In, Insufficient Out: Auditing Multi-Level Summarization\\ on Local Knowledge Graphs for Vietnamese Medical QA}
 
-% TODO: điền họ tên đầy đủ, MSSV, trường.
-\author{\vi{Tuấn} \And \vi{Phong} \And \vi{Nhật} \And \vi{Điền} \\
-  Affiliation / Address line}
+\author{
+  \vi{Nguyễn Đình Tuấn} \\ 24120237 \And
+  \vi{Lê Thanh Phong} \\ 24120409 \And
+  \vi{Nguyễn Lê Hữu Điền} \\ 23120233 \And
+  \vi{Nguyễn Lê Đức Nhật} \\ 24120403 \AND
+  \mdseries University of Science, Vietnam National University Ho Chi Minh City}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-TODO (Tuấn).
+TODO.
 \end{abstract}
 
 \input{sections/01_introduction}

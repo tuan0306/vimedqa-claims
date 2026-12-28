@@ -1,8 +1,28 @@
 # Giai đoạn 7: Hướng đi và dàn ý chi tiết của báo cáo
 
-**Trạng thái:** bản 8 (28/12/2026), thêm kết quả GĐ6(3). **Chờ Tuấn duyệt** (bản 7 Tuấn duyệt 27/12). Tên bài giữ như bản Tuấn duyệt 21/12. Chưa viết báo cáo; chỉ bắt đầu khi Tuấn bảo.
+**Trạng thái:** bản 9 (28/12/2026), soát lại logic, tính mới và độ dài; không đổi hướng, không thêm thực nghiệm. Tuấn duyệt 28/12. Tên bài giữ như bản Tuấn duyệt 21/12. Chưa viết báo cáo; chỉ bắt đầu khi Tuấn bảo.
 
 **Đọc nhanh:** mục 1 (hướng đi), mục 4 (dàn ý từng phần), mục 9 (đối chiếu yêu cầu giảng viên), mục 7 (việc còn lại). Mục 10–12 là nhật ký kiểm cũ, chỉ để tra nguồn.
+
+**Đổi so với bản 8 (bản 9).** Các số ở Bảng 1, Hình 2, Abstract và mục 6 đã tính lại từ file nhãn thô bằng code riêng, đều khớp. Bốn số chỉ đối chiếu với bản in cũ, không tính lại: khoảng 90 lời gọi LLM, 5 điểm sau hiệu chỉnh (L28), 114 / 112 / 46 bài ẩn, phân loại 152 lỗi. Các bản cũ sai ở cách trình bày, không sai số.
+
+| Chỗ | Bản 8 | Bản 9 |
+|---|---|---|
+| Số chính 83,5 / 82,2 / 61,5 | Chỉ có trong chữ; Bảng 1 ghi test và 200 câu mới, cộng lại không ra | Có cột 600 câu trong Bảng 1 |
+| Tên bài nói "sufficient" | Bảng 1 không có cột nào về sufficiency | Có cột P(đủ), 600 câu |
+| Passages trên test | 0,815 / 0,810 / 0,818, và khoảng cách 19,5 cạnh 22,0 | Một bản duy nhất 0,810; số người xác nhận tính lại là 11,0 trong 19,0 điểm (L40) |
+| "Passages" ở tập hai bài | Cùng tên cho 0,242 và 0,708 | Tách tên: *real retrieval* và *gold-pair* |
+| Giới hạn độ dài L | min(FlatSum, CLAIMS) cho mọi tập | Sai với 464 câu và ViHERMES (không chạy FlatSum): sửa thành bản tóm tắt ngắn nhất đã sinh |
+| Cấu hình *Cut* | "không gọi LLM để dựng ngữ cảnh" | Không đúng hẳn (claim do LLM tách): sửa thành "không viết lại" |
+| Tiêu đề 6.1 | *Cutting beats summarizing* | Trái với kết quả hạng 2–5: đổi thành *Raw passages beat summaries* |
+| Phần hơn chỉ ở hạng 2 | Appendix | Một mệnh đề trong 6.1 |
+| "Đóng góp" và "chênh trong nhóm" | Lẫn nhau ở 6.2 | Ghi rõ từng loại |
+| Quy tắc "thiếu thì lấy thêm" | Ngầm cần bộ phát hiện thiếu, nhóm không có | Mention-Hop chạy cho mọi câu |
+| Ca CLAIMS làm tốt | Không có, dù giảng viên đòi "trường hợp mô hình làm tốt" | Thêm `medicine_5992` (L39) |
+| ROUGE-L, chi phí LLM | Có số, không câu nào trong mục 6 nhắc | Một mệnh đề mỗi thứ ở 6.1 |
+| NoRerank, CLAIMS+Top1 | Có trong Bảng 1, không được định nghĩa trong báo cáo | Định nghĩa ở chú thích bảng |
+| Tính mới | Thiếu Jonah (7/2026), Wang và Sokolov (12/2026) | Thêm; hạ mức nói về Mention-Hop; "sổ cái bằng chứng" lên Abstract và đóng góp 1 |
+| Ngân sách | 1.820 từ, đo bằng chữ độn | 2.050 từ, đo bằng bản nháp thử thật |
 
 **Đổi so với bản 7 (bản 8).** Nguồn: `docs/giai_doan_6(3)/README.md`, mục 11.
 
@@ -10,7 +30,7 @@
 |---|---|---|
 | Prompt tóm tắt không có câu hỏi | Nêu là khả năng, chưa thử (L33) | Đã thử, đặt trước: không giúp CLAIMS (+0,5 điểm), PassagesCut-Q vẫn hơn 16,7 điểm (L36). Thêm vào Abstract, 6.1, 6.3, Bảng 1; bỏ khỏi hướng phát triển |
 | Khi đoạn đúng không đứng đầu | 100 câu, khám phá (L27) | 464 câu mới, đặt trước (L38): Passages vẫn hơn CLAIMS 7,3 điểm; PassagesCut thì **không** hơn. Quy tắc "cắt theo hạng" gắn chặt với điều kiện hạng 1 |
-| Số câu mất bằng chứng do người xác nhận | Suy từ mẫu: 76 [59, 90] | Đã kiểm cả 113 câu: 85 (75%); 11,3 trong 19,5 điểm trên test |
+| Số câu mất bằng chứng do người xác nhận | Suy từ mẫu: 76 [59, 90] | Đã kiểm cả 113 câu: 85 (75%); 11,3 trong 19,5 điểm trên test (bản 9 đổi thành 11,0 trong 19,0) |
 | "Hai phần ba khoảng cách" | Abstract, đóng góp, tiêu đề 6.2 | Đổi thành **"phần lớn"** (*most of*): máy 66% trên 600 câu, người xác nhận 58% trên test. Số cụ thể ở 6.2 |
 | Bảng 1 | 7 cột số, `\footnotesize`, bóp khoảng cách | 4 cột số, cỡ chữ và khoảng cách mặc định; các cột kia xuống Appendix. Thêm hàng CLAIMS+Q |
 | Ngân sách | 1.875 từ | 1.820 từ, vì bảng cỡ chữ mặc định cao hơn (dàn thử cuối mục 4) |
@@ -84,7 +104,7 @@ Tên giữ đủ từ khóa của đề tài LM03, và nói **thứ được ki�
 
 **(4) Không chỉ là chuyện model nhỏ.** Trên 200 câu mới, đổi model viết từ 7B sang 14B đưa CLAIMS từ 0,605 lên 0,725 (p Holm 0,005), nhưng đoạn cắt ngắn cùng giới hạn vẫn đạt 0,875 (p Holm < 0,0001). Cả hai phép so đặt trước (L31).
 
-**(5) Kết quả ngược với bài gốc, và có một cách giải thích đáng bàn.** Trung bình 8 tập không phải validation ở Bảng 13 của họ (nhóm tự tính, không trọng số): không ngữ cảnh 51,0; đoạn thô (HyDE) 52,1; claim 51,6; CLAIMS 62,8. Đoạn thô ở đó gần như không giúp model. Ở nhóm, đoạn thô đưa 0,313 lên 0,815. Cách hiểu: tóm tắt có chỗ để giúp khi model chưa dùng được đoạn thô, và chỉ còn làm mất khi đoạn thô đã dùng được. Đây là **khả năng**, nhóm không có thí nghiệm riêng.
+**(5) Kết quả ngược với bài gốc, và có một cách giải thích đáng bàn.** Trung bình 8 tập không phải validation ở Bảng 13 của họ (nhóm tự tính, không trọng số): không ngữ cảnh 51,0; đoạn thô (HyDE) 52,1; claim 51,6; CLAIMS 62,8. Đoạn thô ở đó gần như không giúp model. Ở nhóm, đoạn thô đưa 0,313 lên 0,810. Cách hiểu: tóm tắt có chỗ để giúp khi model chưa dùng được đoạn thô, và chỉ còn làm mất khi đoạn thô đã dùng được. Đây là **khả năng**, nhóm không có thí nghiệm riêng.
 
 **(6) Cho người viết thấy câu hỏi cũng không cứu được.** Prompt 5 của bài gốc yêu cầu giữ *mọi* thông tin quan trọng nhưng không đưa câu hỏi vào. Nhóm thử thêm câu hỏi vào mọi prompt tóm tắt, trên đúng claim, đồ thị và cây cũ (đặt trước, L36): độ đúng 0,615 → 0,620. Bằng chứng được giữ nhiều hơn một chút, nhưng model hay trả lời luôn trong bản tóm tắt và trả lời sai (L37, mô tả). Chỉ thử một prompt, viết một lần. Cùng chiều với Ross et al. (biểu diễn có dùng câu hỏi không hơn một cách hệ thống) và KEEP-Bench (prompt nén có câu hỏi vẫn mất bằng chứng).
 
@@ -105,10 +125,10 @@ Hình ảnh xuyên suốt: bằng chứng là số dư, mỗi thao tác là mộ
 
 | Người đọc | Dùng được gì | Bằng chứng |
 |---|---|---|
-| Người xây hệ RAG | Quy tắc: vừa cửa sổ thì **giữ nguyên** đoạn thô; phải ngắn hơn thì **cắt theo hạng**, chỉ khi tin reranker xếp đúng đoạn lên đầu; thiếu bằng chứng thì **lấy thêm**, đừng tóm tắt | L18, L27, L38, L10 |
+| Người xây hệ RAG | Quy tắc: vừa cửa sổ thì **giữ nguyên** đoạn thô; phải ngắn hơn thì **cắt theo hạng**, chỉ khi tin reranker xếp đúng đoạn lên đầu; câu hỏi có thể cần nhiều bài thì **lấy thêm** đoạn của bài được nhắc tên (chạy cho mọi câu được), đừng trông vào tóm tắt | L18, L27, L38, L10 |
 | Người trả tiền GPU | CLAIMS khoảng 90 lời gọi LLM mỗi câu, cắt ngắn không thêm lời gọi nào | L15 |
 | Người đánh giá GraphRAG | Báo sufficiency và một baseline cắt ngắn cạnh faithfulness; bộ chấm và phép kiểm ghép cặp dùng lại được | L3, L8, L28 |
-| Người làm QA tiếng Việt | 180 câu multi-hop (120 câu eval có người kiểm), 200 câu mới, nhãn lỗi của 500 câu ViMedAQA, code | Mục 5 của báo cáo |
+| Người làm QA tiếng Việt | 180 câu multi-hop (120 câu eval có người kiểm), 200 câu mới, 464 câu có đoạn đúng ở hạng 2–5, nhãn lỗi của 500 câu ViMedAQA, code | Mục 5 của báo cáo |
 
 ### 1.6 Tên cấu hình
 
@@ -117,7 +137,7 @@ Báo cáo chỉ dùng tên ở cột đầu. Mã nội bộ để tra file.
 | Tên trong báo cáo | Mã | Ngữ cảnh đưa cho LLM |
 |---|---|---|
 | NoContext | B0 | không có |
-| Passages-NoRerank | B1 | 5 đoạn, không rerank |
+| NoRerank | B1 | 5 đoạn, không rerank |
 | **Passages** | B2 | 5 đoạn có rerank |
 | **PassagesCut** | B2cut | Passages cắt ngắn, không dài hơn bản tóm tắt |
 | Claims | A1 | mọi claim tách từ 5 đoạn |
@@ -136,17 +156,22 @@ Báo cáo chỉ dùng tên ở cột đầu. Mã nội bộ để tra file.
 
 ## 2. Tính mới: được nói gì, không được nói gì
 
-Bản 5 đọc lại bài gốc từ đầu tới hết phụ lục, đọc kĩ thân bài của Ross et al. và An. Các bài còn lại: đọc abstract và những đoạn chứa con số hoặc nhận định được dùng ở bảng dưới, trên bản toàn văn lấy ngày 26/12. Tìm web cùng ngày không thấy bài nào tách từng thao tác của một pipeline tóm tắt đồ thị, nhưng không vì thế mà viết "first".
+Bản 5 đọc lại bài gốc từ đầu tới hết phụ lục, đọc kĩ thân bài của Ross et al. và An. Các bài còn lại: đọc abstract và những đoạn chứa con số hoặc nhận định được dùng ở bảng dưới, trên bản toàn văn lấy ngày 26/12. Tìm web ngày 26/12 và tìm lại ngày 28/12 không thấy bài nào tách từng thao tác của một pipeline tóm tắt đồ thị, nhưng không vì thế mà viết "first". Lượt 28/12 thấy thêm ba bài gần (ba hàng đầu bảng dưới); mọi mã arXiv ở mục 8 đã tra lại trên arXiv, đúng tên bài và tác giả đầu.
 
 **Câu định vị dùng trong báo cáo:** *"Prior work swaps one representation at a time and finds that lost evidence costs accuracy. We open a published multi-step graph pipeline, measure what each operation costs in evidence and in accuracy, and show that the two do not always move together."* Chỗ dựa chính là L19 (bằng chứng giảm, độ đúng không đổi); L28 chỉ là phụ.
 
 **Ba điều nhóm được nói là phần mình thêm:**
-1. Sổ cái từng thao tác **bên trong** một pipeline tóm tắt đồ thị đã công bố, gồm bốn ngữ cảnh trung gian không gọi LLM để tách riêng rút ngắn, chọn bằng đồ thị, xếp tầng, viết lại, chia tầng.
+1. Sổ cái từng thao tác **bên trong** một pipeline tóm tắt đồ thị đã công bố, gồm ba ngữ cảnh trung gian không viết lại (ClaimsCut, GraphCut, LayerCut) để tách riêng rút ngắn, chọn bằng đồ thị, xếp tầng, viết lại, chia tầng.
 2. Chỗ sufficiency và độ đúng **không đi cùng nhau**: rõ ở L19 (đặt trước ở P(đủ)), gợi ý ở L28 (khoảng tin cậy sau hiệu chỉnh chạm 0). Tức giới hạn của cách giải thích "giữ được đáp án là đủ".
 3. Kiểm trên câu hỏi mở tiếng Việt có người kiểm nhãn, kèm dữ liệu nhóm tự xây.
 
+**Chỗ sáng tạo để người đọc nhớ:** hình ảnh *sổ cái bằng chứng* (số dư, lần rút, nạp thêm) xuyên suốt Abstract, đóng góp 1, Hình 2 và 6.3. Chữ "evidence ledger" đã có người dùng cho việc khác (2607.26512: truy vết claim khi viết bài), nên dùng như tên gọi mô tả, không nói là khái niệm mới.
+
 | Bài | Họ làm | Quan hệ với nhóm |
 |---|---|---|
+| **Jonah et al., 7/2026 (2607.16604)**, *Controlled Evaluation of Graph and Multimodal Augmentation in RAG* | Cùng một đồ thị, dùng ở hai chỗ: chèn triple vào prompt thì không tăng độ đúng một cách nhất quán; dùng để lấy thêm đoạn qua thực thể nối thì tăng độ đủ bằng chứng (HotpotQA 0,22 → 0,46) và độ đúng ở tập thiếu bằng chứng, gần như không đổi ở tập đã đủ | **Gần nhất với 6.4.** Mẫu kết quả của Mention-Hop (giúp khi thiếu, không đổi khi đủ) đã có ở đây, nên không nhận là phát hiện mới. Phần thêm: nhóm không cần dựng đồ thị (khớp tên bài trong đoạn), và phần lõi của nhóm là các thao tác **tóm tắt**, họ không xét |
+| **Sokolov, 12/2026 (2612.22551)**, *Testing Context Compression for Long AI Agent Runs* | Chấm riêng bằng chứng còn lại và câu trả lời, ở cùng mức nén, có cắt theo vị trí, có người soát judge | Vậy "đo hai cột ở cùng độ dài" **không phải** ý riêng của nhóm. Họ so từng bộ nén một lần, cho agent; không mở một pipeline nhiều bước. Trích nếu còn chỗ |
+| **Wang, 12/2026 (2612.12984)**, *Biolab at TREC 2026 RAG Track* | Giữ nguyên truy xuất; câu trả lời viết từ claim được judge chọn hơn viết từ tài liệu thô, với cả hai model sinh (GPT-5.6 Terra, Gemma 4 31B) | **Ngược chiều** với bước tách claim của nhóm, phải nêu. Khác: câu trả lời dài, cả trang web, model lớn hơn nhiều, chấm theo cặp. Hợp với hướng thử tài liệu dài và model viết lớn hơn |
 | **Ross et al., 5/2026 (2605.30790)**, *On the impact of retrieved content representations in RAG pipelines* | **Gần nhất.** Giữ nguyên truy xuất, so 14 cách biểu diễn tài liệu trên 2.391 câu NQ, 4 model đọc. Đo *answer retention* bằng LLM. Kết luận: retention là yếu tố chính quyết định độ đúng; dạng claim (mệnh đề) do model 27B và 70B viết giữ 98,6–98,8% và gần như ngang đoạn gốc | Họ áp **một** biến đổi mỗi lần, câu một bước tiếng Anh, không có đồ thị. Nhóm nối sáu thao tác trong một pipeline, và thấy phần không do retention. Ở nhóm, claim do model 7B tách làm giảm 9,3 điểm (600 câu); trên 200 câu mới là 10,5 điểm với 7B và 5,5 với 14B (p 0,08), nên một phần là do cỡ model. **Về cỡ model viết** (mục 4.2.4 và Hình 4 của họ): với kiểu trích đoạn theo câu hỏi, 12B là cỡ nhỏ nhất ngang bản 27B (77,6 và 77,5% ở model đọc Qwen 9B; 4B: 71%), và cả hai vẫn dưới đoạn gốc (81,3%). Cùng chiều với L31; chỉ trích cho kiểu biểu diễn đó, không nói 14B là "đủ lớn" cho mọi kiểu |
 | **Laitenberger et al. (2506.03989, bản 1/2026)**, *Stronger Baselines for RAG with Long-Context LMs* | DOS RAG: lấy đoạn gốc, xếp theo thứ tự tài liệu. So ở cùng ngân sách token với RAPTOR và ReadAgent: hơn RAPTOR ở mọi ngân sách từ 0,5 đến 40 nghìn token đã xem (∞Bench, QuALITY) | Đã có trước nhóm: đoạn gốc hơn pipeline tóm tắt khi cùng độ dài. Vậy L18 **không phải** ý mới; phần thêm là mở từng bước để xem mất ở đâu, và đo bằng chứng. Phải trích ở mục 3 của báo cáo |
 | **An, 7/2026 (2601.00821)**, *Fidelity Before Structure* | Bộ nhớ hội thoại: chỉ đổi thứ được lưu, đoạn nguyên văn hơn thông tin LLM trích 15,9 điểm (LoCoMo) và 22,0 điểm (LongMemEval); đồ thị 1 bước không bù được; để cả hai thì ngang đoạn nguyên văn | Cùng chiều với L18 và L13. Họ đo bước **trích**, không đo chuỗi tóm tắt theo tầng. "Nguyên văn hơn bản chế biến" **không phải** ý mới của nhóm |
@@ -172,7 +197,7 @@ Chen et al., 2026 (2609.37469, phát hiện thiếu bằng chứng trước khi 
 | CLAIMS không so với đoạn thô | Có so (HyDE, MedRAG), nhưng cắt đoạn thô theo cửa sổ ngữ cảnh, không theo độ dài bản tóm tắt |
 | Model viết lớn hơn giải quyết được vấn đề; hoặc cỡ model không ảnh hưởng | 14B thu hẹp khoảng cách từ 25,5 còn 15,0 điểm so với PassagesCut; chưa thử lớn hơn 14B |
 | Một phần ba khoảng cách xảy ra dù bằng chứng còn nguyên | Phần "đều đủ" là 6,3 điểm theo máy; áp tỉ lệ hiệu chỉnh của L28 thì còn khoảng 1 điểm (ước thô, chỉ để nội bộ). Không dùng con số "một phần ba" |
-| Mất bằng chứng **gây ra** phần lớn khoảng cách | Câu bị mất bằng chứng **chiếm** phần lớn: 14,5 trong 22,0 điểm theo bộ chấm tự động; trên test, câu người xác nhận chiếm 11,3 trong 19,5 (phép cộng, không phải nhân quả) |
+| Mất bằng chứng **gây ra** phần lớn khoảng cách | Câu bị mất bằng chứng **chiếm** phần lớn: 14,5 trong 22,0 điểm theo bộ chấm tự động; trên test, câu người xác nhận chiếm 11,0 trong 19,0 (phép cộng, không phải nhân quả) |
 | Đoạn cắt ngắn luôn tốt bằng đoạn đủ, hoặc luôn hơn CLAIMS | Đúng khi đoạn đúng ở hạng 1. Ở hạng 2–5 (464 câu mới, đặt trước) nó kém đoạn đủ 9,3 điểm và không hơn CLAIMS (L38) |
 | Đoạn thô hơn CLAIMS dù bằng chứng ở hạng nào | Ở hạng 2–5 hơn 7,3 điểm, nhưng phần hơn nằm ở hạng 2; ở hạng 3–5 không thấy khác biệt (165 câu, mô tả) |
 | Thêm câu hỏi vào prompt tóm tắt có hại, hoặc vô ích nói chung | Không thấy cải thiện với một prompt, model 7B viết (+0,5 [−4,0; +5,0]). Test và 200 câu mới lệch chiều nhau, nên không nói riêng tập nào |
@@ -229,9 +254,11 @@ Mục này dùng mã nội bộ của cấu hình (bảng ở 1.6). Số ở gi�
 | L35 | Lỗi judge không xóa được câu kết chính | Ở P2, người cho là đúng 11/32 câu trả lời CLAIMS mà máy chấm không đúng. Trả lại tỉ lệ này cho nhóm A: +20,7 còn 16,8 điểm (36/137). Trả lại cho cả 160 câu, không sửa chiều ngược lại: còn **11,5 điểm** (36/105, p < 0,0001) | Kiểm độ nhạy, sau khi thấy kết quả | tính lại từ `outputs/judge/`, phiếu P2 |
 | L36 | **Thêm câu hỏi vào prompt tóm tắt không cứu được pipeline** | 600 câu, cùng claim, đồ thị, cây. Q1: CLAIMS 0,615 → CLAIMS+Q 0,620, +0,5 [−4,0; +5,0], 98/101, p Holm 0,89. Q2: CLAIMS+Q 0,620 → PassagesCut-Q 0,787, **+16,7** [+12,3; +20,8], 50/150, p Holm < 0,0001. Q1 lệch chiều giữa test (−4,3) và 200 câu mới (+10,0); Q2 cùng chiều (+18,8; +12,5). Chấm lại câu trả lời CLAIMS cũ thì Q1 là −1,0 (p 0,72), kết luận không đổi. Mô tả: FlatSum+Q 0,693, hơn CLAIMS+Q 7,3 điểm (57/101, p 0,0006) | Đặt trước (Q1, Q2) | `analyze_gd6_2812`, khối Q |
 | L37 | Có câu hỏi thì giữ thêm bằng chứng, nhưng model viết hay tự trả lời sai | P(đủ) 0,675 → 0,722 (74/102, p 0,04). Ngữ cảnh thiếu 178 → 105, ngữ cảnh **nói ngược** đáp án 4 → 60 trong 600 câu (tóm tắt phẳng 5 → 37) | Mô tả, theo bộ chấm tự động, chưa có người kiểm | như trên; đếm `loai` ở `outputs/sufficiency/` |
+| L39 | Có câu tóm tắt cứu được | CLAIMS đúng mà Passages không đúng: 38/600 câu; ở 31 câu trong đó cả hai ngữ cảnh đều đủ. `medicine_5992`: đoạn thô có câu "nguy cơ gây độc, phát triển khối u gan ở chuột" mà model trả lời triệu chứng quá liều; CLAIMS và PassagesCut đúng, FlatSum sai | Mô tả | `outputs/judge/`, `outputs/sufficiency/` |
+| L40 | Phân rã trên test, cùng một bản Passages với Bảng 1 | Khoảng cách 19,0 điểm (0,810 → 0,620): câu máy nói mất 11,75; câu người xác nhận (85) **11,0** (58%). Với bản Passages chính thức là 12,5 và 11,25 trong 19,5 (L4) | Khám phá | tính lại từ `outputs/judge/B2-gd6_test`, `Full-gd6_test`, phiếu người chấm |
 | L38 | **Khi đoạn đúng ở hạng 2–5: đoạn đủ vẫn hơn CLAIMS, đoạn cắt thì không** | 464 câu mới, 464 bài. R1: CLAIMS 0,629 → Passages 0,703, **+7,3** [+2,4; +12,7], 59/93, p Holm 0,014. R2: CLAIMS → PassagesCut 0,610, −1,9 [−6,9; +3,0], 77/68, p Holm 0,51. R3: Passages → PassagesCut −9,3 [−13,1; −5,4], 69/26, p Holm < 0,0001. Mô tả: hạng 2 (299 câu) R1 +11,4; hạng 3–5 (165 câu) R1 0,0 (29/29), R2 −9,1 (34/19) | Đặt trước (R1–R3) | như trên, khối R |
 
-**Bản B2 nào:** trên test, B2 chính thức là 0,815, bản sinh lại cùng lượt với cấu hình GĐ6 là 0,810. Mọi số "600 câu" và mọi phép so với B2cut dùng bản sinh lại; L1 và Bảng 1 dùng bản chính thức. A1, A2 trên test là bản cũ. Phép so với Mention-Hop dùng bản sinh cùng lượt với nó: 0,818 trên test, 0,242 trên câu hai bài.
+**Bản B2 nào:** trên test, B2 chính thức là 0,815, bản sinh lại cùng lượt với cấu hình GĐ6 là 0,810. Mọi số "600 câu" và mọi phép so với B2cut dùng bản sinh lại; L1 dùng bản chính thức; **Bảng 1 dùng bản sinh lại (từ bản 9)**. A1, A2 trên test là bản cũ. Phép so với Mention-Hop dùng bản sinh cùng lượt với nó: 0,818 trên test, 0,242 trên câu hai bài.
 
 **Đã thử và không dùng:** điểm reranker (hạng 1, hoặc khoảng cách hạng 1 và 2) không báo được lúc nào cắt ngắn an toàn. Hai tín hiệu cho hướng trái nhau, và chênh B2 → B2cut ở nhóm khoảng cách thấp không có ý nghĩa (28/19, p 0,24). Vì vậy quy tắc ở 1.5 nói theo điều kiện, không đưa ngưỡng.
 
@@ -251,26 +278,33 @@ Mục này dùng mã nội bộ của cấu hình (bảng ở 1.6). Số ở gi�
 
 **Cách viết về hạn chế (Tuấn chốt 26/12): không phơi điểm yếu quá mức.** Mỗi hạn chế nói một lần, một câu, ở đúng một chỗ; chi tiết phụ xuống Appendix; không tự hạ mình ở Abstract, Introduction và Conclusion. Ranh giới: vẫn ghi điều gì mà thiếu nó người đọc sẽ hiểu sai một con số trong bài. Vì vậy số nào người chấm đã hiệu chỉnh thì báo số hiệu chỉnh, không báo số máy cao hơn.
 
-Giới hạn 4 trang, chỉ trừ References. **Ngân sách khoảng 1.820 từ**, cộng Hình 1 (hai cột, cao 5 cm), Hình 2 (một cột, cao 4,5 cm) và Bảng 1. Ngân sách tính cả trích dẫn trong dòng. Đã dàn thử bằng chữ độn trên template ACL: xem dòng cuối mục này. Thứ tự và tên mục theo yêu cầu giảng viên.
+Giới hạn 4 trang, chỉ trừ References. **Ngân sách 2.050 từ, tính cả trích dẫn trong dòng**, cộng Hình 1 (hai cột, cao tối đa 5,4 cm), Hình 2 (một cột, cao tối đa 4,5 cm) và Bảng 1 (14 hàng, cỡ chữ mặc định). Đo bằng một bản nháp thử viết đủ mọi ý dưới đây, không phải chữ độn: xem cuối mục này. Thứ tự và tên mục theo yêu cầu giảng viên.
 
-### Abstract (khoảng 145 từ)
+**Quy tắc để không mập mờ (bản 9):**
+- **Một bản Passages cho mọi phép so một bước:** bản sinh lại cùng lượt (test 0,810; 600 câu 0,835). Không dùng 0,815 và khoảng cách 19,5 điểm trong báo cáo. Riêng Mention-Hop so với bản Passages chạy cùng lượt với nó: chỉ ghi "23 mất, 23 được", không ghi thêm một mức Passages thứ ba. Chú thích Bảng 1 có một câu: các lượt chạy lại dao động 0,810–0,818.
+- **Hai thiết lập của tập hai bài phải gọi tên khác nhau:** *real retrieval* (Passages 0,242; chỉ ở 6.4) và *gold-pair* (cho sẵn hai đoạn vàng, Passages 0,708; chỉ ở Hình 2b và 6.3).
+- **Hai loại "điểm" phải phân biệt:** *đóng góp* vào khoảng cách chung (14,5; 6,3; 1,2) và *chênh trong nhóm* (khoảng 5 điểm). Câu nào cũng ghi rõ loại nào.
+- **Số nào nêu trong Abstract phải tìm thấy ở Bảng 1 hoặc trong mục 6.**
+- Kí hiệu † cho mọi phép so khám phá, giải thích một lần ở mục 5.
 
-> CLAIMS answers biomedical questions from multi-level summaries of a local knowledge graph instead of retrieved passages, but its evaluation does not ask whether the summaries still contain the evidence. We re-implement it for open-ended Vietnamese medical QA and audit it operation by operation, automatically labeling each intermediate context as sufficient or not. On 600 ViMedAQA questions with fixed retrieval, summaries lower accuracy from 83.5% to 61.5%, while passages truncated to at most the summary length keep 82.2%. The gap recurs with a second LLM and on Vietnamese healthcare regulations; neither a 14B writer nor showing the question to the writer closes it. Questions that lose their evidence account for most of it. When the gold passage ranks second to fifth, full passages still win, but truncated ones do not. On 120 two-article questions we built, retrieving passages of mentioned entities raises accuracy from 24.2% to 46.7% without a graph.
+### Abstract (155 từ)
+
+> CLAIMS answers biomedical questions from multi-level summaries of a local knowledge graph instead of retrieved passages, but its evaluation does not ask whether the summaries still contain the evidence. We re-implement it for open-ended Vietnamese medical QA and keep an evidence ledger: after every operation we label whether the context is still sufficient and whether the answer is correct. On 600 ViMedAQA questions with fixed retrieval, summaries lower accuracy from 83.5% to 61.5%, while passages truncated to at most the summary length keep 82.2%. Questions whose evidence is lost account for most of this gap. The gap recurs with a second LLM and on Vietnamese healthcare regulations; neither a 14B writer nor showing the writer the question closes it. When the gold passage is retrieved but not ranked first, full passages still win but truncated ones do not. On 120 two-article questions we built, adding passages of mentioned entities raises accuracy from 24.2% to 46.7% without a graph.
 
 Có đủ năm ý giảng viên đòi: bài toán, phương pháp, dữ liệu, thực nghiệm, kết quả.
 
-### 1. Introduction (225 từ)
+### 1. Introduction (250 từ)
 
-1. **Mở bằng một câu hỏi thật:** "điều trị nấm nhẹ bằng Comozol bao lâu". Cùng 5 đoạn nguồn, đoạn thô cho "1 tuần" (đúng), tóm tắt nhiều tầng cho "3 đến 4 tuần". Trỏ Hình 1. Sai thời gian dùng thuốc là lý do bài toán đáng quan tâm.
-2. **Khoảng trống:** CLAIMS đo faithfulness, relevancy, source diversity cho bản tóm tắt, không đo sufficiency; mới thử trên trắc nghiệm tiếng Anh, và tác giả nêu câu hỏi mở là hạn chế.
+1. **Mở bằng một câu hỏi thật:** "điều trị nấm nhẹ bằng Comozol bao lâu". Cùng 5 đoạn nguồn, đoạn thô cho "1 tuần" (đúng), tóm tắt nhiều tầng cho "3 đến 4 tuần". Trỏ Hình 1. Sai thời gian dùng thuốc là lý do bài toán đáng quan tâm, và không có gì trong bản tóm tắt báo cho người đọc biết.
+2. **Khoảng trống:** một câu nói CLAIMS làm gì (tách claim, nối thành đồ thị cục bộ, tóm tắt theo tầng). Bài gốc đo faithfulness (không bịa), relevancy, source diversity; đạt cả ba vẫn có thể thiếu đúng câu mà câu hỏi cần. Mới thử trên trắc nghiệm tiếng Anh, tác giả để ngỏ câu hỏi mở.
 3. **Câu hỏi nghiên cứu:**
-   - **RQ1.** Tóm tắt nhiều tầng có hơn đoạn thô, và hơn đoạn thô cắt ngắn, trên QA y khoa tiếng Việt câu hỏi mở không?
-   - **RQ2.** Mỗi thao tác làm mất bao nhiêu bằng chứng, và mất bằng chứng giải thích được bao nhiêu phần khoảng cách?
+   - **RQ1.** Tóm tắt nhiều tầng có hơn đoạn thô, và hơn đoạn thô cắt không dài hơn nó, trên QA y khoa tiếng Việt câu hỏi mở không?
+   - **RQ2.** Mỗi thao tác làm mất bao nhiêu bằng chứng, và bao nhiêu phần khoảng cách **rơi vào** câu bị mất bằng chứng? (không viết "giải thích được" hay "gây ra")
    - **RQ3.** Khi truy xuất thiếu bằng chứng, cái gì giúp, và có cần đồ thị không?
-4. **Đóng góp (3 gạch, mỗi gạch tối đa 2 dòng):**
-   - Sổ cái từng thao tác của một pipeline tóm tắt đồ thị đã công bố, có đối chứng cắt ngắn, phép so chính đặt trước khi chạy.
-   - Phân rã khoảng cách: phần lớn rơi vào câu mất bằng chứng; hai cách sửa hiển nhiên (model viết lớn hơn, prompt có câu hỏi) không xóa được; và phân loại vì sao bản tóm tắt vẫn gây sai khi bằng chứng còn.
-   - Dữ liệu tiếng Việt: 180 câu hỏi hai bài, 200 câu mới, 464 câu có đoạn đúng ở hạng 2–5, nhãn lỗi của 500 câu ViMedAQA; và Mention-Hop.
+4. **Đóng góp (3 gạch, mỗi gạch tối đa 3 dòng):**
+   - **Sổ cái bằng chứng** (*evidence ledger*) cho một pipeline tóm tắt đồ thị đã công bố: độ đủ và độ đúng sau từng thao tác trong sáu thao tác, có đối chứng cắt ngắn, phép so chính đặt trước.
+   - Phân rã khoảng cách: phần lớn rơi vào câu mất bằng chứng; hai cách sửa hiển nhiên (model viết lớn hơn, prompt có câu hỏi) không xóa được.
+   - Dữ liệu tiếng Việt: 180 câu hỏi hai bài, 664 câu ViMedAQA mới dùng để đánh giá (200 + 464), nhãn lỗi của 500 câu khác; và Mention-Hop, bước lấy thêm không cần đồ thị.
 
 ### 2. Problem Description (140 từ + Hình 1)
 
@@ -278,79 +312,78 @@ Phải đọc được mà chưa cần phần Method.
 
 - **Phát biểu và ý nghĩa:** trả lời câu hỏi y khoa tiếng Việt từ một kho bài đóng; câu trả lời phải dựa trên kho.
 - **Đầu vào:** câu hỏi *q*, kho *D* gồm 2.665 bài youmed.vn. **Đầu ra:** 1–3 câu tiếng Việt. **Ràng buộc:** chỉ dùng ngữ cảnh được cấp, LLM 7–14B chạy trên GPU miễn phí.
-- **Hình thức:** *P(q)* là 5 đoạn truy xuất; *T* là phép biến đổi ngữ cảnh; *a = LLM(q, T(P))*. Báo cáo chỉ thay *T*.
-- **Định nghĩa đủ:** *T(P)* đủ nếu chứa ý chính của đáp án mẫu, gắn đúng đối tượng được hỏi, và không có câu nói ngược lại về chính đối tượng đó (danh sách: ít nhất nửa số mục; câu hai bài: thêm câu nối tới thực thể ẩn).
+- **Hình thức:** *P(q)* là 5 đoạn truy xuất; *T* là phép biến đổi ngữ cảnh; *a = LLM(q, T(P))*. Giữ nguyên *P*, chỉ thay *T*; **riêng 6.4 thay *P***.
+- **Định nghĩa đủ:** *T(P)* đủ nếu chứa ý chính của đáp án mẫu (danh sách: ít nhất nửa số mục), gắn đúng đối tượng được hỏi, và không có câu nói ngược lại về chính đối tượng đó. Câu hai bài cần thêm câu nối tới thực thể ẩn: ghi ở Appendix E.
 - **Ngoài phạm vi:** tư vấn lâm sàng, cập nhật kiến thức y khoa, huấn luyện model.
 - **Ví dụ vào / ra và hình:** Hình 1.
 
-### 3. Related Work (140 từ, 3 đoạn, viết theo ý)
+### 3. Related Work (155 từ, 3 đoạn, viết theo ý)
 
-1. **Tóm tắt và đồ thị trong RAG:** RAPTOR, GraphRAG, SiReRAG, CLAIMS; RAG vs. GraphRAG; Nishida; NavTree và Gong (cấu trúc để tìm, nguyên văn để đọc); Laitenberger (đoạn gốc hơn RAPTOR ở cùng ngân sách).
-2. **Biến đổi ngữ cảnh làm mất gì:** RECOMP, Łajewska, KEEP-Bench, Ross, An; Panthi là kết quả ngược chiều. Khác biệt: họ đổi một biểu diễn mỗi lần.
-3. **Lỗi do ngữ cảnh hay do model:** Joren, Zarrinkia. Kết bằng câu định vị ở mục 2.
+1. **Tóm tắt và đồ thị trong RAG:** RAPTOR, GraphRAG, SiReRAG, CLAIMS cho model đọc bản tóm tắt; NavTree và Gong dùng cấu trúc để tìm rồi trả nguyên văn; Laitenberger: đoạn gốc hơn RAPTOR ở cùng ngân sách.
+2. **Biến đổi ngữ cảnh làm mất gì:** Łajewska, KEEP-Bench (mất bằng chứng khi nén), Ross (giữ được đáp án quyết định phần lớn độ đúng). **Hai kết quả ngược chiều phải nêu:** Panthi (nén cứu được một số câu) và Wang, TREC 2026 (claim được chấm hơn tài liệu thô ở câu trả lời dài, model lớn).
+3. **Lỗi do ngữ cảnh hay do model:** Joren; Jonah (đồ thị giúp khi lấy thêm bằng chứng còn thiếu, không giúp khi chỉ viết lại điều đã có). Kết bằng câu định vị ở mục 2.
 
-### 4. Method (195 từ)
+RAG vs. GraphRAG, Nishida, An, RECOMP, Zarrinkia: trích gộp trong ngoặc nếu còn chỗ, không thì ở Appendix.
 
-- **CLAIMS cài lại:** tách claim (hai lượt) → mỗi claim một triple → gộp thực thể (UPGMA 0,8) → rerank, lấy 10 claim → **xếp lại 10 claim theo điểm bản tóm tắt thử của láng giềng 1 bước** → bỏ claim là láng giềng của claim đã giữ, còn lại là *gốc* → tóm tắt từ tầng ngoài vào gốc; **prompt tóm tắt không có câu hỏi, như bài gốc**; CLAIMS+Q là bản có câu hỏi (một vế). Hình 1 là sơ đồ kiến trúc.
-- **Khác bài gốc** (một câu cho mỗi ý): prompt tiếng Việt có neo tiêu đề bài; Qwen2.5-7B thay Mistral-7B; câu hỏi mở thay trắc nghiệm; một kho thay bốn; không viết lại câu hỏi hay HyDE vì Recall@10 mức bài đã 98,2%. Tự cài lại vì link code của bài không truy cập được.
-- **Sáu thao tác:** Passages → Claims → ClaimsCut → GraphCut → LayerCut → FlatSum → CLAIMS. Bốn cấu hình có chữ *Cut* không gọi LLM để dựng ngữ cảnh, và cắt mỗi câu theo L = min(độ dài FlatSum, độ dài CLAIMS).
-- **Đối chứng:** PassagesCut giữ đoạn theo hạng tới khi đủ L.
-- **Bộ chấm sufficiency:** Gemini 3.5 Flash-Lite thấy câu hỏi, đáp án mẫu, ngữ cảnh; không thấy câu trả lời hay tên cấu hình. Model chép bằng chứng cho từng ý, luật cố định ra nhãn.
-- **Mention-Hop:** tìm tên bài khác được nhắc trong claim của 5 đoạn, thêm 3 đoạn điểm rerank cao nhất vào sau 5 đoạn gốc.
+### 4. Method (200 từ)
 
-### 5. Experimental Setup (315 từ; bản nháp cũ 340 từ, phải bớt)
+- **CLAIMS cài lại:** tách claim (hai lượt, như bài gốc) → mỗi claim một triple → gộp thực thể (UPGMA 0,8) → rerank, lấy 10 claim → **xếp lại 10 claim theo điểm bản tóm tắt thử của láng giềng 1 bước** → bỏ claim là láng giềng của claim đã giữ, còn lại là *gốc* → tóm tắt từ tầng ngoài vào gốc; **prompt tóm tắt không có câu hỏi, như bài gốc**; CLAIMS+Q là bản có câu hỏi (một vế). Hình 1 là sơ đồ kiến trúc.
+- **Khác bài gốc** (một vế cho mỗi ý): prompt tiếng Việt; Qwen2.5-7B thay Mistral-7B; câu hỏi mở thay trắc nghiệm; một kho thay bốn; không viết lại câu hỏi hay HyDE vì Recall@10 mức bài đã 98,2%. Tự cài lại vì link code của bài không truy cập được.
+- **Sáu thao tác, viết thành chuỗi có tên thao tác:** Passages → *extract* → Claims → *trim* → ClaimsCut → *select by graph* → GraphCut → *order by layer* → LayerCut → *rewrite* → FlatSum → *summarize by layer* → CLAIMS. Hình 2 dùng đúng sáu tên này. Một câu cho FlatSum: tóm tắt một lượt quanh mỗi gốc.
+- **Cấu hình có chữ *Cut*:** chỉ chọn và xếp lại chữ đã có, **không viết lại**. Không viết "không gọi LLM": claim do LLM tách, và GraphCut dùng thứ hạng từ bản tóm tắt thử.
+- **Giới hạn độ dài:** không dài hơn **bản tóm tắt ngắn nhất đã sinh cho chính câu đó**. Trên 600 câu là min(FlatSum, CLAIMS); trên 464 câu và ViHERMES chỉ có CLAIMS nên là độ dài CLAIMS.
+- **Đối chứng:** PassagesCut giữ đoạn theo hạng tới khi đủ giới hạn đó.
+- **Mention-Hop:** tìm tên bài khác được nhắc trong claim của 5 đoạn, thêm 3 đoạn điểm rerank cao nhất vào sau 5 đoạn gốc. **Chạy cho mọi câu, không cần biết trước câu nào thiếu bằng chứng.**
 
-- **ViMedAQA** (Tran et al., 2024): 44.313 câu, câu hỏi do Gemini 1.0 sinh rồi người kiểm, CC BY-NC 4.0. Không huấn luyện nên không dùng train. Dev: 100 câu val để chỉnh prompt; test: 400 câu, 100 mỗi chủ đề (bộ phận cơ thể, bệnh, thuốc, dược liệu); **200 câu mới** từ split test, mỗi cấu hình chạy một lần. Tổng 600 câu. **464 câu nữa** từ split test và validation, chọn chỉ theo điều kiện đoạn đúng ở hạng 2–5, mỗi bài một câu; báo riêng, không gộp vào 600.
-- **Tiền xử lý:** 2.665 bài chia theo mục, đoạn 1.200 ký tự gối 200, ra 29.322 đoạn; chuẩn hóa Unicode.
-- **Chất lượng dữ liệu:** nhóm rà tay 500 câu val và test, 106 câu có lỗi (đáp án không có trong bài, câu hỏi mơ hồ…). Tập sạch 316 câu test cho cùng kết luận.
-- **Hai bài (tự xây):** 180 câu do Claude Opus 5.5 sinh từ cặp bài, lọc để bài thứ hai không lọt top-5; chia 60 dev / 120 eval; tập eval có người kiểm.
-- **ViHERMES** (Nguyen et al., 2026): 160 câu về quy định y tế Việt Nam, ngữ cảnh cho sẵn, không đo truy xuất.
-- **Model:** Qwen2.5-7B-Instruct AWQ; Llama 3.1 8B AWQ làm lại mọi bước, và Qwen2.5-14B-Instruct AWQ thay phần viết (claim, triple, tóm tắt), đều trên 200 câu mới; BM25 + bge-m3, RRF, bge-reranker-v2-m3; vLLM, greedy, seed 42, 2 × T4.
-- **Độ đo:** ROUGE-L (tự động, Bảng 1; BLEU-4, BERTScore ở Appendix) và **tỉ lệ ĐÚNG** do Gemini 3.5 Flash-Lite chấm. Tiêu chí ĐÚNG: có ý chính của đáp án mẫu (danh sách: ít nhất nửa số mục) và không mâu thuẫn; trúng một phần tính 0. Có người chấm đối chiếu theo cùng tiêu chí, không thấy nhãn máy và tên cấu hình.
-- **Bộ chấm sufficiency:** có người chấm đối chiếu theo cùng định nghĩa đủ ở mục 2. ViHERMES chỉ báo tỉ lệ ĐÚNG, không báo P(đủ).
-- **Thống kê:** McNemar chính xác, Holm trong từng nhóm phép so đặt trước, CI bootstrap 95%. Nhãn Passages, Claims, FlatSum, CLAIMS trên 400 câu test đã biết trước khi đặt nhóm phép so từng bước: nửa câu. Phép so khám phá đánh dấu bằng một kí hiệu, không giải thích lại.
+### 5. Experimental Setup (345 từ, gồm khoảng 40 từ trích dẫn công cụ)
 
-### 6. Results and Analysis (485 từ, phần quan trọng nhất)
+- **ViMedAQA** (Tran et al., 2024): 44.313 câu, câu hỏi do Gemini sinh rồi người kiểm. Không huấn luyện nên không dùng train. Dev: 100 câu val để chỉnh prompt. Đánh giá 600 câu: 400 câu test, chia đều bốn chủ đề (bộ phận cơ thể, bệnh, thuốc, dược liệu), và **200 câu mới**, mỗi cấu hình chạy một lần. **464 câu nữa**, mỗi bài một câu, có đoạn đúng ở hạng 2–5; báo riêng, không gộp vào 600.
+- **Tiền xử lý:** chia theo mục, đoạn tối đa 1.200 ký tự (gối 200), ra 29.322 đoạn; chuẩn hóa Unicode.
+- **Chất lượng dữ liệu:** nhóm rà tay 500 câu val và test, 106 câu có lỗi. Tập sạch 316 câu test cho cùng kết luận.
+- **Hai bài (tự xây):** 180 câu do Claude Opus 5.5 sinh từ cặp bài, lọc để bài thứ hai không lọt top-5; 60 dev / 120 eval, tập eval có người kiểm. **Dùng ở hai thiết lập, nêu tên ngay tại đây:** truy xuất thật (6.4) và *gold-pair* (Hình 2b).
+- **ViHERMES** (Nguyen et al., 2026): 160 câu về quy định y tế Việt Nam, ngữ cảnh cho sẵn, chỉ báo tỉ lệ ĐÚNG.
+- **Model:** BM25 + bge-m3, RRF, bge-reranker-v2-m3; Qwen2.5-7B-Instruct AWQ, vLLM, greedy, seed 42, 2 × T4. Trên 200 câu mới: Llama 3.1 8B làm lại mọi bước; Qwen2.5-14B thay phần viết.
+- **Độ đo:** ROUGE-L (tự động; BLEU-4, BERTScore ở Appendix) và **tỉ lệ ĐÚNG** do Gemini 3.5 Flash-Lite chấm: có ý chính của đáp án mẫu (danh sách: ít nhất nửa số mục) và không mâu thuẫn; đúng một phần tính 0.
+- **Bộ chấm sufficiency:** cùng model, thấy câu hỏi, đáp án mẫu, ngữ cảnh; không thấy câu trả lời hay tên cấu hình; chép bằng chứng cho từng ý, luật cố định ra nhãn. Có người chấm đối chiếu cả hai bộ chấm theo cùng tiêu chí, không thấy nhãn máy.
+- **Thống kê:** McNemar chính xác, Holm trong từng nhóm phép so đặt trước, CI bootstrap 95%. Nhãn của bốn cấu hình trên 400 câu test đã biết trước khi đặt nhóm phép so từng bước: một câu. † cho phép so khám phá.
 
-Chia khoảng 155 / 90 / 75 / 60 / 105 từ cho năm mục con.
+### 6. Results and Analysis (610 từ, phần quan trọng nhất)
 
-Mỗi đoạn mở bằng một câu kết luận in đậm, tiếp theo là số, rồi **nguyên nhân**.
+Chia khoảng 205 / 125 / 90 / 75 / 115 từ cho năm mục con. Mỗi đoạn mở bằng một câu kết luận in đậm, tiếp theo là số, rồi **nguyên nhân**. Tiêu đề mục con trỏ tới RQ.
 
-**6.1 Cutting beats summarizing (RQ1).** Bảng 1.
-- 600 câu: CLAIMS 0,615, PassagesCut 0,822, Passages 0,835 (L18). Lặp lại ở câu mới, Llama (0,580 so với 0,875), ViHERMES (0,406 so với 0,663) (L21); số của hai tập sau nêu trong chữ vì không còn cột ở Bảng 1. Thêm đoạn hạng 1 vào tóm tắt lấy lại gần hết (0,798) nhưng chỉ ngang PassagesCut (L13).
-- **Thêm câu hỏi vào prompt tóm tắt (đặt trước, L36), hai câu:** CLAIMS+Q 0,620, không cải thiện; PassagesCut-Q cùng giới hạn 0,787. Nguyên nhân (L37, theo bộ chấm): bản tóm tắt nói ngược đáp án tăng từ 4 lên 60 câu, vì model viết trả lời luôn.
-- **Điều kiện (đặt trước, L38), một câu:** đoạn đúng ở hạng 1 thì PassagesCut hơn CLAIMS 25,6 điểm (472 câu); trên 464 câu mới có đoạn đúng ở hạng 2–5, Passages vẫn hơn (0,703 so với 0,629) còn PassagesCut thì không (0,610). Phần hơn nằm ở hạng 2: ghi ở Appendix B.
-- **Không chỉ do model nhỏ (đặt trước, L31):** 14B viết thay 7B đưa CLAIMS từ 0,605 lên 0,725, PassagesCut cùng giới hạn vẫn 0,875. Đổi cả model trả lời sang 14B không giúp CLAIMS thêm (0,715): một mệnh đề.
-- **Ngược với bài gốc:** Bảng 13 của họ, CLAIMS hơn đoạn thô và hơn claim. Nêu cách giải thích ở 1.3 ý 5 như một khả năng, kèm các khác biệt: trắc nghiệm, bốn kho, Mistral.
+**6.1 Raw passages beat summaries (RQ1).** Bảng 1. Không dùng tiêu đề cũ "Cutting beats summarizing", vì trái với kết quả ở hạng 2–5.
+- **Cắt giữ được thứ mà tóm tắt làm mất:** 600 câu: CLAIMS 0,615, PassagesCut 0,822, Passages 0,835 (L18); **ROUGE-L cùng chiều** (0,390; 0,511; 0,496 trên test). Lặp lại với Llama (0,580 so với 0,875) và ViHERMES (0,406 so với 0,663) (L21). **Chi phí, một câu:** CLAIMS khoảng 90 lời gọi LLM mỗi câu, PassagesCut một (L15). **Kèm đoạn hạng 1 vào tóm tắt †, một câu:** lấy lại gần hết trên test (0,798) nhưng chỉ ngang PassagesCut (0,803) (L13).
+- **Hai cách sửa không đủ (đặt trước):** 14B viết đưa CLAIMS từ 0,605 lên 0,725, vẫn kém PassagesCut 15,0 điểm (L31). Có câu hỏi trong prompt: +0,5 điểm, kém PassagesCut-Q 16,7 (L36). Nguyên nhân (L37): ngữ cảnh nói ngược đáp án tăng từ 4 lên 60 câu, vì model viết trả lời luôn.
+- **Cắt cần xếp hạng tốt (đặt trước, L38):** đoạn đúng ở hạng 2–5 thì Passages vẫn hơn CLAIMS (0,703 so với 0,629), PassagesCut thì không (0,610). **Nói luôn trong thân bài:** phần hơn đến từ hạng 2 (+11,4), ở hạng 3–5 không thấy khác biệt †. Không đẩy xuống Appendix, vì thiếu câu này thì hiểu sai con số +7,3.
+- **Ngược với bài gốc:** ở Bảng 13 của họ, CLAIMS hơn đoạn thô, và đoạn thô gần như không hơn không ngữ cảnh. Ở nhóm, đoạn thô đưa 0,313 lên 0,810. Nêu cách giải thích ở 1.3 ý 5 như một khả năng, kèm các khác biệt về bài toán, kho, model.
 
-**6.2 Most of the gap falls on questions that lost evidence (RQ2).**
-- 173 câu mất bằng chứng chiếm 14,5 trong 22,0 điểm, 398 câu cả hai đều đủ chiếm 6,3 (bảng đủ ở Appendix B); lỗi chủ yếu là **thiếu** (118/129 trên test), theo bộ chấm. Người chấm đối chiếu cả 113 câu mất trên test: câu được xác nhận chiếm 11,3 trong 19,5 điểm. **Với model viết 14B** (một câu, mô tả): P(đủ) của CLAIMS lên 0,830, và phần thua ở câu mất bằng chứng giảm từ 20,0 còn 9,0 điểm, nên lợi ích của model lớn nằm ở chỗ giữ bằng chứng (L32).
-- **Phần còn lại:** khi cả PassagesCut và CLAIMS đều đủ bằng chứng, CLAIMS vẫn kém **khoảng 5 điểm** sau khi người chấm đối chiếu (L28, đánh dấu khám phá). Nguyên nhân hay gặp nhất: model lấy nhầm một ý gần giống trong bản tóm tắt (Hình 1), rồi tới ý đúng viết chung chung hoặc nằm rời. Appendix B: số máy 13,1, cách hiệu chỉnh, KTC 95% [0,0; 10,2], kết quả câu hai bài.
+**6.2 Most of the gap falls on questions that lost evidence (RQ2).** Giữ chữ *falls on*: đây là phép cộng, không phải nhân quả.
+- **Đóng góp vào khoảng cách 22,0 điểm †:** 173 câu mất bằng chứng 14,5; 398 câu cả hai đều đủ 6,3; phần còn lại 1,2. Trên test, câu được người xác nhận chiếm **11,0 trong 19,0 điểm** (L40). Lỗi chủ yếu là **thiếu** (118/129 trên test). 14B viết: P(đủ) 0,670 → 0,830, nên model lớn giúp nhờ giữ bằng chứng (L32, mô tả).
+- **Đủ vẫn chưa đủ †:** *trong nhóm câu* mà PassagesCut và CLAIMS đều đủ, CLAIMS vẫn kém khoảng 5 điểm sau khi người chấm đối chiếu (L28). Nguyên nhân hay gặp nhất: model lấy nhầm một ý gần giống nằm cạnh. Appendix B: số máy 13,1, cách hiệu chỉnh, KTC 95% [0,0; 10,2].
 
-**6.3 The ledger: no single step is to blame (RQ2).** Hình 2.
-- Đặt trước: chỉ rút ngắn claim có ý nghĩa ở P(đủ) (−5,3), mà độ đúng không đổi. Chọn bằng đồ thị −1,5 và viết lại −3,3: không phát hiện được.
-- Mô tả: độ đúng giảm ở tách claim (−9,3), viết lại (−6,3), chia tầng (−4,2). P(đủ) ở bước tách claim không nêu số trong chữ; ghi "chưa được người chấm xác nhận" một lần ở chú thích Hình 2.
-- Câu hai bài: rút ngắn là lần rút lớn nhất, −40,0 điểm P(đủ) và −25,0 điểm ĐÚNG. Một danh sách xếp hạng chung dễ bỏ hẳn claim của một bài; đây là cách giải thích.
-- Phần mất ở bước tóm tắt không chỉ do người viết không thấy câu hỏi: có câu hỏi, P(đủ) chỉ lên 0,722 so với 0,837 của đoạn cắt (L36, L37). Một mệnh đề.
+**6.3 No single step is to blame (RQ2).** Hình 2.
+- Đặt trước: chỉ rút ngắn claim có ý nghĩa ở P(đủ) (−5,3), mà độ đúng không đổi: **bằng chứng và độ đúng không luôn đi cùng nhau**. Chọn bằng đồ thị −1,5 và viết lại −3,3: không phát hiện được.
+- Mô tả †: độ đúng giảm ở tách claim (−9,3), viết lại (−6,3), chia tầng (−4,2).
+- Gold-pair: rút ngắn là lần rút lớn nhất, −40,0 điểm P(đủ) và −25,0 điểm ĐÚNG. Một danh sách xếp hạng chung dễ bỏ hẳn claim của một bài; đây là cách giải thích.
 
-**6.4 Missing evidence must be fetched (RQ3).** Mention-Hop 0,242 → 0,467 (120 câu hai bài, p Holm 0,0001), không đổi trên test (0,818). Không chỉ nhờ thêm chữ: mười đoạn xếp hạng thường, dài hơn, chỉ đạt 0,308 (L34, khám phá). Quét tên trong đoạn thô cho ứng viên tương đương quét claim (114 so với 112 trên 120), khớp tên nút đồ thị chỉ 46. (Tập thuận lợi cho khớp tên, 114/120 câu: nói ở Limitations, số ở Appendix C.)
+**6.4 Missing evidence must be fetched (RQ3).** Truy xuất thật. Mention-Hop 0,242 → 0,467 (120 câu hai bài, p Holm 0,0001), không đổi trên test (23 mất, 23 được). Không chỉ nhờ thêm chữ: mười đoạn xếp hạng thường, dài hơn, chỉ đạt 0,308 (L34 †). Không cần đồ thị: quét tên trong đoạn thô tìm ra bài ẩn ngang quét claim (114 so với 112 trên 120), khớp tên nút đồ thị chỉ 46. Cùng chiều với Jonah et al.: trích, không nhận là phát hiện mới.
 
-**6.5 Error analysis.** 152 câu CLAIMS không đúng trên test: lỗi dữ liệu 53, truy xuất 5, tóm tắt làm mất 53, sinh câu trả lời 41. Bốn ca, mỗi ca một câu:
-- **Làm đúng:** Hình 1, Passages và Claims.
+**6.5 Error analysis.** 152 câu CLAIMS không đúng trên test: lỗi dữ liệu 53, truy xuất 5, tóm tắt làm mất 53, sinh câu trả lời 41. Bốn ca, mỗi ca một, hai câu:
+- **CLAIMS làm tốt (ca mới ở bản 9):** `medicine_5992`, khoản đông hoa dùng lâu, nồng độ cao. Passages trả lời triệu chứng quá liều; CLAIMS trả lời đúng nguy cơ u gan ở chuột. PassagesCut cũng đúng, nên không cần viết lại. Nền: CLAIMS đúng mà Passages sai ở 38/600 câu (L39).
 - **Tự mâu thuẫn, nguy hiểm:** `drug_9595`. Nguồn cho dùng Dentanalgi khi cho con bú; lời khuyên không dùng thuộc về Dexlacyl. Tóm tắt vừa viết "có thể được sử dụng", vừa viết "không được khuyến nghị", và câu trả lời lặp lại cả hai.
 - **Gán nhầm thực thể:** `medicine_3101`. Hỏi vỏ rễ cải trời, tóm tắt chỉ còn vỏ rễ núc nác, model trả lời thành phần của núc nác.
-- **Ca khó, mất câu nối:** `mhf_127`. Quá liều Natrilix SR → suy hô hấp. Tóm tắt giữ "buồn ngủ là triệu chứng của suy hô hấp mạn tính" nhưng mất câu nối với quá liều. Người và máy cùng xếp là rời rạc.
+- **Ca khó, mất câu nối:** `mhf_127`. Quá liều Natrilix SR → suy hô hấp. Tóm tắt giữ "buồn ngủ là triệu chứng của suy hô hấp mạn tính" nhưng mất câu nối với quá liều.
 - **Mention-Hop thất bại** (`disease_15617`, đoạn thêm làm lệch trọng tâm): Appendix.
 
-### 7. Conclusion and Future Work (105 từ)
+### 7. Conclusion and Future Work (110 từ)
 
-- Trả lời RQ1–RQ3, mỗi câu một câu (câu RQ1 nhắc: 14B thu hẹp nhưng không xóa, thêm câu hỏi không thu hẹp, và điều kiện hạng 1 của việc cắt), rồi quy tắc ở 1.5.
-- **Limitations, bốn ý, mỗi ý một câu:** (1) bản cài lại chưa đối chiếu được với code gốc; (2) model viết và model trả lời không quá 14B, prompt có câu hỏi chỉ thử một bản; (3) nhãn ĐÚNG và nhãn đủ là nhãn tự động của Gemini, cùng họ với model sinh câu hỏi ViMedAQA, có người chấm đối chiếu; (4) câu hai bài do LLM sinh và thuận lợi cho khớp tên. Công suất phép so và độ khắt khe của bộ chấm sufficiency: Appendix.
-- **Hướng phát triển, mỗi ý bám một kết quả:** báo sufficiency và baseline cắt ngắn khi đánh giá tóm tắt (L18, L28); chia ngân sách claim theo bài hoặc theo ý câu hỏi (L22); dùng cấu trúc để tìm, trả nguyên văn để đọc (L10, L20); trích nguyên văn thay vì viết lại khi đã biết câu hỏi (L37); thử tài liệu dài vượt cửa sổ, nơi đoạn thô không còn vừa; thử model viết lớn hơn 14B, vì khoảng cách đã hẹp lại khi tăng cỡ (L31).
+- Trả lời RQ1–RQ3, mỗi câu một câu: tóm tắt thua đoạn thô mà nó thay, chủ yếu ở câu mất bằng chứng; 14B thu hẹp, thêm câu hỏi thì không; thiếu bằng chứng thì lấy thêm tốt hơn tóm tắt.
+- **Limitations, bốn ý, mỗi ý một câu:** (1) bản cài lại chưa đối chiếu được với code gốc; (2) model viết và model trả lời không quá 14B, prompt có câu hỏi chỉ thử một bản; (3) nhãn ĐÚNG và nhãn đủ là nhãn tự động, có người chấm đối chiếu trên mẫu; (4) câu hai bài do LLM sinh và thuận lợi cho khớp tên. Gemini cùng họ với model sinh câu hỏi ViMedAQA, công suất phép so và độ khắt khe của bộ chấm sufficiency: Appendix.
+- **Hướng phát triển, mỗi ý bám một kết quả:** báo sufficiency và baseline cắt ngắn cạnh faithfulness (L18, L28); chia ngân sách claim theo bài (L22); trích nguyên văn thay vì viết lại khi đã biết câu hỏi (L37); thử tài liệu dài vượt cửa sổ và model viết lớn hơn 14B (L31; kết quả ngược chiều của Wang ở model lớn).
 
-### 8. Summarization of the Proposed Method (50 từ)
+### 8. Summarization of the Proposed Method (55 từ)
 
-**Keep, cut, fetch:** giữ đoạn thô; cần ngắn thì cắt theo hạng; thiếu thì lấy đoạn của bài được nhắc tên. Phần lấy thêm (Mention-Hop) so thẳng với CLAIMS: 0,620 → 0,818 trên test, 0,183 → 0,467 trên câu hai bài (L30). Không gọi là "cải tiến CLAIMS nhờ đồ thị". Ghi rõ ba phần được thử riêng, chưa thử gộp cắt và lấy thêm.
+**Keep, cut, fetch:** giữ đoạn thô; ngữ cảnh buộc phải ngắn thì cắt theo hạng, khi reranker đáng tin; thêm đoạn của bài được nhắc tên. Không viết "khi thiếu bằng chứng thì lấy thêm": nhóm không có bộ phát hiện thiếu, Mention-Hop chạy cho mọi câu và không làm giảm độ đúng trên test. So thẳng với CLAIMS †: 0,620 → 0,818 trên test, 0,183 → 0,467 trên câu hai bài (L30). Không gọi là "cải tiến CLAIMS nhờ đồ thị". Ghi rõ cắt và lấy thêm được thử riêng, chưa gộp.
 
 ### 9. Data, Source Code and Notebook (20 từ)
 
@@ -358,33 +391,23 @@ Link Google Drive; license CC BY-NC 4.0 của ViMedAQA.
 
 ### Appendix (không chứa nội dung bắt buộc)
 
-A. Prompt. B. Bảng khoảng cách chia theo sufficiency, hiệu chỉnh theo người chấm, công suất phép so (thấy được hiệu ứng khoảng 5 điểm), độ tin cậy của bộ chấm sufficiency (gồm: bước rút ngắn claim chưa được người chấm riêng), độ nhạy của câu kết chính với lỗi judge (L35). Kết quả L36 tách test và 200 câu mới, FlatSum+Q; L38 tách hạng 2 và 3–5. Bảng đủ cấu hình: ba cột bỏ khỏi Bảng 1 (Llama, hai bài, ViHERMES), BLEU-4, BERTScore, tập sạch, Full-q, ngữ cảnh vàng, bốn phép so cũ trên test; bản 14B viết chia theo sufficiency và bản 14B trả lời (L32). C. Multi-hop 180 câu, Passages-10. D. Kiểm độ sâu trong cây (L6, L7). E. Tiêu chí chấm của judge, của bộ chấm sufficiency và của người chấm đối chiếu; phân xử nhãn lỗi có LLM hỗ trợ. F. Thêm ví dụ. G. Khai báo dùng AI.
+A. Prompt. B. Bảng khoảng cách chia theo sufficiency, hiệu chỉnh theo người chấm, công suất phép so (thấy được hiệu ứng khoảng 5 điểm), độ tin cậy của bộ chấm sufficiency (gồm: bước rút ngắn claim chưa được người chấm riêng), độ nhạy của câu kết chính với lỗi judge (L35), giả thuyết đặt trước bị bác: tóm tắt thiếu bằng chứng không kém hơn không có ngữ cảnh (L9). Kết quả L36 tách test và 200 câu mới, FlatSum+Q; bảng L38 tách hạng 2 và 3–5. Bảng đủ cấu hình: năm cột ở mục 5, BLEU-4, BERTScore, tập sạch, Full-q, ngữ cảnh vàng, bốn phép so cũ trên test (dùng bản Passages chính thức 0,815, ghi rõ); bản 14B viết chia theo sufficiency và bản 14B trả lời (L32). C. Multi-hop 180 câu, Passages-10. D. Kiểm độ sâu trong cây (L6, L7). E. Tiêu chí chấm của judge, của bộ chấm sufficiency và của người chấm đối chiếu; phân xử nhãn lỗi có LLM hỗ trợ. F. Thêm ví dụ. G. Khai báo dùng AI.
 
 **Phải khai ở Appendix hoặc trong bài:** ViHERMES cũng do LLM sinh; dữ liệu của họ không ghi license riêng (repo `ura-hcmut/ViHERMES`, code MIT) nên nhóm không phát tán lại, chỉ dẫn link; Llama và bản 14B viết đều chạy trên cùng 200 câu mới, CLAIMS+Q chạy trên cùng 600 câu, nên không phải mẫu độc lập thêm.
 
-**Dàn thử (chữ độn, template ACL, tính theo số trang PDF):**
+**Đo độ dài (28/12, bản 9).** Các lần trước dàn bằng chữ độn lấy từ bài gốc, nhiều từ dài hơn văn thật nên ra ngân sách thấp (1.820 từ). Lần này viết hẳn một bản nháp thử tiếng Anh có đủ mọi ý ở trên, trên đúng `acl.sty`, không đổi định dạng, dịch bằng Tectonic. Bản nháp chỉ để đo, chưa phải báo cáo.
 
-| Cấu hình | Kết quả |
-|---|---|
-| 1.900 từ + 2 hình + Bảng 1 + Bảng 2 | tràn sang trang 5 |
-| 1.750 từ + 2 hình + Bảng 1 + Bảng 2 | vừa 4 trang |
-| 1.890 từ + 2 hình + Bảng 1 (bản 5) | vừa 4 trang |
-| **1.875 từ + 2 hình + Bảng 1 có cột 14B (bản 6, chọn)** | **vừa 4 trang, dư khoảng 3 dòng; thử ba cách chia từ đều vừa** |
-| 1.880–1.890 từ, như trên | lúc vừa, lúc tràn, tùy hình và bảng rơi vào đâu (1 trong 4 cách chia bị tràn) |
-| 1.905 từ, như trên | tràn sang trang 5 |
+| Bản nháp (Bảng 1 đủ 14 hàng) | Số từ | Hình 1 / Hình 2 cao | Kết quả |
+|---|---|---|---|
+| Chưa có trích dẫn công cụ | 2.035 | 5 / 4,5 cm | vừa 4 trang, dư khoảng 13 dòng |
+| Thêm trích dẫn công cụ | 2.096 | 5 / 4,5 và 5,8 / 5 cm | vừa cả hai |
+| Đủ mọi ý ở mục này | 2.119 | 5 / 4,5 và 5,4 / 4,5 cm | vừa cả hai |
+| Như trên | 2.119 | 5,8 / 5 cm | **tràn sang trang 5** |
+| Thêm một câu 25 từ | 2.144 | 5 / 4,5 cm | lúc vừa, lúc tràn, tùy chỗ thêm |
 
-Bản 6 dàn lại ngày 27/12 bằng Tectonic. Bảng 1 thêm cột nên tràn lề nếu giữ cách cũ; cách vừa khít: cỡ `\footnotesize`, `\tabcolsep` 2,4 pt, bỏ số 0 trước dấu thập phân, ba cột 7B / 14B / Llama gộp dưới một tiêu đề "New 200", và ghi NoRerank thay Passages-NoRerank.
+Chọn **2.050 từ** để còn khoảng an toàn. Bản nháp đủ ý dài 2.119 từ, nên khi viết phải gọn hơn khoảng 70 từ.
 
-**Bản 8, dàn lại 28/12** (Tectonic; chữ độn lấy từ văn xuôi thật của bài báo gốc, nhiều đoạn khác nhau; chưa gồm trích dẫn trong dòng):
-
-| Bảng 1 | Số từ | Vừa 4 trang |
-|---|---|---|
-| Đủ 7 cột số, `\footnotesize`, bóp khoảng cách (cách của bản 6) | 1.875 | 3/4 mẫu |
-| 4 cột số, cỡ chữ mặc định | 1.875 | 2/4 |
-| **4 cột số, cỡ chữ mặc định (chọn)** | **1.825** | **7/8** |
-| như trên | 1.800 | 7/8 |
-
-Bảng 4 cột vừa khít một cột, không tràn lề. Một mẫu có nhiều từ dài vẫn tràn ở mọi mức, nên viết xong mỗi mục phải dàn lại; nếu tràn thì bớt chữ ở mục 3, 4 trước, rồi mới bỏ hàng LayerCut ở Bảng 1, không đụng tới các ý bắt buộc ở mục 9.
+Hình trong bản nháp là khung trống, nên vẽ xong hai hình phải dàn lại. Nếu tràn: bỏ hàng LayerCut rồi GraphCut ở Bảng 1 trước (Hình 2 đã có hai bước này), sau đó mới bớt chữ ở mục 3, 4. Không đụng tới các ý bắt buộc ở mục 9.
 
 ---
 
@@ -404,7 +427,7 @@ Bảng 4 cột vừa khít một cột, không tràn lề. Một mẫu có nhi�
 
 Chú thích phải ghi: ví dụ được **chọn**, trong 14 câu sạch có cùng kiểu; phần tiếng Việt có bản dịch tiếng Anh. Bộ chấm xếp câu này là "rời rạc" vì "1 tuần" vẫn xuất hiện ở một câu khác không nói về nấm nhẹ.
 
-**Hình 2 (một cột, hai ô): sổ cái bằng chứng.** Mỗi thao tác hai cột cạnh nhau: thay đổi P(đủ) và thay đổi ĐÚNG, tính bằng điểm. Ô (a) 600 câu, ô (b) 120 câu hai bài. Dấu sao ở bước đặt trước có ý nghĩa; gạch chéo ở cột P(đủ) của bước tách claim (người chấm chưa xác nhận). Đọc được khi in đen trắng.
+**Hình 2 (một cột, hai ô): sổ cái bằng chứng.** Mỗi thao tác hai cột cạnh nhau: thay đổi P(đủ) và thay đổi ĐÚNG, tính bằng điểm. Ô (a) 600 câu, ô (b) 120 câu hai bài, thiết lập *gold-pair* (cho sẵn hai đoạn vàng). Tên thao tác trên trục dùng đúng sáu tên ở mục 4: extract, trim, select by graph, order by layer, rewrite, summarize by layer. Dấu sao ở bước đặt trước có ý nghĩa; gạch chéo ở cột P(đủ) của bước tách claim (người chấm chưa xác nhận). Đọc được khi in đen trắng.
 
 | Thao tác | P(đủ), 600 câu | mất/được | ĐÚNG, 600 câu | mất/được | P(đủ), hai bài | ĐÚNG, hai bài |
 |---|---|---|---|---|---|---|
@@ -417,37 +440,43 @@ Chú thích phải ghi: ví dụ được **chọn**, trong 14 câu sạch có c
 | Chia nhiều tầng | −4,8 | 77/48 | −4,2 | 86/61 | +5,8 | +3,3 |
 | Số dư cuối (CLAIMS) | 0,675 | | 0,615 | | 0,342 | 0,358 |
 
-**Bảng 1: kết quả chính** (tỉ lệ ĐÚNG; cột cuối ROUGE-L)
+**Bảng 1: kết quả chính** (bản 9: thêm hai cột 600 câu, để số ở Abstract tra được ngay trong bảng, và cột P(đủ), để bảng khớp với tên bài)
 
-| Cấu hình | Test 400 | 200 mới | 200 mới, 14B viết | ROUGE-L test |
+| Cấu hình | ROUGE-L, test 400 | ĐÚNG, test 400 | ĐÚNG, 600 câu | P(đủ), 600 câu |
 |---|---|---|---|---|
-| NoContext | 0,313 | – | – | 0,356 |
-| NoRerank | 0,790 | – | – | 0,501 |
-| Passages | 0,815 | 0,885 | 0,890 | 0,498 |
-| **PassagesCut** | 0,803 | 0,860 | 0,875 | 0,511 |
-| Claims | 0,723 | 0,780 | 0,835 | 0,451 |
-| ClaimsCut | 0,715 | 0,795 | – | 0,453 |
-| GraphCut | 0,725 | 0,740 | – | 0,452 |
-| LayerCut | 0,700 | 0,760 | – | 0,464 |
-| FlatSum | 0,650 | 0,670 | – | 0,404 |
-| CLAIMS | 0,620 | 0,605 | 0,725 | 0,390 |
-| CLAIMS+Q | 0,578 | 0,705 | – | 0,330 |
-| CLAIMS+Top1 | 0,798 | – | – | 0,477 |
+| NoContext | 0,356 | 0,313 | – | – |
+| NoRerank | 0,501 | 0,790 | – | – |
+| Passages | 0,496 | 0,810 | **0,835** | **0,952** |
+| **PassagesCut** | 0,511 | 0,803 | **0,822** | 0,887 |
+| Claims | 0,451 | 0,723 | 0,742 | 0,858 |
+| ClaimsCut | 0,453 | 0,715 | 0,742 | 0,805 |
+| GraphCut | 0,452 | 0,725 | 0,730 | 0,790 |
+| LayerCut | 0,464 | 0,700 | 0,720 | 0,757 |
+| FlatSum | 0,404 | 0,650 | 0,657 | 0,723 |
+| CLAIMS | 0,390 | 0,620 | **0,615** | **0,675** |
+| CLAIMS+Q | 0,330 | 0,578 | 0,620 | 0,722 |
+| PassagesCut-Q | 0,494 | 0,765 | 0,787 | 0,837 |
+| CLAIMS+Top1 | 0,477 | 0,798 | – | – |
+| Mention-Hop | 0,496 | 0,818 | – | – |
 
-**Ba cột chuyển xuống Appendix B**
+**Chú thích phải có:** NoRerank là 5 đoạn chưa xếp lại; CLAIMS+Top1 là bản tóm tắt kèm đoạn hạng 1; "–" là không chạy trên 200 câu mới, hoặc không chấm sufficiency; PassagesCut-Q cắt theo độ dài bản tóm tắt có câu hỏi; Passages dao động 0,810–0,818 trên test giữa các lượt chạy lại.
 
-| Cấu hình | 200 mới, Llama | Hai bài, đủ đoạn (120) | ViHERMES (160) |
-|---|---|---|---|
-| Passages | 0,865 | 0,708 | 0,700 |
-| PassagesCut | 0,875 | 0,700 | 0,663 |
-| Claims | – | 0,608 | – |
-| ClaimsCut | – | 0,358 | – |
-| GraphCut | 0,770 | 0,417 | 0,506 |
-| LayerCut | – | 0,408 | – |
-| FlatSum | – | 0,325 | – |
-| CLAIMS | 0,580 | 0,358 | 0,406 |
+**Các cột chuyển xuống Appendix B** (tỉ lệ ĐÚNG)
 
-Ghi chú dưới bảng: mỗi phép so sinh lại Passages trong cùng lượt chạy, nên trên test có ba số gần nhau: 0,815 (bảng này), 0,810 (gộp 600 câu), 0,818 (6.4). Dấu "–" là không chạy. Cột 14B: 14B viết claim, triple, tóm tắt, 7B trả lời; Passages ở cột này là sinh lại trên cùng ngữ cảnh (lệch 1 câu), PassagesCut khác cột trước vì L tính theo bản tóm tắt của 14B. CLAIMS+Q: hai cột lệch chiều nhau so với CLAIMS; số gộp 600 câu là 0,620, nêu ở 6.1. Cột hai bài (Appendix): hai đoạn vàng được đặt đầu, nên PassagesCut ở đó **không** phải phép thử của reranker. Mention-Hop báo ở 6.4 vì dùng truy xuất thật.
+| Cấu hình | 200 mới | 200 mới, 14B viết | 200 mới, Llama | Hai bài, gold-pair (120) | ViHERMES (160) |
+|---|---|---|---|---|---|
+| Passages | 0,885 | 0,890 | 0,865 | 0,708 | 0,700 |
+| PassagesCut | 0,860 | 0,875 | 0,875 | 0,700 | 0,663 |
+| Claims | 0,780 | 0,835 | – | 0,608 | – |
+| ClaimsCut | 0,795 | – | – | 0,358 | – |
+| GraphCut | 0,740 | – | 0,770 | 0,417 | 0,506 |
+| LayerCut | 0,760 | – | – | 0,408 | – |
+| FlatSum | 0,670 | – | – | 0,325 | – |
+| CLAIMS | 0,605 | 0,725 | 0,580 | 0,358 | 0,406 |
+| CLAIMS+Q | 0,705 | – | – | – | – |
+| PassagesCut-Q | 0,830 | – | – | – | – |
+
+Ghi chú: cột 14B là 14B viết claim, triple, tóm tắt, 7B trả lời; Passages ở cột này là sinh lại trên cùng ngữ cảnh (lệch 1 câu), PassagesCut khác cột trước vì giới hạn tính theo bản tóm tắt của 14B. CLAIMS+Q: test và 200 câu mới lệch chiều nhau so với CLAIMS, nên thân bài chỉ nêu số gộp. Cột gold-pair: hai đoạn vàng được đặt đầu, nên PassagesCut ở đó **không** phải phép thử của reranker.
 
 **Bảng ở Appendix B: khoảng cách chia theo sufficiency** (bản 4 để trong thân bài; các số chính đã nằm ở 6.2)
 
@@ -484,6 +513,8 @@ Các dòng đã làm tròn nên cộng lại có thể lệch 0,1. Theo bộ ch�
 | "Model 7B nhỏ nên tóm tắt kém, model lớn hơn thì hết?" | Đã thử 14B viết: hơn 12,0 điểm, nhưng PassagesCut cùng giới hạn vẫn hơn 15,0 điểm; đổi cả model trả lời cũng không thu hẹp thêm (L31, L32). Chưa thử lớn hơn 14B, ghi ở Limitations |
 | "Vậy lỗi ở bước nào?" | Không có một bước duy nhất. Hình 2 cho giá của từng bước |
 | "Có phải do tiếng Việt?" | Không kết luận được, vì không có đối chứng tiếng Anh |
+| "Mention-Hop có khác Jonah et al. không?" | Cùng ý lấy thêm qua thực thể, và cùng mẫu kết quả; được trích. Nhóm bỏ hẳn bước dựng đồ thị mà vẫn tìm ra bài ẩn. Đây là phần phụ của báo cáo |
+| "Có nghiên cứu cho thấy claim hơn tài liệu thô?" | Có (Wang, TREC 2026), với câu trả lời dài và model lớn. Kết luận của nhóm giới hạn ở câu trả lời ngắn, model không quá 14B |
 | "Đóng góp là kết quả âm?" | Là chẩn đoán có định lượng, kèm quy tắc dùng được và dữ liệu |
 
 ---
@@ -492,13 +523,13 @@ Các dòng đã làm tròn nên cộng lại có thể lệch 0,1. Theo bộ ch�
 
 | Mã | Việc | Bắt buộc |
 |---|---|---|
-| W1 | Tuấn duyệt bản 8 của dàn ý (bản 7 đã duyệt 27/12) | Có |
+| W1 | Tuấn duyệt bản 9 của dàn ý | Xong 28/12 |
 | W2 | Vẽ Hình 1, Hình 2 (dữ liệu ở mục 5) | Có |
 | W3 | Lấy BibTeX từ nguồn chính thức cho các bài ở mục 8 | Có |
-| W4 | Đổi title trong `report/main.tex` theo 1.1 (đang là tên cũ) | Có |
+| W4 | Đổi title trong `report/main.tex` theo 1.1 | Xong 28/12 |
 | W5 | Viết báo cáo theo mục 4, kiểm 4 trang sau mỗi mục | Có, hạn nộp 07/01/2027 |
 | W6 | Đóng gói code, dữ liệu, notebook lên Drive, mở quyền xem, thử link ở chế độ ẩn danh | Có |
-| W8 | Điền họ tên đầy đủ, MSSV, trường vào `report/main.tex` (đang là TODO) | Có |
+| W8 | Điền họ tên đầy đủ, MSSV, trường vào `report/main.tex` | Xong 28/12 |
 | W7 | Nhóm xác nhận có dữ liệu đồ án giữa kỳ dùng lại được không (xem mục 9) | Nên |
 
 Thực nghiệm và chấm tay đã xong: `docs/giai_doan_6/README.md`, 5.2 và 5.3; `docs/giai_doan_6(2)/README.md`, 2.4 và 3.6; `docs/giai_doan_6(3)/README.md`, mục 11.
@@ -507,9 +538,9 @@ Thực nghiệm và chấm tay đã xong: `docs/giai_doan_6/README.md`, 5.2 và 
 
 - **Đề tài và dữ liệu:** Guan et al., ACL 2026 (`2026.acl-long.743`); ViMedAQA, Tran et al., ACL SRW 2024 (`2024.acl-srw.31`); ViHERMES (2602.07361).
 - **Tóm tắt, đồ thị:** RAPTOR (2401.18059); GraphRAG (2404.16130); SiReRAG; RAG vs. GraphRAG (2502.11371); Nishida (`2026.tacl-1.29`); NavTree (2610.06902); Gong (2611.25151); Laitenberger (2506.03989).
-- **Biến đổi và mất bằng chứng:** Ross (2605.30790); An (2601.00821); KEEP-Bench (2610.26827); Łajewska (2503.19114); Panthi (2606.21807); RECOMP (2310.04408); Joren (2411.06037); Zarrinkia (2603.14045).
+- **Biến đổi và mất bằng chứng:** Ross (2605.30790); An (2601.00821); KEEP-Bench (2610.26827); Łajewska (2503.19114); Panthi (2606.21807); RECOMP (2310.04408); Wang (2612.12984); Sokolov (2612.22551); Joren (2411.06037); Zarrinkia (2603.14045).
 - **Y khoa:** Caruzzo (2607.09349); Nourbakhsh (2606.04127).
-- **Truy xuất nhiều bước:** IRCoT (2212.10509).
+- **Truy xuất nhiều bước, lấy thêm qua thực thể:** Jonah (2607.16604); IRCoT (2212.10509).
 - **Model và công cụ:** Qwen2.5 (2412.15115), trang model bản AWQ 7B và 14B; Llama 3.1 và trang model bản AWQ; bge-m3 (2402.03216); bge-reranker-v2-m3; vLLM (2309.06180); BM25; RRF; UPGMA; ROUGE; BLEU; BERTScore; LLM-as-a-judge (2306.05685); McNemar; Holm; Cohen's kappa; trang model Gemini 3.5 Flash-Lite và Claude Opus 5.5.
 - **Nếu còn chỗ:** 2506.05690, 2506.06331 (đánh giá GraphRAG); 2609.37469; F-GraphRAG; MuSiQue (2108.00573).
 
@@ -531,11 +562,11 @@ Nguồn: `docs/LM-code_requirements.md`, phần I và III. Mọi yêu cầu bắ
 | Tiền xử lý; vấn đề chất lượng dữ liệu | Mục 5 (chia đoạn; 106/500 câu lỗi, tập sạch) |
 | Trình bày được phương pháp; sơ đồ kiến trúc | Mục 4, Hình 1 |
 | Khác biệt so với hệ thống tham khảo, có lý do | Mục 4 |
-| Ít nhất một baseline | NoContext, Passages-NoRerank, Passages, PassagesCut |
-| Độ đo tự động phổ biến | ROUGE-L trong Bảng 1; BLEU-4, BERTScore ở Appendix |
+| Ít nhất một baseline | NoContext, NoRerank, Passages, PassagesCut |
+| Độ đo tự động phổ biến | ROUGE-L trong Bảng 1 và nhắc ở 6.1; BLEU-4, BERTScore ở Appendix |
 | LLM-as-a-judge, chấm tay: tiêu chí và quy trình | Mục 5: tiêu chí ĐÚNG, định nghĩa đủ, tên model, có người chấm đối chiếu theo cùng tiêu chí, không thấy nhãn máy |
 | Phân tích định lượng, ablation | 6.1–6.4, Bảng 1, Hình 2 |
-| Phân tích định tính: đúng, sai, ca khó, error analysis | 6.5 và Hình 1 |
+| Phân tích định tính: làm tốt, sai, ca khó, error analysis | 6.5 (ca CLAIMS làm tốt, hai ca sai, một ca khó) và Hình 1 |
 | Thảo luận nguyên nhân | Mỗi đoạn mục 6 có một câu nguyên nhân |
 | Hạn chế | Mục 7, bốn ý |
 | Hướng phát triển xuất phát từ kết quả | Mục 7, mỗi ý trỏ một kết quả |
