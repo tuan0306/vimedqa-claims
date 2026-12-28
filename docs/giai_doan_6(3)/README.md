@@ -1,6 +1,6 @@
 # Giai đoạn 6(3): lấp ba chỗ hở của phần lõi
 
-**Trạng thái:** chờ Tuấn duyệt (viết 27/12/2026). Chưa viết code, chưa chạy gì.
+**Trạng thái:** Tuấn duyệt 27/12/2026. V2 xong 28/12: qua cổng thử (mục 6), đã chọn câu cho R (mục 3.1). Lượt chính Q, R: xem mục 9.
 **Hạn:** xong hết 31/12. Từ 01/01 chỉ viết báo cáo; hạn nộp 07/01/2027.
 
 ## 1. Vì sao làm
@@ -66,6 +66,9 @@ Tên bài và hướng kiểm toán đứng được ở cả bốn trường h�
 - **Dưới 300 câu:** cho tối đa hai câu mỗi bài và thêm bootstrap theo bài.
 - Chỉ chọn theo hạng, không xem câu trả lời nào. Tập này **không** đại diện cho ViMedAQA, nên không gộp vào con số 600 câu.
 
+**Kết quả chọn (28/12, trước lượt chính):** 3.654 ứng viên, 547 câu có đoạn đúng ở hạng 2–5, từ 464 bài. Lấy hết **464 câu, mỗi bài một câu** (`data/hard_500.jsonl`): hạng 2: 299, hạng 3: 96, hạng 4: 52, hạng 5: 17; bệnh 189, thuốc 94, dược liệu 131, cơ thể 50.
+Ở 23 câu (5%), đoạn hạng 1 cũng chứa ít nhất nửa context gốc; trong 100 câu cũ có 5 câu như vậy. Giữ các câu này theo quy tắc trên, và báo thêm kết quả khi bỏ chúng (mô tả).
+
 ### 3.2 Phép so đặt trước (cùng cách kiểm định, Holm 3)
 
 | Mã | Phép so | Dự đoán |
@@ -100,7 +103,7 @@ Công suất với 35% cặp lệch, 500 câu: chênh 7 điểm phát hiện đ�
 | File | Thay đổi |
 |---|---|
 | `src/prompts.py` | `layer_prompt`, `flat_prompt` nhận thêm `question=None`; không truyền thì prompt giữ nguyên từng ký tự (có test) |
-| `src/contexts.py` | `graph_state` dựng được cây có con từ `edges` |
+| `src/contexts.py` | `tree_plans` dựng cây có con từ `edges`; tách khỏi `graph_state` để đường cũ không đổi |
 | `src/claims/pipeline.py` | `layer_summaries`, `flat_summaries`, `compress_children` nhận cờ dùng câu hỏi |
 | `scripts/run_contexts.py` | `--question-aware`: tóm tắt lại từ file đồ thị rồi trả lời, hậu tố `-cq` |
 | `scripts/prepare_hard.py` (mới) | Tạo ứng viên; sau truy xuất thì chọn câu hạng 2–5, ghi `data/hard_500.jsonl` |
@@ -116,6 +119,8 @@ Công suất với 35% cặp lệch, 500 câu: chênh 7 điểm phát hiện đ�
 | Tóm tắt, câu trả lời rỗng hoặc còn chữ Hán | 0 |
 | PassagesCut-Q không dài hơn CLAIMS+Q | 20/20 |
 | Thời gian ngoại suy của mỗi kernel | ≤ 8 giờ |
+
+**Kết quả (Kaggle `vimedqa-16-question-pilot` v1, 27/12): đạt cả bốn.** Prompt không có câu hỏi: test trong repo giữ từng ký tự, và chạy lại trên cache cũ trùng 196/196 câu mới (4 câu có nén chưa kiểm được ở máy). Rỗng 0, chữ Hán 0 trên 152 tóm tắt và 60 câu trả lời. PassagesCut-Q không dài hơn 20/20. Ngoại suy khối Q 4,3 giờ (cận trên). Truy xuất val trùng bản khóa 100/100.
 
 Không xem tỉ lệ ĐÚNG của lượt thử để chỉnh gì. Trượt vì lỗi kỹ thuật thì sửa, ghi lý do, chạy lại.
 
