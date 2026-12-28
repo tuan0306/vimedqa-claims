@@ -1,5 +1,6 @@
 """Sinh notebooks/04_claims.ipynb (CLAIMS S1–S9 trên Kaggle, val/test) và notebooks/05_multihop.ipynb (multi-hop:
-sinh lại baseline bằng vLLM 0.34.0 rồi CLAIMS, gồm Fullg).
+sinh lại baseline bằng vLLM 0.34.0 rồi CLAIMS, gồm Fullg), notebooks/20_rerun.ipynb (chạy lại Full trên test, cache
+trống, câu xếp ngược: docs/giai_doan_6(3)/README.md mục 12).
 
 Chạy lại mỗi khi sửa src/prompts.py, src/llm.py, src/claims/ hoặc scripts/run_claims.py:
     python -m scripts.make_notebook_claims
@@ -44,13 +45,24 @@ RUN_S12 = True
 RUN_S3 = True
 """
 
+PARAMS_RERUN = r"""
+SPLIT = "test"
+LIMIT = None
+TOPS = [5]
+VARIANTS = ["T"]
+S49_RUNS = [(5, "T", "trial", ["Full"])]
+RUN_S12 = True
+RUN_S3 = True
+"""
+
 
 def main() -> None:
     build(REPO / "notebooks" / "04_claims.ipynb", multihop=False)
     build(REPO / "notebooks" / "05_multihop.ipynb", multihop=True)
+    build(REPO / "notebooks" / "20_rerun.ipynb", multihop=False, rerun=True)
 
 
-def build(out, multihop: bool) -> None:
+def build(out, multihop: bool, rerun: bool = False) -> None:
     nb = Notebook()
     hashes = {f: hashlib.sha256((REPO / "data" / f).read_bytes()).hexdigest() for f in DATA_FILES}
 
@@ -73,7 +85,7 @@ Notebook này được sinh bởi `scripts/make_notebook_claims.py`.
         nb.md(r"""
 **Bản multi-hop (180 câu):** ô tham số dưới đã đặt sẵn. Trước CLAIMS, mục 2a sinh lại baseline bằng vLLM 0.34.0 vào `outputs/llm_cache_multihop_v034.sqlite` (quyết định 8), chia cấu hình cho 2 GPU. Chạy thử `LIMIT = 20` trước, rồi `LIMIT = None`. Không gắn dataset cache của val/test.
 """)
-    nb.code(PARAMS_MULTIHOP if multihop else PARAMS)
+    nb.code(PARAMS_MULTIHOP if multihop else PARAMS_RERUN if rerun else PARAMS)
     nb.code(r"""
 import os
 os.environ["JAX_PLATFORMS"] = "cpu"  # JAX có sẵn chiếm VRAM, làm reranker hết bộ nhớ
@@ -110,6 +122,14 @@ old_claims = glob.glob("/kaggle/input/**/claims/triples.jsonl", recursive=True)
 if old_claims:
     shutil.copytree(os.path.dirname(old_claims[0]), "outputs/claims", dirs_exist_ok=True)
     print("Dùng lại claim, triple, vector của lần trước ở", os.path.dirname(old_claims[0]))
+""")
+    if rerun:
+        nb.md("Lượt chạy lại: đảo thứ tự câu để vLLM gom lô khác lượt v13, và bảo đảm không dùng cache cũ.")
+        nb.code(r"""
+assert not old_cache and not old_claims, "lượt chạy lại phải bắt đầu với cache trống"
+lines = open("data/test_400.jsonl", encoding="utf-8").read().splitlines()
+open("data/test_400.jsonl", "w", encoding="utf-8").write("\n".join(reversed(lines)) + "\n")
+print("Đã đảo thứ tự", len(lines), "câu")
 """)
     nb.code(r"""
 PROGRESS = re.compile(r"it/s\]|s/it\]|\d+/\d+ \[")

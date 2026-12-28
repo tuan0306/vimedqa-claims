@@ -215,3 +215,19 @@ P(đủ): CLAIMS 0,744, PassagesCut 0,713 (75/61, p 0,26). Phần hơn của đo
 
 - R còn 464 câu (hết nguồn). Q, R đủ câu, không rỗng, không chữ Hán, đoạn cắt không dài hơn tóm tắt ở mọi câu.
 - Ba lượt chấm Gemini bị dừng giữa chừng vì máy thiếu RAM, chạy tiếp từ cache; không chấm lại câu nào đã có nhãn.
+
+## 12. Chạy lại trọn CLAIMS trên test (viết 28/12, trước khi chạy)
+
+**Lý do.** Chạy demo trên Colab, `drug_8906` ra đáp án đúng, còn lượt chính thức sai. Đoạn truy xuất và prompt giống hệt; một đoạn tách ra số claim khác (22 so với 16). vLLM giải mã greedy vẫn có thể khác khi GPU gom lô khác. Trên test, Full mới chạy trọn S1–S9 đúng một lần: `Full-gd6` chỉ sinh lại bước trả lời (nhãn ĐÚNG lệch 2/400 câu), nên chưa biết các bước trước dao động bao nhiêu.
+
+**Cách chạy.** Kaggle `nddttt/vimedqa-20-rerun` (`notebooks/20_rerun.ipynb`): chỉ Full, test 400, cache trống, cùng code, prompt, model, phiên bản vLLM. Khác đúng một điều: thứ tự câu đảo ngược, để các lô khác lượt cũ. Chấm bằng cùng judge và cùng bộ chấm đủ/không đủ. Chạy một lần.
+
+**Báo gì.** Tỉ lệ ĐÚNG và P(đủ) của lượt mới; số câu đổi nhãn mỗi chiều; khoảng cách tới Passages (`B2-gd6`, 0,810), McNemar. Đây là phép kiểm độ ổn định, mô tả, không thay phép so đặt trước nào.
+
+| Kết quả | Làm gì |
+|---|---|
+| Kém Passages, p < 0,05, và lệch lượt cũ không quá 5 điểm | Số chính thức giữ nguyên; một câu ở Appendix |
+| Kém Passages, p < 0,05, nhưng lệch hơn 5 điểm | Ghi cả hai số ngay dưới Bảng 1 |
+| Không còn kém Passages có ý nghĩa | Dừng viết báo cáo, sửa kết luận chính trước |
+
+Nhãn mỗi câu gồm cả nhiễu của judge (chấm lại cùng câu trả lời: 45/600 nhãn đổi), nên số câu đổi nhãn là cận trên của dao động do pipeline.
