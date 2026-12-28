@@ -154,7 +154,7 @@ Quota Kaggle còn **24,8 giờ** tới 02/01 (kiểm 27/12). Gemini chia ba key,
 
 ## 9. Đăng ký trước
 
-**Commit khóa:** *(ghi trước khi chạy V3)*
+**Commit khóa:** `f6da310` (28/12, ghi trước khi đẩy lượt chính): code, `notebooks/17_question.ipynb` cho Q, `notebooks/18_hard.ipynb` cho R.
 
 Q1, Q2 (Holm 2); R1, R2, R3 (Holm 3); ngưỡng của N là 50% trên 113 câu. Mọi so sánh khác là mô tả. Mỗi khối chạy một lần; chỉ chạy lại khi lỗi kỹ thuật và phải ghi lý do. Kết quả nào cũng báo.
 
