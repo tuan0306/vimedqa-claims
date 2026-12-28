@@ -1,6 +1,6 @@
 # Giai đoạn 7: Hướng đi và dàn ý chi tiết của báo cáo
 
-**Trạng thái:** bản 9 (28/12/2026), soát lại logic, tính mới và độ dài; không đổi hướng, không thêm thực nghiệm. Tuấn duyệt 28/12. Tên bài giữ như bản Tuấn duyệt 21/12. Chưa viết báo cáo; chỉ bắt đầu khi Tuấn bảo.
+**Trạng thái:** bản 9 (28/12/2026), soát lại logic, tính mới và độ dài; không đổi hướng, không thêm thực nghiệm. Tuấn duyệt 28/12; sau đó đổi ca Hình 1 và câu mở Introduction (lý do ở mục 5). Tên bài giữ như bản Tuấn duyệt 21/12. Chưa viết báo cáo; chỉ bắt đầu khi Tuấn bảo.
 
 **Đọc nhanh:** mục 1 (hướng đi), mục 4 (dàn ý từng phần), mục 9 (đối chiếu yêu cầu giảng viên), mục 7 (việc còn lại). Mục 10–12 là nhật ký kiểm cũ, chỉ để tra nguồn.
 
@@ -295,7 +295,7 @@ Có đủ năm ý giảng viên đòi: bài toán, phương pháp, dữ liệu, 
 
 ### 1. Introduction (250 từ)
 
-1. **Mở bằng một câu hỏi thật:** "điều trị nấm nhẹ bằng Comozol bao lâu". Cùng 5 đoạn nguồn, đoạn thô cho "1 tuần" (đúng), tóm tắt nhiều tầng cho "3 đến 4 tuần". Trỏ Hình 1. Sai thời gian dùng thuốc là lý do bài toán đáng quan tâm, và không có gì trong bản tóm tắt báo cho người đọc biết.
+1. **Mở bằng một câu hỏi thật:** "thuốc Betmiga 50 mg có vào sữa mẹ không". Cùng 5 đoạn nguồn, đoạn thô cho câu trả lời đúng (được dự đoán là có), tóm tắt nhiều tầng dẫn tới "tài liệu không đề cập". Trỏ Hình 1. Người mẹ đang cho con bú mất đúng lời cảnh báo cần biết, và không có gì trong bản tóm tắt báo cho người đọc là nó đã mất.
 2. **Khoảng trống:** một câu nói CLAIMS làm gì (tách claim, nối thành đồ thị cục bộ, tóm tắt theo tầng). Bài gốc đo faithfulness (không bịa), relevancy, source diversity; đạt cả ba vẫn có thể thiếu đúng câu mà câu hỏi cần. Mới thử trên trắc nghiệm tiếng Anh, tác giả để ngỏ câu hỏi mở.
 3. **Câu hỏi nghiên cứu:**
    - **RQ1.** Tóm tắt nhiều tầng có hơn đoạn thô, và hơn đoạn thô cắt không dài hơn nó, trên QA y khoa tiếng Việt câu hỏi mở không?
@@ -413,19 +413,21 @@ Hình trong bản nháp là khung trống, nên vẽ xong hai hình phải dàn 
 
 ## 5. Hình và bảng
 
-**Hình 1 (hai cột): pipeline trên một câu thật, `drug_8906`.** Vừa là sơ đồ kiến trúc, vừa là ví dụ vào / ra. Trên: chuỗi hộp thao tác. Dưới mỗi hộp: câu bằng chứng còn hay mất, và câu trả lời. Có một đồ thị nhỏ `c3` nối `c4`.
+**Hình 1 (hai cột): pipeline trên một câu thật, `drug_5630`.** Vừa là sơ đồ kiến trúc, vừa là ví dụ vào / ra. Trên: chuỗi hộp thao tác. Dưới mỗi hộp: câu bằng chứng còn hay mất, và câu trả lời. Có một đồ thị nhỏ `c3` nối `c20` qua nút "thuốc Betmiga 50 mg".
 
 | Bước | Nội dung thật | Đủ? |
 |---|---|---|
-| Câu hỏi | Thông thường, thời gian điều trị bằng Comozol đối với các bệnh nấm nhẹ là bao lâu? | |
-| Đáp án mẫu | 1 tuần | |
-| Passages | "1 tuần đối với các bệnh nấm nhẹ. 2 đến 3 tuần đối với lang ben. 3 đến 4 tuần đối với bệnh nấm da thân" → **1 tuần** | đủ |
-| Claims | `c3` tách đúng, đứng đầu danh sách claim → **1 tuần** | đủ |
-| Chọn gốc | `c3` (7,80) là láng giềng của `c4` (lang ben; 8,70) nên không làm gốc | |
-| FlatSum | mất câu "1 tuần đối với bệnh nấm nhẹ" → **2 đến 3 tuần** | không đủ |
-| CLAIMS | mất câu đó, còn viết 3 – 4 tuần "phù hợp với các bệnh nấm da nhẹ đến vừa" → **3 đến 4 tuần** | không đủ |
+| Câu hỏi | Thuốc Betmiga 50 mg có xuất hiện trong sữa mẹ không? | |
+| Đáp án mẫu | Theo dự đoán là có thể, do mirabegron bài tiết qua sữa của động vật gặm nhấm | |
+| Passages | "Thuốc được dự đoán là có trong sữa mẹ do mirabegron được bài tiết qua sữa của động vật gặm nhấm" → **dự đoán là có** | đủ |
+| Claims | `c3` "có trong sữa mẹ do mirabegron được bài tiết qua sữa", đứng đầu danh sách (7,09; mọi claim khác trong 10 claim đều dưới 0) → **có** | đủ |
+| Chọn gốc | cả 10 claim nối vào một nút, nên chỉ có một gốc: `c20` "không được nghiền nát" (điểm tóm tắt thử 9,18; `c3` là 7,50). `c3` chỉ còn là một trong 32 láng giềng | |
+| FlatSum | không còn câu nào về sữa mẹ → **tài liệu không đề cập** | không đủ |
+| CLAIMS | cả bản tóm tắt chỉ nói về việc không nghiền, không nhai viên thuốc → **tài liệu không đề cập** | không đủ |
 
-Chú thích phải ghi: ví dụ được **chọn**, trong 14 câu sạch có cùng kiểu; phần tiếng Việt có bản dịch tiếng Anh. Bộ chấm xếp câu này là "rời rạc" vì "1 tuần" vẫn xuất hiện ở một câu khác không nói về nấm nhẹ.
+**Vì sao đổi từ `drug_8906` (28/12, sau khi duyệt bản 9):** chạy lại CLAIMS trên Colab, `drug_8906` ra đáp án đúng, nên không dùng làm ví dụ chính được. Cách chọn ca mới: câu test sạch, ba bản cắt ngắn từ claim cùng Passages, PassagesCut, Claims đều đủ và đúng, FlatSum và CLAIMS đều không đủ và sai. Có 4 câu: `body-part_1114`, `drug_5630`, `drug_8906`, `medicine_7754`. **Điều kiện:** chỉ dùng `drug_5630` nếu lượt chạy lại (`docs/giai_doan_6(3)/README.md`, mục 12) cũng sai và không đủ; không thì lấy câu còn lại trong bốn câu lặp lại được.
+
+Chú thích phải ghi: ví dụ được **chọn**, trong 4 câu sạch có cùng kiểu; phần tiếng Việt có bản dịch tiếng Anh.
 
 **Hình 2 (một cột, hai ô): sổ cái bằng chứng.** Mỗi thao tác hai cột cạnh nhau: thay đổi P(đủ) và thay đổi ĐÚNG, tính bằng điểm. Ô (a) 600 câu, ô (b) 120 câu hai bài, thiết lập *gold-pair* (cho sẵn hai đoạn vàng). Tên thao tác trên trục dùng đúng sáu tên ở mục 4: extract, trim, select by graph, order by layer, rewrite, summarize by layer. Dấu sao ở bước đặt trước có ý nghĩa; gạch chéo ở cột P(đủ) của bước tách claim (người chấm chưa xác nhận). Đọc được khi in đen trắng.
 

@@ -40,6 +40,7 @@ SETS = {
     # GĐ6(3): khối Q (prompt tóm tắt có câu hỏi, 600 câu), khối R (đoạn đúng ở hạng 2–5)
     "gd6-q": [(f"{c}_{s}", None, f"{c}_{s}") for s in ("test", "fresh") for c in ("Full-cq", "B2cut-cq", "A2-cq")],
     "gd6-r": [(f"{c}_hard", None, f"{c}_hard") for c in ("B2cut", "Full")],
+    "rerun": [("Full-rerun_test", None, "Full-rerun_test")],  # GĐ6(3) mục 12
     "gd6-m": [(f"{c}-llama_fresh", None, f"{c}-llama_fresh") for c in ("B2", "B2cut", "TreeCut", "Full")],
 }
 
