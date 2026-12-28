@@ -425,7 +425,7 @@ Hình trong bản nháp là khung trống, nên vẽ xong hai hình phải dàn 
 | FlatSum | không còn câu nào về sữa mẹ → **tài liệu không đề cập** | không đủ |
 | CLAIMS | cả bản tóm tắt chỉ nói về việc không nghiền, không nhai viên thuốc → **tài liệu không đề cập** | không đủ |
 
-**Vì sao đổi từ `drug_8906` (28/12, sau khi duyệt bản 9):** chạy lại CLAIMS trên Colab, `drug_8906` ra đáp án đúng, nên không dùng làm ví dụ chính được. Cách chọn ca mới: câu test sạch, ba bản cắt ngắn từ claim cùng Passages, PassagesCut, Claims đều đủ và đúng, FlatSum và CLAIMS đều không đủ và sai. Có 4 câu: `body-part_1114`, `drug_5630`, `drug_8906`, `medicine_7754`. **Điều kiện:** chỉ dùng `drug_5630` nếu lượt chạy lại (`docs/giai_doan_6(3)/README.md`, mục 12) cũng sai và không đủ; không thì lấy câu còn lại trong bốn câu lặp lại được.
+**Vì sao đổi từ `drug_8906` (28/12, sau khi duyệt bản 9):** chạy lại CLAIMS trên Colab, `drug_8906` ra đáp án đúng, nên không dùng làm ví dụ chính được. Cách chọn ca mới: câu test sạch, ba bản cắt ngắn từ claim cùng Passages, PassagesCut, Claims đều đủ và đúng, FlatSum và CLAIMS đều không đủ và sai. Có 4 câu: `body-part_1114`, `drug_5630`, `drug_8906`, `medicine_7754`. **Điều kiện:** chỉ dùng `drug_5630` nếu lượt chạy lại (`docs/giai_doan_6(3)/README.md`, mục 12) cũng sai và không đủ; không thì lấy câu còn lại trong bốn câu lặp lại được. **Đã kiểm trên Colab 28/12 (một T4, chạy từ đầu):** `drug_5630` ra cùng bản tóm tắt và cùng câu trả lời, trùng từng chữ; `body-part_1114` vẫn sai; `medicine_7754` ra đúng. Còn chờ lượt Kaggle.
 
 Chú thích phải ghi: ví dụ được **chọn**, trong 4 câu sạch có cùng kiểu; phần tiếng Việt có bản dịch tiếng Anh.
 
