@@ -290,7 +290,7 @@ def _block(summaries: list[str]) -> str:
 
 
 def compress_children(llm, items: list[tuple[str, str, list[str]]], n_tokens: NTokens, embed: Embed,
-                      rerank: Rerank) -> tuple[list[list[str]], list[bool]]:
+                      rerank: Rerank, question_aware: bool = False) -> tuple[list[list[str]], list[bool]]:
     """Nén KMeans (phụ lục A.5, quyết định 5) cho các mục (câu hỏi, claim hiện tại, tóm tắt con) có tóm tắt con dài quá
     COMPRESS_TOKENS.
 
@@ -324,7 +324,8 @@ def compress_children(llm, items: list[tuple[str, str, list[str]]], n_tokens: NT
             for x, lab in enumerate(labels):
                 groups.setdefault(int(lab), []).append(x)  # cụm xếp theo phần tử đầu tiên của nó
             plans.append((i, list(groups.values())))
-            prompts += [layer_prompt([cur[i][x] for x in g], items[i][1]) for g in groups.values() if len(g) > 1]
+            prompts += [layer_prompt([cur[i][x] for x in g], items[i][1], items[i][0] if question_aware else None)
+                        for g in groups.values() if len(g) > 1]
         outs = iter(llm.generate(prompts, max_tokens=CLUSTER_MAX_TOKENS))
         for i, groups in plans:
             new = []
@@ -347,7 +348,8 @@ def compress_children(llm, items: list[tuple[str, str, list[str]]], n_tokens: NT
     return cur, flags
 
 
-def layer_summaries(llm, states: list[dict], n_tokens: NTokens, embed: Embed, rerank: Rerank) -> None:
+def layer_summaries(llm, states: list[dict], n_tokens: NTokens, embed: Embed, rerank: Rerank,
+                    question_aware: bool = False) -> None:
     """S8: tóm tắt theo tầng, từ tầng ngoài cùng vào tới claim of interest (bài báo mục 3.3).
 
     Claim không có con: tóm tắt là chính văn bản claim (không gọi LLM). Claim có con: Prompt 5 với tóm tắt của các con
@@ -355,6 +357,7 @@ def layer_summaries(llm, states: list[dict], n_tokens: NTokens, embed: Embed, re
     của mọi (câu hỏi, claim of interest) trong một lần gọi; tầng t chỉ cần tầng t-1 của cùng kế hoạch nên thứ tự đúng.
     Mỗi kế hoạch có bộ nhớ tóm tắt riêng, nên một claim chỉ tóm tắt một lần trong một kế hoạch dù là con của nhiều claim.
     Ghi state["summaries"] (claim of interest -> tóm tắt) và state["compressed"].
+    question_aware (GĐ6(3) khối Q): mọi prompt tóm tắt, kể cả lúc nén, có thêm câu hỏi.
     """
     jobs = [(s, s["plans"][k]) for s in states for k in s["claims_of_interest"]]
     memo: list[dict[str, str]] = [{} for _ in jobs]
@@ -373,8 +376,9 @@ def layer_summaries(llm, states: list[dict], n_tokens: NTokens, embed: Embed, re
             continue
         text = [jobs[j][0]["by_id"][cid]["text"] for j, cid, _ in work]
         kids, flags = compress_children(llm, [(jobs[j][0]["question"], t, ch) for (j, _, ch), t in zip(work, text)],
-                                        n_tokens, embed, rerank)
-        outs = llm.generate([layer_prompt(ch, t) for ch, t in zip(kids, text)], max_tokens=LAYER_MAX_TOKENS)
+                                        n_tokens, embed, rerank, question_aware)
+        outs = llm.generate([layer_prompt(ch, t, jobs[j][0]["question"] if question_aware else None)
+                             for (j, _, _), ch, t in zip(work, kids, text)], max_tokens=LAYER_MAX_TOKENS)
         for (j, cid, _), t, o, f in zip(work, text, outs, flags):
             memo[j][cid] = o.strip() or t
             jobs[j][0]["compressed"] |= f
@@ -383,7 +387,7 @@ def layer_summaries(llm, states: list[dict], n_tokens: NTokens, embed: Embed, re
         s["summaries"][k] = memo[j][k]
 
 
-def flat_summaries(llm, states: list[dict]) -> None:
+def flat_summaries(llm, states: list[dict], question_aware: bool = False) -> None:
     """A2: mỗi claim of interest tóm tắt MỘT lần (flat_prompt) từ mọi claim khác trong thành phần liên thông của nó, xếp
     theo điểm reranker giảm dần, cắt ở MAX_CONTEXT_CHARS. Cùng claim of interest, cùng tập claim và cùng giới hạn token
     ra với Full (FLAT_MAX_TOKENS = LAYER_MAX_TOKENS), nên A2 so với Full chỉ khác ở cấu trúc tầng. Claim of interest
@@ -397,7 +401,8 @@ def flat_summaries(llm, states: list[dict]) -> None:
                 jobs.append((s, k, _fit(_ranked_texts(s, others), MAX_CONTEXT_CHARS)))
             else:
                 s["flat_summaries"][k] = s["by_id"][k]["text"]
-    outs = llm.generate([flat_prompt(s["by_id"][k]["text"], rel) for s, k, rel in jobs], max_tokens=FLAT_MAX_TOKENS)
+    outs = llm.generate([flat_prompt(s["by_id"][k]["text"], rel, s["question"] if question_aware else None)
+                         for s, k, rel in jobs], max_tokens=FLAT_MAX_TOKENS)
     for (s, k, _), o in zip(jobs, outs):
         s["flat_summaries"][k] = o.strip() or s["by_id"][k]["text"]
 

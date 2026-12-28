@@ -374,7 +374,9 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
 MULTIHOP_FILE = "multihop_final.jsonl"
 # Tập câu hỏi -> file trong data-dir. fresh, vihermes: GĐ6 (docs/giai_doan_6/README.md, 4.1 và 4.3)
 QUESTION_FILES = {"val": "val_100.jsonl", "test": "test_400.jsonl", "multihop": MULTIHOP_FILE,
-                  "fresh": "fresh_200.jsonl", "vihermes": "vihermes_160.jsonl"}
+                  "fresh": "fresh_200.jsonl", "vihermes": "vihermes_160.jsonl",
+                  "hard": "hard_500.jsonl",  # GĐ6(3) khối R; hai nửa ứng viên chỉ để truy xuất, mỗi GPU một nửa
+                  "hardcand0": "hard_cand0.jsonl", "hardcand1": "hard_cand1.jsonl"}
 
 
 def load_multihop(data_dir: str | Path) -> list[dict[str, Any]]:

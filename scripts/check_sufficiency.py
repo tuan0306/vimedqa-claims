@@ -19,6 +19,10 @@ Thực nghiệm bổ sung GĐ6 (docs/giai_doan_6/README.md, 4.5), ghi thẳng ph
     python -m scripts.check_sufficiency make h2                            # multi-hop: B2g đủ, Fullg không đủ: 40 + 12
     python -m scripts.check_sufficiency make h3 --step LayerCut A2         # test + 200 câu mới: 30 + 10
     python -m scripts.check_sufficiency make h4                            # ViHERMES, kiểm cả judge: B2, B2cut, Full mỗi loại 10
+
+Vòng lost2 (docs/giai_doan_6(3)/README.md, mục 4), chấm nốt các câu của vòng lost, chia hai người:
+    python -m scripts.check_sufficiency make lost2     # suff_lost2a.xlsx, suff_lost2b.xlsx, mỗi phiếu 50 mục
+    python -m scripts.check_sufficiency score lost2    # đọc da_cham/ hai phiếu, gộp với 43 câu đã chấm
 """
 
 from __future__ import annotations
@@ -32,7 +36,7 @@ import re
 from pathlib import Path
 
 from scripts.analyze_human_check import agreement, read_xlsx
-from scripts.analyze_sufficiency import load
+from scripts.analyze_sufficiency import groups, load
 from scripts.run_sufficiency import OUT, SETS, SPLIT, load_items
 from scripts.sheets import write_sheet
 from src.data import load_multihop, read_jsonl
@@ -88,6 +92,8 @@ MOT_PHAN: có ý đúng nhưng dưới một nửa, hoặc nêu đúng kèm mộ
 SAI: không có ý chính nào, hoặc mâu thuẫn với đáp án mẫu.
 Không xét độ dài, văn phong, chính tả. Thông tin thêm không bị trừ, trừ khi mâu thuẫn với đáp án mẫu.
 """
+# Bản không hỏi giờ chấm, dùng từ GĐ6(2)
+GUIDE_SHORT = re.sub(r"(BẮT ĐẦU|KẾT THÚC) \(ngày, giờ\):\n", "", GUIDE)
 
 
 def pick(rows: list[dict], rng: random.Random, kinds: tuple = KINDS, per_cell: int = PER_CELL,
@@ -196,6 +202,71 @@ def make_gd6(tag: str, step: list[str]) -> None:
     print(f"suff_{tag}.xlsx: {len(sample)} mục trong {len(rows)} mục thỏa điều kiện")
 
 
+def lost_graded() -> dict[str, str]:
+    """Nhãn người đã có ở ngữ cảnh Full test của các câu máy nói mất bằng chứng (vòng test, lost)."""
+    b2, out = load("B2_test"), {}
+    lost = set(groups(b2, load("Full_test"), list(b2))["S'"])
+    for tag in ("test", "lost"):
+        key = json.loads((HC / f"suff_key_{tag}.json").read_text(encoding="utf-8"))
+        for g in read_xlsx(HC / "da_cham" / f"suff_{tag}.xlsx"):
+            k = key[g["id"]]
+            if k["file"] == "Full_test" and k["question_idx"] in lost:
+                assert k["question_idx"] not in out
+                out[k["question_idx"]] = g["du"]
+    return out
+
+
+def make_lost2(n_du: int = 30) -> None:
+    """Mọi câu máy nói mất mà người chưa chấm + n_du câu cả hai đều đủ, trộn rồi chia đôi."""
+    b2, full, done = load("B2_test"), load("Full_test"), lost_graded()
+    g = groups(b2, full, list(b2))
+    seen = used_before("lost2") | {q for d in Path("docs").glob("giai_doan_*/README.md") for q in re.findall(r"\w+_\d+", d.read_text(encoding="utf-8"))}
+    rng, left = random.Random(42), [q for q in g["S'"] if q not in done]
+    print(f"máy nói mất {len(g["S'"])}, người đã chấm {len(done)} (xác nhận {sum(x == 'KHONG_DU' for x in done.values())}), còn {len(left)}")
+    ids = left + rng.sample([q for q in g["cả hai đủ"] if q not in seen], n_du)
+    rng.shuffle(ids)
+    items = {r["question_idx"]: r for r in load_items(OUT / "Full_test.jsonl", None, None)}
+    out = [{"id": f"n{i:03d}", "cau_hoi": items[q]["question"], "dap_an_mau": items[q]["reference"], "ngu_canh": items[q]["prediction"]}
+           for i, q in enumerate(ids, 1)]
+    key = {o["id"]: {"file": "Full_test", "kind": "Full", "question_idx": q, "label": full[q]["label"], "loai": full[q]["loai"]}
+           for o, q in zip(out, ids)}
+    (HC / "suff_key_lost2.json").write_text(json.dumps(key, ensure_ascii=False, indent=1), encoding="utf-8")
+    half = len(out) // 2
+    for part, rows in (("a", out[:half]), ("b", out[half:])):
+        write_sheet(HC / f"suff_lost2{part}.xlsx", [c for c in COLS if c != "thuc_the_an"], rows,
+                    {"du": ["DU", "KHONG_DU"], "loai": ["THIEU", "ROI_RAC", "SAI_LECH"]}, GUIDE_SHORT,
+                    {"cau_hoi": 40, "dap_an_mau": 40, "ngu_canh": 90, "ly_do": 30, "id": 7})
+        print(f"suff_lost2{part}.xlsx: {len(rows)} mục")
+
+
+def report_lost2() -> None:
+    """Tỉ lệ người xác nhận trên MỌI câu máy nói mất, và phần khoảng cách B2 - Full nằm ở các câu người xác nhận."""
+    key, graded = json.loads((HC / "suff_key_lost2.json").read_text(encoding="utf-8")), {}
+    for part in "ab":
+        orig, rows = read_xlsx(HC / f"suff_lost2{part}.xlsx"), read_xlsx(HC / "da_cham" / f"suff_lost2{part}.xlsx")
+        assert [r["id"] for r in rows] == [o["id"] for o in orig], f"phiếu {part}: id khác phiếu gốc"
+        for r, o in zip(rows, orig):
+            assert all(" ".join(r[c].split()) == " ".join(o[c].split()) for c in ("cau_hoi", "dap_an_mau", "ngu_canh")), r["id"]
+            assert r["du"] in ("DU", "KHONG_DU") and (r["du"] == "DU") == (not r["loai"]), (r["id"], "nhãn thiếu hoặc lệch")
+            graded[key[r["id"]]["question_idx"]] = r["du"]
+        print(f"phiếu {part}: máy KHONG_DU, người xác nhận "
+              f"{sum(r['du'] == 'KHONG_DU' == key[r['id']]['label'] for r in rows)}/{sum(key[r['id']]['label'] == 'KHONG_DU' for r in rows)}")
+    b2, full = load("B2_test"), load("Full_test")
+    g, human = groups(b2, full, list(b2)), graded | lost_graded()
+    lost = g["S'"]
+    assert set(lost) <= set(human), "còn câu mất bằng chứng chưa chấm"
+    confirmed = [q for q in lost if human[q] == "KHONG_DU"]
+    extra = [q for q in graded if q not in set(lost)]
+    n_ok, missed = sum(r["label"] == "DU" for r in b2.values()), sum(graded[q] == "KHONG_DU" for q in extra)
+    print(f"người xác nhận mất bằng chứng: {len(confirmed)}/{len(lost)} = {len(confirmed) / len(lost):.3f} "
+          f"-> {'GIỮ L3, L4' if 2 * len(confirmed) >= len(lost) else 'L3, L4 CHỈ MÔ TẢ'} (ngưỡng 50%)")
+    print(f"tức {len(confirmed)}/{n_ok} = {len(confirmed) / n_ok:.3f} ngữ cảnh đủ bị hỏng")
+    print(f"câu máy nói cả hai đủ mà người chấm Full KHONG_DU: {missed}/{len(extra)}")
+    right = {c: {r["question_idx"]: r["label"] == "DUNG" for r in read_jsonl(OUT / "judge" / f"{c}_test.jsonl")} for c in ("B2", "Full")}
+    gap = lambda ids: 100 * sum(right["B2"][q] - right["Full"][q] for q in ids) / len(b2)  # noqa: E731
+    print(f"khoảng cách B2 - Full {gap(b2):.2f} điểm: câu máy nói mất {gap(lost):.2f}, trong đó người xác nhận {gap(confirmed):.2f}")
+
+
 def score(human: list[tuple[str, str]], rater: list[tuple[str, str]]) -> dict:
     """human, rater: (du, loai) từng mục. loai chỉ so ở các mục cả hai cùng KHONG_DU."""
     h, r = [x for x, _ in human], [x for x, _ in rater]
@@ -252,10 +323,14 @@ def report(tag: str) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("action", choices=("make", "score"))
-    p.add_argument("tag", help="Vòng chấm: v1, v2, test, lost, h2, h3, h4")
+    p.add_argument("tag", help="Vòng chấm: v1, v2, test, lost, h2, h3, h4, lost2")
     p.add_argument("--step", nargs=2, default=["LayerCut", "A2"], help="h3: cấu hình trước và sau của bước cần xác nhận")
     args = p.parse_args()
-    if args.action == "score":
+    if args.tag == "lost2":
+        if args.action == "make" and (HC / "suff_key_lost2.json").exists():
+            p.error("phiếu lost2 đã có; tạo lại sẽ làm lệch phiếu đã gửi")
+        make_lost2() if args.action == "make" else report_lost2()
+    elif args.action == "score":
         report(args.tag)
     elif args.tag in GD6_TAGS:
         make_gd6(args.tag, args.step)

@@ -8,6 +8,8 @@
 
 Đầu vào: <in-dir>/graphs/{Full,A2}_<split>.jsonl và file truy xuất trong data-dir. Multi-hop đọc Fullg, đoạn của B2g, chỉ
 120 câu eval, và gọi LLM để tóm tắt phẳng A2 trên đúng cây của Fullg (ghi thêm graphs/A2g_multihop_eval.jsonl).
+--question-aware (GĐ6(3) khối Q): tóm tắt lại bằng prompt có câu hỏi, trên đúng claim, claim gốc và cây của file đồ thị đã lưu;
+L tính theo hai bản tóm tắt mới; ghi A2-cq, B2cut-cq, Full-cq và graphs/{Full,A2}-cq_<split>.jsonl.
 ViHERMES đọc Full-10 và B2-10 (câu có hơn 5 đoạn), dùng prompt trả lời đủ ý.
 Ghi <out-dir>/<cấu hình>[-gd6][tag]_<split>.jsonl, cùng trường với baseline. -gd6: cấu hình đã có số chính thức ở val, test
 được sinh lại trong lượt này, vì vLLM không tất định theo lô; chỉ dùng để so với cấu hình mới.
@@ -22,9 +24,9 @@ import statistics
 from pathlib import Path
 
 from scripts.run_baseline import MAX_MODEL_LEN, build_rows
-from scripts.run_claims import load_questions
-from src.claims.pipeline import build_context, flat_summaries
-from src.contexts import CLAIM_CUTS, build_contexts, graph_state, tree_claims
+from scripts.run_claims import S49_VLLM_MEM, AuxModels, load_questions
+from src.claims.pipeline import build_context, flat_summaries, layer_summaries
+from src.contexts import CLAIM_CUTS, build_contexts, graph_state, tree_claims, tree_plans
 from src.data import QUESTION_FILES, read_jsonl, write_jsonl
 from src.llm import CJK_TEXT, DEFAULT_MODEL, LLM
 from src.prompts import ANSWER_MAX_TOKENS, FULL_ANSWER_MAX_TOKENS, answer_prompt
@@ -34,12 +36,15 @@ log = logging.getLogger(__name__)
 
 CONFIGS = ("B2", "B2cut", "A1", "A1cut", "TreeCut", "LayerCut", "A2", "Full")
 RERUN = ("B2", "A1", "A2", "Full")  # đã có số chính thức ở val, test
+QUESTION_CONFIGS = ("B2cut", "A2", "Full")  # --question-aware: ba cấu hình có ngữ cảnh mới
 SOURCES = {"multihop": ("B2g", "Fullg"), "vihermes": ("B2-10", "Full-10")}  # tập -> (cấu hình đoạn thô, đồ thị)
 MULTIHOP_SPLIT = Path("docs/giai_doan_3/multihop_split.json")
 
 
-def out_name(config: str, split: str, tag: str = "") -> str:
+def out_name(config: str, split: str, tag: str = "", question_aware: bool = False) -> str:
     """Tên cấu hình trong file ra: B2gcut, A1cutg, ... ở multi-hop; -gd6 cho cấu hình sinh lại ở val, test."""
+    if question_aware:
+        return config + "-cq" + tag
     if split == "multihop":
         return {"B2": "B2g", "B2cut": "B2gcut"}.get(config, config + "g") + tag
     return config + ("-gd6" if split in ("val", "test") and config in RERUN else "") + tag
@@ -62,6 +67,14 @@ def load(args) -> tuple[list[dict], list[dict], list[str], list[dict]]:
     graphs = [graphs[q["question_idx"]] for q in questions]
     raw = [r["context"] for r in build_rows([raw_config], questions, args.data_dir, args.split)]
     return questions, [graph_state(g, flat.get(g["question_idx"])) for g in graphs], raw, graphs
+
+
+def summarize_with_question(llm, questions: list[dict], graphs: list[dict], states: list[dict], aux) -> None:
+    """Khối Q: thay hai bản tóm tắt của mỗi trạng thái bằng bản mà prompt có câu hỏi (cả lúc nén cụm)."""
+    for q, g, s in zip(questions, graphs, states):
+        s.update(question=q["question"], plans=tree_plans(g))
+    layer_summaries(llm, states, aux.n_tokens, aux.embed, aux.rerank, question_aware=True)
+    flat_summaries(llm, states, question_aware=True)
 
 
 def check(states: list[dict], contexts: list[dict], split: str, stored: Path) -> None:
@@ -104,18 +117,32 @@ def main() -> None:
     p.add_argument("--limit", type=int, help="Chỉ chạy N câu (seed 42, giống run_claims)")
     p.add_argument("--graphs-limited", action="store_true", help="File đồ thị cũng là lượt thử (_n<limit>)")
     p.add_argument("--shard", default="0/1", help="i/n: câu thứ i, i+n, ... (mỗi GPU một phần); ghi hậu tố _s<i>")
+    p.add_argument("--question-aware", action="store_true", help="Khối Q: tóm tắt lại bằng prompt có câu hỏi")
     p.add_argument("--check", action="store_true", help="Chỉ dựng và kiểm ngữ cảnh, không gọi LLM")
     args = p.parse_args()
+
+    if args.question_aware:
+        if args.check or args.split == "multihop" or not args.use_a2:
+            p.error("--question-aware không dùng cùng --check, --no-a2, --split multihop")
+        if args.configs == list(CONFIGS):
+            args.configs = list(QUESTION_CONFIGS)
+        if set(args.configs) - set(QUESTION_CONFIGS):
+            p.error(f"--question-aware chỉ có {QUESTION_CONFIGS}")
 
     questions, states, raw, graphs = load(args)
     multihop = args.split == "multihop"
     if multihop:
         args.use_a2 = False  # L theo Fullg (README 3.1); A2g tóm tắt bên dưới, không tham gia tính L
+    # Khối Q nén cụm cần bge-m3 và reranker cạnh vLLM trên cùng GPU, như S4-S9 của run_claims
+    memory = {"gpu_memory_utilization": S49_VLLM_MEM} if args.question_aware else {}
+    llm = None if args.check else LLM(args.model, cache_path=args.cache, max_model_len=MAX_MODEL_LEN,
+                                      tensor_parallel_size=args.tensor_parallel, **memory)
+    if args.question_aware:
+        summarize_with_question(llm, questions, graphs, states, AuxModels(args.model))
     contexts = [build_contexts(s, r, args.use_a2) for s, r in zip(states, raw)]
     if args.check:
         check(states, contexts, args.split, args.in_dir)
         return
-    llm = LLM(args.model, cache_path=args.cache, max_model_len=MAX_MODEL_LEN, tensor_parallel_size=args.tensor_parallel)
     shard, n_shards = map(int, args.shard.split("/"))
     suffix = ("_eval" if multihop else "") + (f"_n{args.limit}" if args.limit else "") + (f"_s{shard}" if n_shards > 1 else "")
     if multihop and "A2" in args.configs:
@@ -124,6 +151,11 @@ def main() -> None:
             x["A2"] = build_context(s, "A2", "")
         write_jsonl([g | {"config": "A2g", "summaries": s["flat_summaries"], "compressed": False}
                      for g, s in zip(graphs, states)], args.out_dir / "graphs" / f"A2g_{args.split}{suffix}.jsonl")
+    if args.question_aware:
+        for c, field in (("Full", "summaries"), ("A2", "flat_summaries")):
+            name = out_name(c, args.split, args.tag, True)
+            write_jsonl([g | {"config": name, "summaries": s[field], "compressed": c == "Full" and s["compressed"]}
+                         for g, s in zip(graphs, states)], args.out_dir / "graphs" / f"{name}_{args.split}{suffix}.jsonl")
     missing = [c for c in args.configs if c not in contexts[0]]
     if missing:
         p.error(f"không có ngữ cảnh cho {missing} (dùng --no-a2 thì bỏ A2 khỏi --configs)")
@@ -133,7 +165,7 @@ def main() -> None:
     preds = llm.generate([answer_prompt(questions[i]["question"], contexts[i][c], full) for c, i in jobs],
                          max_tokens=FULL_ANSWER_MAX_TOKENS if full else ANSWER_MAX_TOKENS)
     for config in args.configs:
-        name = out_name(config, args.split, args.tag)
+        name = out_name(config, args.split, args.tag, args.question_aware)
         rows = [{"question_idx": q["question_idx"], "topic": q["topic"], "question": q["question"], "reference": q["answer"],
                  "config": name, "chunk_ids": graphs[i]["chunk_ids"], "context": contexts[i][config], "prediction": pr.strip()}
                 for (c, i), pr in zip(jobs, preds) if c == config for q in [questions[i]]]
