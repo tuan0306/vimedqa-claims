@@ -1,0 +1,36 @@
+% Sinh từ outputs/ (judge, sufficiency, câu trả lời, metrics.csv); số trên test của Passages và CLAIMS là lượt sinh lại gd6.
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Test (400)} & \multicolumn{2}{c}{All (600)} & \multicolumn{3}{c}{New questions (200), Acc.} & Gold-pair & ViHERMES \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}\cmidrule(lr){12-12}\cmidrule(l){13-13}
+Context & R-L & BLEU & BERTS. & Acc. & Clean & Acc. & Suff. & 7B & 14B writer & Llama & (120), Acc. & (160), Acc. \\
+\midrule
+NoContext & 35.6 & 18.5 & 91.7 & 31.3 & 33.9 & -- & -- & -- & -- & -- & -- & -- \\
+NoRerank & 50.1 & 29.5 & 93.3 & 79.0 & 86.4 & -- & -- & -- & -- & -- & -- & -- \\
+Passages & 49.6 & 28.2 & 93.3 & 81.0 & 88.9 & 83.5 & 95.2 & 88.5 & 89.0 & 86.5 & 70.8 & 70.0 \\
+PassagesCut & 51.1 & 30.2 & 93.5 & 80.3 & 87.3 & 82.2 & 88.7 & 86.0 & 87.5 & 87.5 & 70.0 & 66.3 \\
+Passages-10 & 47.7 & 27.0 & 93.1 & 79.3 & 86.1 & -- & -- & -- & -- & -- & -- & -- \\
+GoldContext & 57.6 & 37.4 & 94.4 & 88.8 & 94.3 & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+Claims & 45.1 & 25.6 & 92.9 & 72.3 & 77.8 & 74.2 & 85.8 & 78.0 & 83.5 & -- & 60.8 & -- \\
+ClaimsCut & 45.3 & 25.3 & 92.9 & 71.5 & 78.2 & 74.2 & 80.5 & 79.5 & -- & -- & 35.8 & -- \\
+GraphCut & 45.2 & 25.4 & 92.8 & 72.5 & 79.4 & 73.0 & 79.0 & 74.0 & -- & 77.0 & 41.7 & 50.6 \\
+LayerCut & 46.4 & 25.9 & 92.9 & 70.0 & 75.6 & 72.0 & 75.7 & 76.0 & -- & -- & 40.8 & -- \\
+FlatSum & 40.4 & 21.0 & 92.2 & 65.0 & 69.0 & 65.7 & 72.3 & 67.0 & -- & -- & 32.5 & -- \\
+CLAIMS & 39.0 & 19.4 & 92.0 & 62.0 & 68.4 & 61.5 & 67.5 & 60.5 & 72.5 & 58.0 & 35.8 & 40.6 \\
+\midrule
+FlatSum+Q & 38.3 & 19.0 & -- & 66.5 & 72.2 & 69.3 & 79.2 & 75.0 & -- & -- & -- & -- \\
+CLAIMS+Q & 33.0 & 14.5 & -- & 57.8 & 61.1 & 62.0 & 72.2 & 70.5 & -- & -- & -- & -- \\
+PassagesCut-Q & 49.4 & 28.5 & -- & 76.5 & 83.2 & 78.7 & 83.7 & 83.0 & -- & -- & -- & -- \\
+CLAIMS+Top1 & 47.7 & 26.6 & 93.1 & 79.8 & 86.4 & -- & -- & -- & -- & -- & -- & -- \\
+CLAIMS-QRoot & 40.3 & 20.0 & 92.2 & 67.5 & 72.5 & -- & -- & -- & -- & -- & -- & -- \\
+Mention-Hop & 49.6 & 28.8 & 93.3 & 81.8 & 87.0 & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{All configurations (\%). Clean: accuracy on the 316 test questions without data errors. 14B writer: Qwen2.5-14B extracts and summarizes, Qwen2.5-7B answers. Llama: Llama 3.1 8B at every step. BERTS.: BERTScore F1. ``--'': not run or not graded. Differences quoted in the text are computed before rounding.}
+\label{tab:full}
+\end{table*}

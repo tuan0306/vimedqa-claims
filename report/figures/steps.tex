@@ -1,0 +1,22 @@
+% Vẽ mức đủ và mức đúng theo từng bước. Số tính từ outputs/{sufficiency,judge}: Bảng 2 và docs/giai_doan_7/README.md, mục 5.
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm]
+\def\rowh{.46}
+\def\px#1{\xo+(#1-\xmin)*\xs}
+% #1 hàng, #2 đủ, #3 đúng, #4 nhãn hàng, #5 dấu sau số đủ
+\newcommand{\steprow}[5]{%
+  \pgfmathsetmacro{\yy}{-#1*\rowh}\pgfmathsetmacro{\xa}{\px{#2}}\pgfmathsetmacro{\xb}{\px{#3}}
+  \pgfmathsetmacro{\xl}{min(\xa,\xb)}\pgfmathsetmacro{\xr}{max(\xa,\xb)}
+  \pgfmathsetmacro{\vl}{#2<#3?"#2":"#3"}\pgfmathsetmacro{\vr}{#2<#3?"#3":"#2"}
+  \node[anchor=base west, inner sep=0pt] at (0,\yy-.1) {#4};
+  \draw[black!30, line width=.6pt] (\xl,\yy)--(\xr,\yy);
+  \path[fill=sufink] (\xa,\yy) circle[radius=.085];
+  \path[fill=accink, draw=black!60, line width=.3pt] (\xb-.075,\yy-.075) rectangle (\xb+.075,\yy+.075);
+  \node[anchor=base east, inner sep=4pt] at (\xl,\yy-.1) {\vl};
+  \node[anchor=base west, inner sep=4pt] at (\xr,\yy-.1) {\vr#5};}
+\newcommand{\steplegend}{%
+  \path[fill=accink, draw=black!60, line width=.3pt] (3.05,.4) rectangle (3.2,.55);
+  \node[anchor=west, inner sep=3pt] at (3.2,.475) {accuracy (\%)};
+  \path[fill=sufink] (5.32,.475) circle[radius=.085];
+  \node[anchor=west, inner sep=3pt] at (5.38,.475) {sufficiency (\%)};}
+\STEPROWS
+\end{tikzpicture}

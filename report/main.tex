@@ -21,24 +21,40 @@
 \usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{pifont}
+\usepackage{xurl}  % cho phép ngắt dòng link Drive ở mọi chỗ
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+% Hai màu cách xa nhau về độ sáng để vẫn phân biệt được khi in đen trắng.
+\definecolor{sufink}{HTML}{1B4F8F}
+\definecolor{accink}{HTML}{F2A65A}
+\definecolor{keepink}{HTML}{1B4F8F}
+\definecolor{keepfill}{HTML}{D9E6F5}
+\definecolor{lostink}{HTML}{A8322A}
+\definecolor{lostfill}{HTML}{FBE6E2}
 
+% Dấu của phép so khám phá, giải thích ở mục 5.
+\newcommand{\expl}{\textsuperscript{\textdagger}}
+% Giá trị p với chữ số cùng font chữ thường: \pv{<}{.0001}
+\newcommand{\pv}[2]{\mbox{$p#1{}$#2}}
 % Dùng cho mọi đoạn tiếng Việt: \vi{Thuốc này điều trị bệnh gì?}
 \newcommand{\vi}[1]{{\fontencoding{T5}\selectfont #1}}
 
-\title{Sufficient In, Insufficient Out: Auditing Multi-Level Summarization\\ on Local Knowledge Graphs for Vietnamese Medical QA}
+\title{Sufficient In, Insufficient Out: Auditing Multi-Level Summarization\\ on Local Knowledge Graphs for Vietnamese Medical Question Answering}
 
-\author{
-  \vi{Nguyễn Đình Tuấn} \\ 24120237 \And
-  \vi{Lê Thanh Phong} \\ 24120409 \And
-  \vi{Nguyễn Lê Hữu Điền} \\ 23120233 \And
-  \vi{Nguyễn Lê Đức Nhật} \\ 24120403 \AND
+% Bốn tên cách đều nhau: \And của mẫu dàn theo tâm nên tên dài lòi ra ngoài lề phải.
+\author{%
+  \begin{tabular}[t]{@{}c@{\hspace{1.4em}}c@{\hspace{1.4em}}c@{\hspace{1.4em}}c@{}}
+  \vi{Nguyễn Đình Tuấn} & \vi{Lê Thanh Phong} & \vi{Nguyễn Lê Hữu Điền} & \vi{Nguyễn Lê Đức Nhật} \\
+  \mdseries 24120237 & \mdseries 24120409 & \mdseries 23120233 & \mdseries 24120403
+  \end{tabular} \AND
   \mdseries University of Science, Vietnam National University Ho Chi Minh City}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-TODO.
+CLAIMS answers biomedical questions from multi-level summaries of a local knowledge graph instead of the retrieved passages, but its evaluation does not ask whether the summaries still contain the evidence. We re-implement it for open-ended Vietnamese medical question answering (QA) and keep an evidence ledger: we split the pipeline into six operations and, after each one, label whether the context is still sufficient and whether the answer is correct. On 600 ViMedAQA questions, summaries lower accuracy from 83.5\% to 61.5\%, while passages truncated to at most the summary length keep 82.2\%. Most of the gap falls on questions whose evidence was lost. The gap recurs with a second large language model (LLM) and on Vietnamese healthcare regulations, and neither a 14B summarizer nor a question-aware prompt closes it. Truncation loses its advantage when the gold passage is not ranked first. When retrieval misses evidence, graph-free fetching of mentioned articles raises accuracy from 24.2\% to 46.7\% on 120 two-article questions.
 \end{abstract}
 
 \input{sections/01_introduction}
@@ -52,5 +68,8 @@ TODO.
 \input{sections/09_resources}
 
 \bibliography{references}
+
+\appendix
+\input{sections/10_appendix}
 
 \end{document}

@@ -1,5 +1,14 @@
 \section{Introduction}
-\label{sec:intro}
+\label{sec:introduction}
 
-% Phụ trách: Điền (Đ5). Khoảng 0,5 trang.
-TODO.
+Does Betmiga 50 mg, a drug for overactive bladder, pass into breast milk? Our corpus says that it is predicted to, and a 7B model reading five retrieved passages agrees. Given a multi-level summary of the same passages, it replies that the documents do not mention the matter (Figure~\ref{fig:pipeline}). A nursing mother loses the warning she asked about, and nothing in the summary signals the loss.
+
+The summary comes from CLAIMS \citep{guan-etal-2026-biomedical}, which splits passages into atomic claims, links them in a local knowledge graph, and summarizes the graph layer by layer. The original evaluation scores summaries for faithfulness (nothing invented), relevancy and source diversity. A summary can satisfy all three and still omit the one sentence the question needs. CLAIMS was also tested only on English multiple-choice questions. We re-implement it for open-ended Vietnamese QA and ask:
+
+\textbf{RQ1.} Do summaries beat the passages they replace, or the same passages cut to their length?
+
+\textbf{RQ2.} How much evidence does each operation lose, and how much of the accuracy gap falls on questions that lost it?
+
+\textbf{RQ3.} When retrieval misses evidence, what helps, and is a graph needed?
+
+We contribute (1)~an \textbf{evidence ledger}, which records context sufficiency and answer accuracy after each operation of a published pipeline; (2)~a breakdown of where the accuracy gap falls and which remedies fail to close it; and (3)~\textbf{Mention-Hop}, a graph-free step that fetches missing passages, with new Vietnamese data: 180 two-article questions and 500 error labels for ViMedAQA.

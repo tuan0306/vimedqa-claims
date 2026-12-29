@@ -81,7 +81,7 @@
 
 > Trên cùng các đoạn truy xuất, thay đoạn thô bằng tóm tắt nhiều tầng của CLAIMS làm tỉ lệ đúng giảm 0,835 → 0,615 (600 câu), còn chỉ **cắt ngắn đoạn thô** xuống không dài hơn bản tóm tắt thì giữ được 0,822. Phần lớn khoảng cách nằm ở các câu bị mất bằng chứng. Thay model viết 7B bằng 14B thu hẹp khoảng cách nhưng không xóa được; cho người viết thấy câu hỏi thì không thu hẹp.
 
-**Tên đề xuất:** *Sufficient In, Insufficient Out: Auditing Multi-Level Summarization on Local Knowledge Graphs for Vietnamese Medical QA*
+**Tên đề xuất:** *Sufficient In, Insufficient Out: Auditing Multi-Level Summarization on Local Knowledge Graphs for Vietnamese Medical Question Answering*
 
 Tên giữ đủ từ khóa của đề tài LM03, và nói **thứ được kiểm toán**, không nói cấu trúc nhiều tầng là thủ phạm.
 
@@ -387,7 +387,7 @@ Chia khoảng 205 / 125 / 90 / 75 / 115 từ cho năm mục con. Mỗi đoạn m
 
 ### 9. Data, Source Code and Notebook (20 từ)
 
-Link Google Drive; license CC BY-NC 4.0 của ViMedAQA.
+Link Google Drive: thư mục `nop_bai` (ID `116gywdXnOfPYkm76nzFL4tSX22LvVcZ9`), không phải thư mục cha `NLP-final`; license CC BY-NC 4.0 của ViMedAQA.
 
 ### Appendix (không chứa nội dung bắt buộc)
 
@@ -546,7 +546,7 @@ Thực nghiệm và chấm tay đã xong: `docs/giai_doan_6/README.md`, 5.2 và 
 - **Model và công cụ:** Qwen2.5 (2412.15115), trang model bản AWQ 7B và 14B; Llama 3.1 và trang model bản AWQ; bge-m3 (2402.03216); bge-reranker-v2-m3; vLLM (2309.06180); BM25; RRF; UPGMA; ROUGE; BLEU; BERTScore; LLM-as-a-judge (2306.05685); McNemar; Holm; Cohen's kappa; trang model Gemini 3.5 Flash-Lite và Claude Opus 5.5.
 - **Nếu còn chỗ:** 2506.05690, 2506.06331 (đánh giá GraphRAG); 2609.37469; F-GraphRAG; MuSiQue (2108.00573).
 
-Không gõ BibTeX từ trí nhớ. References không tính vào 4 trang nên trích đủ.
+Không gõ BibTeX từ trí nhớ. **Chốt lại 29/12 (Tuấn):** chỉ trích thứ nhóm đã dùng và bài liên quan trực tiếp, nên báo cáo còn 33 tài liệu; danh sách trên là danh sách ứng viên. Đã bỏ mục Further Related Work ở Appendix. Thêm scikit-learn (KMeans khi tóm tắt một tầng quá 2.000 token). Mọi mục phải đọc được toàn văn miễn phí: McNemar (1947) và Holm (1979) chỉ có bản trả phí nên thay bằng Dror et al. 2018 (`P18-1128`) và 2017 (`Q17-1033`); link các bài ACM, Springer, Now, Nature trỏ sang bản arXiv, ACL Anthology hoặc bản của tác giả.
 
 ## 9. Đối chiếu yêu cầu giảng viên
 

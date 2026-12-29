@@ -1,5 +1,51 @@
 \section{Results and Analysis}
 \label{sec:results}
 
-% Phụ trách: Tuấn. Phân tích định lượng và định tính.
-TODO.
+\input{sections/tab_main}
+
+\subsection{Raw Passages Beat Summaries (RQ1)}
+\label{sec:rq1}
+
+\textbf{Main result.} On the 600 questions, accuracy is 83.5\% with Passages, 82.2\% with PassagesCut and 61.5\% with CLAIMS (Table~\ref{tab:main}). PassagesCut leads CLAIMS by 20.7 points [16.3, 24.7] (\pv{<}{.0001}) although its context is never longer, so brevity is not the reason. ROUGE-L agrees, and CLAIMS costs about 90 LLM calls per question.
+
+\textbf{Replication.} CLAIMS also trails Passages when Llama runs every step (58.0 vs.\ 86.5) and on ViHERMES (40.6 vs.\ 70.0; both \pv{<}{.0001}).
+
+\textbf{Two remedies fall short.} On the 200 new questions, a 14B writer lifts CLAIMS from 60.5\% to 72.5\% (\pv{=}{.005}), still 15.0 points below PassagesCut [9.0, 21.0]. Showing the writer the question (CLAIMS+Q) changes accuracy on all 600 by only +0.5 points [$-$4.0, 5.0]. The writer then seems to answer the question itself: summaries that contradict the gold answer rise from 4 to 60\expl.
+
+\textbf{Truncation needs good ranking.} When the gold passage sits at rank 2--5, Passages still beats CLAIMS (70.3 vs.\ 62.9, \pv{=}{.014}), but PassagesCut does not (61.0). Truncation then cuts into the evidence: only 71.3\% of its contexts are sufficient\expl. The lead of Passages comes from rank 2 and vanishes at ranks 3--5\expl.
+
+\textbf{Contrast with the original.} In \citet{guan-etal-2026-biomedical}, passages barely help: averaged over eight test sets, accuracy is 51.0\% without context, 52.1\% with passages and 62.8\% with CLAIMS. Here passages lift accuracy from 31.3\% to 81.0\%. Perhaps summaries help only readers that cannot use raw passages, but the setups also differ.
+
+\subsection{Where the Gap Falls (RQ2)}
+\label{sec:gap}
+
+\input{figures/fig2}
+
+\textbf{Mostly on lost evidence.} Passages are sufficient for 95.2\% of the 600 questions, CLAIMS summaries for 67.5\%. Questions that lost their evidence on the way contribute 14.5 of the 22.0-point gap\expl. On test, where humans rechecked every lost case, confirmed losses contribute 11.0 of 19.0 points\expl. Evidence is mostly omitted, not distorted (118 of 129 insufficient summaries on test).
+
+\textbf{Sufficient is not always enough.} Where PassagesCut and CLAIMS are both sufficient, CLAIMS still trails by about 5 points after human correction [0.0, 10.2]\expl{} (Appendix~\ref{app:suff}). Most often the reader picks a similar fact nearby.
+
+\subsection{No Single Step Is to Blame (RQ2)}
+\label{sec:steps}
+
+Figure~\ref{fig:ledger} follows both measures step by step. Accuracy falls at extraction, rewriting and layering\expl. In pre-specified tests of three steps, sufficiency falls at trimming ($-$5.3 points, \pv{=}{.0005}) but not detectably at graph selection (\pv{=}{.19}) or rewriting (\pv{=}{.16}). Trimming leaves accuracy unchanged, so the two do not always move together.
+
+When two-article questions come with both gold passages, trimming costs far more: 40.0 points of sufficiency and 25.0 of accuracy\expl{} (Appendix~\ref{app:two}). One article can use up the length limit.
+
+\subsection{Missing Evidence Must Be Fetched (RQ3)}
+\label{sec:fetch}
+
+With real retrieval, Passages answers only 24.2\% of the 120 two-article questions, as the second article is missing by design. Mention-Hop raises this to 46.7\% (+22.5 points [11.7, 32.5], \pv{=}{.0001}). On test it neither helps nor hurts (23 answers lost, 23 gained). Length alone is not the reason: ten ranked passages, a longer context, reach 30.8\%\expl.
+
+Nor is the graph needed. Scanning raw passages finds the second article in 114 of 120 cases, scanning claims in 112, and matching graph nodes in 46\expl. Fetching pays off, as in \citet{jonah-etal-2026-controlled}.
+
+\subsection{Error Analysis}
+\label{sec:errors}
+
+The 152 wrong CLAIMS test answers trace back to flawed gold data (52), insufficient passages (5), lost evidence (53; Figure~\ref{fig:pipeline}) and generation (42).
+
+\textbf{Good.} Asked about long-term, high-dose coltsfoot use, the reader of Passages reports overdose symptoms from a nearby section. CLAIMS correctly names liver tumors in mice, but so does PassagesCut. Such rescues are rare (38 of 600).
+
+\textbf{Bad.} The source records no overdose symptoms for Ampelop. The summary says so, then adds those of other drugs, and the answer copies them. It is faithful to its context and still wrong.
+
+\textbf{Hard.} A two-article question lists the overdose symptoms of Natrilix SR except the last, respiratory failure, and asks about its chronic form. The summary drops the link between the two, and the reader answers ``drowsiness'' (Appendix~\ref{app:examples}).

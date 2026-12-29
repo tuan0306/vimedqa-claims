@@ -1,0 +1,41 @@
+% Hình 1. Nguồn: câu drug_5630; outputs/{B2,B2cut,A1,LayerCut,Full}_test.jsonl, nhãn cùng tên trong outputs/{judge,sufficiency}/.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!50, line width=.5pt, align=left, inner sep=4pt, anchor=north west, text width=2.75cm, minimum height=1.95cm},
+  head/.style={font=\footnotesize\bfseries, anchor=base west, inner sep=0pt, yshift=4pt},
+  op/.style={font=\footnotesize\itshape, align=center, inner sep=2pt},
+  flow/.style={-{Stealth[length=5pt]}, line width=.8pt, draw=black!70},
+  good/.style={draw=keepink, fill=keepfill, line width=.6pt, align=left, inner sep=4pt, anchor=north west, text width=#1},
+  bad/.style={draw=lostink, fill=lostfill, line width=.6pt, align=left, inner sep=4pt, anchor=north west, text width=#1},
+  gnode/.style={circle, draw=black!55, fill=white, inner sep=0pt, minimum size=5pt}]
+\setlength{\fboxsep}{1.5pt}
+\newcommand{\ev}[1]{\colorbox{keepfill}{\strut#1}}
+\node[anchor=north west, inner sep=0pt, text width=16cm] at (0,0) {\textbf{Question:} \vi{Thuốc Betmiga 50 mg có xuất hiện trong sữa mẹ không?} (\emph{Does Betmiga 50 mg appear in breast milk?})\\[1pt] \textbf{Gold answer:} It is predicted to, since mirabegron is excreted in the milk of rodents.};
+% bốn hộp
+\node[box] (p) at (0,-1.55) {\ev{Predicted to be in}\\[1pt] \ev{breast milk,} since\\[1pt] rodents excrete\\ it in milk. \dots};
+\node[head] at (p.north west) {5 passages};
+\node[box] (c) at (4.323,-1.55) {\ev{It is in breast milk.}\\[1pt] Prescription only.\\[1pt] Do not crush it.\\[1pt] \dots};
+\node[head] at (c.north west) {42 claims};
+\node[box] (g) at (8.646,-1.55) {};
+\node[head] at (g.north west) {Local graph};
+\node[box] (s) at (12.95,-1.55) {It must not be crushed. It is swallowed whole, not chewed or crushed. \dots};
+\node[head] at (s.north west) {CLAIMS summary};
+% đồ thị
+\node[gnode, fill=black!70, minimum size=6.5pt] (hub) at (g.center) {};
+\foreach \a in {156,204,24,-24}{\node[gnode] (n\a) at ($(hub)+(\a:1.15 and .75)$) {}; \draw[black!40] (hub)--(n\a);}
+\node[draw=black, line width=1pt, inner sep=2.5pt] (n20) at ($(g.north)+(0,-.34)$) {root: do not crush};
+\node[fill=keepfill, draw=keepink, line width=.6pt, inner sep=2.5pt] (n3) at ($(g.south)+(0,.34)$) {is in breast milk};
+\draw[line width=1pt] (hub)--(n20);
+\draw[keepink, line width=1pt] (hub)--(n3);
+\node[anchor=west, inner sep=0pt, font=\scriptsize] at ($(hub.east)+(.24,0)$) {Betmiga};
+% mũi tên
+\draw[flow] (p.east)--node[op,above]{extract}(c.west);
+\draw[flow] (c.east)--node[op,above]{trim,\\select,\\order}(g.west);
+\draw[flow, draw=lostink] (g.east)--node[op,above]{rewrite\\by layer}(s.west);
+% kết quả
+\foreach \n/\x in {p/0,c/4.323,g/8.646} \node[good=2.75cm] (v\n) at (\x,-3.62) {Sufficient \ding{51}\\ Correct answer \ding{51}};
+\node[bad=2.75cm] (vs) at (12.95,-3.62) {Insufficient \ding{55}\\ ``Not mentioned'' \ding{55}};
+% nhánh cắt ngắn
+\node[good=11.37cm] (cut) at (4.323,-4.82) {\textbf{PassagesCut:} the same passages, truncated to at most the length of the summary.\\ Sufficient \ding{51}\quad Correct answer \ding{51}};
+\draw[flow] (vp.south) |- node[op,pos=.75,above]{truncate} (cut.west);
+\end{tikzpicture}

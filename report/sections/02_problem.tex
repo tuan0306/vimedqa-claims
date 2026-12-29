@@ -1,5 +1,8 @@
 \section{Problem Description}
 \label{sec:problem}
 
-% Phụ trách: Điền (Đ5). Khoảng 0,5 trang: phát biểu, phạm vi, đầu vào/đầu ra, ví dụ, hình (Đ3).
-TODO.
+\input{figures/fig1}
+
+\textbf{Task.} The input is a Vietnamese medical question $q$ and a closed corpus $D$ of 2,665 articles from the health site youmed.vn. The output is an answer of one to three Vietnamese sentences. Since patients may act on it, a missing warning can matter as much as a wrong fact. LLMs must fit free GPUs (7--14B). Clinical advice, knowledge updates and model training are out of scope.
+
+\textbf{Formulation.} Let $P(q)$ be the five retrieved passages and $T$ a transformation of them; the answer is $\mathrm{LLM}(q,T(P(q)))$. In CLAIMS, $T$ builds a local knowledge graph and summarizes it level by level. Each comparison fixes $P$ and varies $T$; only Section~\ref{sec:fetch} changes $P$. The baselines are \textbf{\mbox{NoContext}}, which sees only $q$, and \textbf{Passages}, which reads $P(q)$ unchanged. A context is \emph{sufficient} if it states the main point of the gold answer (at least half the items for a list), attaches it to the entity asked about, and says nothing about that entity that contradicts it. Figure~\ref{fig:pipeline} gives an example.

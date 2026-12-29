@@ -1,4 +1,5 @@
 % Phụ trách: Điền (Đ1, Đ2). Lấy BibTeX từ nguồn chính thức (ACL Anthology, CrossRef/DOI, arXiv, Proceedings/Model Card gốc), không tự gõ tay.
+% Trường url/doi trỏ tới bản đọc được toàn văn miễn phí (kiểm 29/12); DOI của nhà xuất bản, nếu bỏ khỏi mục, ghi ở dòng Source.
 % Mọi link nguồn kiểm chứng và ghi chú license ViMedAQA (Đ1) được đính kèm trong mô tả Pull Request d1-d2-references.
 
 % ==============================================================================
@@ -46,29 +47,6 @@
     ISBN = "979-8-89176-097-4"
 }
 
-% ViHealthQA (KSEM 2022, Springer LNCS) — Source: SpringerLink Citation API & CrossRef DOI 10.1007/978-3-031-10986-7_30
-@inproceedings{nguyen-etal-2022-spbertqa,
-    title = "{SPBERTQA}: A Two-Stage Question Answering System Based on Sentence Transformers for Medical Texts",
-    author = "Nguyen, Nhung Thi-Hong  and
-      Ha, Phuong Phan-Dieu  and
-      Nguyen, Luan Thanh  and
-      Van Nguyen, Kiet  and
-      Nguyen, Ngan Luu-Thuy",
-    editor = "Memmi, Gerard  and
-      Yang, Baijian  and
-      Kong, Linghe  and
-      Zhang, Tianwei  and
-      Qiu, Meikang",
-    booktitle = "Knowledge Science, Engineering and Management",
-    year = "2022",
-    publisher = "Springer International Publishing",
-    address = "Cham",
-    pages = "371--382",
-    url = "https://doi.org/10.1007/978-3-031-10986-7_30",
-    doi = "10.1007/978-3-031-10986-7_30",
-    isbn = "978-3-031-10986-7"
-}
-
 % ==============================================================================
 % 2. Models & Serving Infrastructure
 % ==============================================================================
@@ -106,27 +84,6 @@
     pages = "2318--2335"
 }
 
-% BGE-Reranker-v2 companion paper (cited on BAAI/bge-reranker-v2-m3 HF model card; arXiv:2312.15503 published at ACL 2024) — Source: https://aclanthology.org/2024.acl-long.191.bib
-@inproceedings{li-etal-2024-llama2vec,
-    title = "{L}lama2{V}ec: Unsupervised Adaptation of Large Language Models for Dense Retrieval",
-    author = "Liu, Zheng  and
-      Li, Chaofan  and
-      Xiao, Shitao  and
-      Shao, Yingxia  and
-      Lian, Defu",
-    editor = "Ku, Lun-Wei  and
-      Martins, Andre  and
-      Srikumar, Vivek",
-    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
-    month = aug,
-    year = "2024",
-    address = "Bangkok, Thailand",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2024.acl-long.191/",
-    doi = "10.18653/v1/2024.acl-long.191",
-    pages = "3490--3500"
-}
-
 % vLLM (SOSP 2023) — Source: CrossRef ACM DOI 10.1145/3600006.3613165
 @inproceedings{kwon-etal-2023-vllm,
     series = "SOSP '23",
@@ -137,8 +94,7 @@
     year = "2023",
     month = oct,
     pages = "611--626",
-    url = "https://doi.org/10.1145/3600006.3613165",
-    doi = "10.1145/3600006.3613165"
+    url = {https://arxiv.org/abs/2309.06180},
 }
 
 % ==============================================================================
@@ -156,8 +112,7 @@
     year = "2009",
     publisher = "Now Publishers",
     issn = "1554-0677",
-    url = "https://doi.org/10.1561/1500000019",
-    doi = "10.1561/1500000019"
+    url = {https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf},
 }
 
 % RRF (SIGIR 2009) — Source: CrossRef ACM DOI 10.1145/1571941.1572114
@@ -170,28 +125,7 @@
     year = "2009",
     month = jul,
     pages = "758--759",
-    url = "https://doi.org/10.1145/1571941.1572114",
-    doi = "10.1145/1571941.1572114"
-}
-
-% HyDE (ACL 2023) — Source: https://aclanthology.org/2023.acl-long.99.bib
-@inproceedings{gao-etal-2023-precise,
-    title = "Precise Zero-Shot Dense Retrieval without Relevance Labels",
-    author = "Gao, Luyu  and
-      Ma, Xueguang  and
-      Lin, Jimmy  and
-      Callan, Jamie",
-    editor = "Rogers, Anna  and
-      Boyd-Graber, Jordan  and
-      Okazaki, Naoaki",
-    booktitle = "Proceedings of the 61st Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
-    month = jul,
-    year = "2023",
-    address = "Toronto, Canada",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2023.acl-long.99/",
-    doi = "10.18653/v1/2023.acl-long.99",
-    pages = "1762--1777"
+    url = {https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf},
 }
 
 % ROUGE (ACL 2004 Workshop) — Source: https://aclanthology.org/W04-1013.bib
@@ -213,41 +147,12 @@
     author = "Zhang, Tianyi and Kishore, Varsha and Wu, Felix and Weinberger, Kilian Q. and Artzi, Yoav",
     booktitle = "International Conference on Learning Representations",
     year = "2020",
-    url = "https://openreview.net/forum?id=SkeHuCVFDr"
-}
-
-% Cohen's kappa (1960) — Source: CrossRef SAGE DOI 10.1177/001316446002000104
-@article{cohen-1960-kappa,
-    title = "A Coefficient of Agreement for Nominal Scales",
-    author = "Cohen, Jacob",
-    journal = "Educational and Psychological Measurement",
-    volume = "20",
-    number = "1",
-    pages = "37--46",
-    year = "1960",
-    month = apr,
-    publisher = "SAGE Publications",
-    issn = "1552-3888",
-    url = "https://doi.org/10.1177/001316446002000104",
-    doi = "10.1177/001316446002000104"
+    url = {https://arxiv.org/abs/1904.09675}
 }
 
 % ==============================================================================
 % 4. Related Work (RAG, Hierarchical Summarization, Graph RAG, Propositions)
 % ==============================================================================
-
-% RAG (NeurIPS 2020) — Source: https://proceedings.neurips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Bibtex.bib
-@inproceedings{lewis-etal-2020-rag,
-    author = "Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe",
-    booktitle = "Advances in Neural Information Processing Systems",
-    editor = "H. Larochelle and M. Ranzato and R. Hadsell and M.F. Balcan and H. Lin",
-    pages = "9459--9474",
-    publisher = "Curran Associates, Inc.",
-    title = "Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks",
-    url = "https://proceedings.neurips.cc/paper_files/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf",
-    volume = "33",
-    year = "2020"
-}
 
 % RAPTOR (ICLR 2024) — Source: https://proceedings.iclr.cc/paper_files/paper/2024/file/8a2acd174940dbca361a6398a4f9df91-Bibtex-Conference.bib
 @inproceedings{sarthi-etal-2024-raptor,
@@ -273,116 +178,261 @@
     url = "https://arxiv.org/abs/2404.16130"
 }
 
-% MedGraphRAG (ACL 2025 Long Papers) — Source: https://aclanthology.org/2025.acl-long.1381.bib
-@inproceedings{wu-etal-2025-medical,
-    title = "Medical Graph {RAG}: Evidence-based Medical Large Language Model via Graph Retrieval-Augmented Generation",
-    author = "Wu, Junde  and
-      Zhu, Jiayuan  and
-      Qi, Yunli  and
-      Chen, Jingkun  and
-      Xu, Min  and
-      Menolascina, Filippo  and
-      Jin, Yueming  and
-      Grau, Vicente",
-    editor = "Che, Wanxiang  and
-      Nabende, Joyce  and
-      Shutova, Ekaterina  and
-      Pilehvar, Mohammad Taher",
-    booktitle = "Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+% ==============================================================================
+% 5. Bổ sung 29/12 cho báo cáo cuối. Bài arXiv: lấy từ https://arxiv.org/bibtex/<id>, chỉ đổi khóa, bọc ngoặc giữ chữ hoa
+% ==============================================================================
+
+% Source: https://arxiv.org/bibtex/2605.30790
+@misc{ross-etal-2026-representations,
+      title={On the impact of retrieved content representations in {RAG} Pipelines}, 
+      author={Jonathan J Ross and Bevan Koopman and Anton van der Vegt and Guido Zuccon},
+      year={2026},
+      eprint={2605.30790},
+      archivePrefix={arXiv},
+      primaryClass={cs.IR},
+      url={https://arxiv.org/abs/2605.30790}, 
+}
+
+% Source: https://arxiv.org/bibtex/2610.26827
+@misc{man-etal-2026-keepbench,
+      title={{KEEP-Bench}: Evaluating Evidence Preservation in Context Compression}, 
+      author={Ziqing Man and Di Wu and Jia-Chen Gu and Junyi Zhang and Kai-Wei Chang and Nanyun Peng},
+      year={2026},
+      eprint={2610.26827},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2610.26827}, 
+}
+
+% Source: https://arxiv.org/bibtex/2606.21807
+@misc{panthi-abdelfattah-2026-compression,
+      title={Compression Is Not Evaluation-Neutral: Fixed {RAG} Compression Can Distort Reader Comparisons}, 
+      author={Sugam Panthi and Rabab Abdelfattah},
+      year={2026},
+      eprint={2606.21807},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2606.21807}, 
+}
+
+% Source: https://arxiv.org/bibtex/2612.12984
+@misc{wang-2026-biolab,
+      title={{Biolab} at {TREC} 2026 {RAG} Track: Evidence Preparation and Generator Choice After Retrieval}, 
+      author={Yun Wang},
+      year={2026},
+      eprint={2612.12984},
+      archivePrefix={arXiv},
+      primaryClass={cs.IR},
+      url={https://arxiv.org/abs/2612.12984}, 
+}
+
+% Source: https://arxiv.org/bibtex/2607.16604
+@misc{jonah-etal-2026-controlled,
+      title={Controlled Evaluation of Graph and Multimodal Augmentation in {RAG} for Document Question Answering}, 
+      author={Sokipriala Jonah and Opeoluwa Akinseloyin and Michael Ajao-Olarinoye and Abiola Babatunde},
+      year={2026},
+      eprint={2607.16604},
+      archivePrefix={arXiv},
+      primaryClass={eess.IV},
+      url={https://arxiv.org/abs/2607.16604}, 
+}
+
+% Source: https://arxiv.org/bibtex/2407.21783
+@misc{grattafiori-etal-2024-llama3,
+      title={The {Llama} 3 Herd of Models}, 
+      author={Aaron Grattafiori and Abhimanyu Dubey and Abhinav Jauhri and Abhinav Pandey and Abhishek Kadian and Ahmad Al-Dahle and Aiesha Letman and Akhil Mathur and Alan Schelten and Alex Vaughan and Amy Yang and Angela Fan and Anirudh Goyal and Anthony Hartshorn and Aobo Yang and Archi Mitra and Archie Sravankumar and Artem Korenev and Arthur Hinsvark and Arun Rao and Aston Zhang and Aurelien Rodriguez and Austen Gregerson and Ava Spataru and Baptiste Roziere and Bethany Biron and Binh Tang and Bobbie Chern and Charlotte Caucheteux and Chaya Nayak and Chloe Bi and Chris Marra and Chris McConnell and Christian Keller and Christophe Touret and Chunyang Wu and Corinne Wong and Cristian Canton Ferrer and Cyrus Nikolaidis and Damien Allonsius and Daniel Song and Danielle Pintz and Danny Livshits and Danny Wyatt and David Esiobu and Dhruv Choudhary and Dhruv Mahajan and Diego Garcia-Olano and Diego Perino and Dieuwke Hupkes and Egor Lakomkin and Ehab AlBadawy and Elina Lobanova and Emily Dinan and Eric Michael Smith and Filip Radenovic and Francisco Guzmán and Frank Zhang and Gabriel Synnaeve and Gabrielle Lee and Georgia Lewis Anderson and Govind Thattai and Graeme Nail and Gregoire Mialon and Guan Pang and Guillem Cucurell and Hailey Nguyen and Hannah Korevaar and Hu Xu and Hugo Touvron and Iliyan Zarov and Imanol Arrieta Ibarra and Isabel Kloumann and Ishan Misra and Ivan Evtimov and Jack Zhang and Jade Copet and Jaewon Lee and Jan Geffert and Jana Vranes and Jason Park and Jay Mahadeokar and Jeet Shah and Jelmer van der Linde and Jennifer Billock and Jenny Hong and Jenya Lee and Jeremy Fu and Jianfeng Chi and Jianyu Huang and Jiawen Liu and Jie Wang and Jiecao Yu and Joanna Bitton and Joe Spisak and Jongsoo Park and Joseph Rocca and Joshua Johnstun and Joshua Saxe and Junteng Jia and Kalyan Vasuden Alwala and Karthik Prasad and Kartikeya Upasani and Kate Plawiak and Ke Li and Kenneth Heafield and Kevin Stone and Khalid El-Arini and Krithika Iyer and Kshitiz Malik and Kuenley Chiu and Kunal Bhalla and Kushal Lakhotia and Lauren Rantala-Yeary and Laurens van der Maaten and Lawrence Chen and Liang Tan and Liz Jenkins and Louis Martin and Lovish Madaan and Lubo Malo and Lukas Blecher and Lukas Landzaat and Luke de Oliveira and Madeline Muzzi and Mahesh Pasupuleti and Mannat Singh and Manohar Paluri and Marcin Kardas and Maria Tsimpoukelli and Mathew Oldham and Mathieu Rita and Maya Pavlova and Melanie Kambadur and Mike Lewis and Min Si and Mitesh Kumar Singh and Mona Hassan and Naman Goyal and Narjes Torabi and Nikolay Bashlykov and Nikolay Bogoychev and Niladri Chatterji and Ning Zhang and Olivier Duchenne and Onur Çelebi and Patrick Alrassy and Pengchuan Zhang and Pengwei Li and Petar Vasic and Peter Weng and Prajjwal Bhargava and Pratik Dubal and Praveen Krishnan and Punit Singh Koura and Puxin Xu and Qing He and Qingxiao Dong and Ragavan Srinivasan and Raj Ganapathy and Ramon Calderer and Ricardo Silveira Cabral and Robert Stojnic and Roberta Raileanu and Rohan Maheswari and Rohit Girdhar and Rohit Patel and Romain Sauvestre and Ronnie Polidoro and Roshan Sumbaly and Ross Taylor and Ruan Silva and Rui Hou and Rui Wang and Saghar Hosseini and Sahana Chennabasappa and Sanjay Singh and Sean Bell and Seohyun Sonia Kim and Sergey Edunov and Shaoliang Nie and Sharan Narang and Sharath Raparthy and Sheng Shen and Shengye Wan and Shruti Bhosale and Shun Zhang and Simon Vandenhende and Soumya Batra and Spencer Whitman and Sten Sootla and Stephane Collot and Suchin Gururangan and Sydney Borodinsky and Tamar Herman and Tara Fowler and Tarek Sheasha and Thomas Georgiou and Thomas Scialom and Tobias Speckbacher and Todor Mihaylov and Tong Xiao and Ujjwal Karn and Vedanuj Goswami and Vibhor Gupta and Vignesh Ramanathan and Viktor Kerkez and Vincent Gonguet and Virginie Do and Vish Vogeti and Vítor Albiero and Vladan Petrovic and Weiwei Chu and Wenhan Xiong and Wenyin Fu and Whitney Meers and Xavier Martinet and Xiaodong Wang and Xiaofang Wang and Xiaoqing Ellen Tan and Xide Xia and Xinfeng Xie and Xuchao Jia and Xuewei Wang and Yaelle Goldschlag and Yashesh Gaur and Yasmine Babaei and Yi Wen and Yiwen Song and Yuchen Zhang and Yue Li and Yuning Mao and Zacharie Delpierre Coudert and Zheng Yan and Zhengxing Chen and Zoe Papakipos and Aaditya Singh and Aayushi Srivastava and Abha Jain and Adam Kelsey and Adam Shajnfeld and Adithya Gangidi and Adolfo Victoria and Ahuva Goldstand and Ajay Menon and Ajay Sharma and Alex Boesenberg and Alexei Baevski and Allie Feinstein and Amanda Kallet and Amit Sangani and Amos Teo and Anam Yunus and Andrei Lupu and Andres Alvarado and Andrew Caples and Andrew Gu and Andrew Ho and Andrew Poulton and Andrew Ryan and Ankit Ramchandani and Annie Dong and Annie Franco and Anuj Goyal and Aparajita Saraf and Arkabandhu Chowdhury and Ashley Gabriel and Ashwin Bharambe and Assaf Eisenman and Azadeh Yazdan and Beau James and Ben Maurer and Benjamin Leonhardi and Bernie Huang and Beth Loyd and Beto De Paola and Bhargavi Paranjape and Bing Liu and Bo Wu and Boyu Ni and Braden Hancock and Bram Wasti and Brandon Spence and Brani Stojkovic and Brian Gamido and Britt Montalvo and Carl Parker and Carly Burton and Catalina Mejia and Ce Liu and Changhan Wang and Changkyu Kim and Chao Zhou and Chester Hu and Ching-Hsiang Chu and Chris Cai and Chris Tindal and Christoph Feichtenhofer and Cynthia Gao and Damon Civin and Dana Beaty and Daniel Kreymer and Daniel Li and David Adkins and David Xu and Davide Testuggine and Delia David and Devi Parikh and Diana Liskovich and Didem Foss and Dingkang Wang and Duc Le and Dustin Holland and Edward Dowling and Eissa Jamil and Elaine Montgomery and Eleonora Presani and Emily Hahn and Emily Wood and Eric-Tuan Le and Erik Brinkman and Esteban Arcaute and Evan Dunbar and Evan Smothers and Fei Sun and Felix Kreuk and Feng Tian and Filippos Kokkinos and Firat Ozgenel and Francesco Caggioni and Frank Kanayet and Frank Seide and Gabriela Medina Florez and Gabriella Schwarz and Gada Badeer and Georgia Swee and Gil Halpern and Grant Herman and Grigory Sizov and Guangyi and Zhang and Guna Lakshminarayanan and Hakan Inan and Hamid Shojanazeri and Han Zou and Hannah Wang and Hanwen Zha and Haroun Habeeb and Harrison Rudolph and Helen Suk and Henry Aspegren and Hunter Goldman and Hongyuan Zhan and Ibrahim Damlaj and Igor Molybog and Igor Tufanov and Ilias Leontiadis and Irina-Elena Veliche and Itai Gat and Jake Weissman and James Geboski and James Kohli and Janice Lam and Japhet Asher and Jean-Baptiste Gaya and Jeff Marcus and Jeff Tang and Jennifer Chan and Jenny Zhen and Jeremy Reizenstein and Jeremy Teboul and Jessica Zhong and Jian Jin and Jingyi Yang and Joe Cummings and Jon Carvill and Jon Shepard and Jonathan McPhie and Jonathan Torres and Josh Ginsburg and Junjie Wang and Kai Wu and Kam Hou U and Karan Saxena and Kartikay Khandelwal and Katayoun Zand and Kathy Matosich and Kaushik Veeraraghavan and Kelly Michelena and Keqian Li and Kiran Jagadeesh and Kun Huang and Kunal Chawla and Kyle Huang and Lailin Chen and Lakshya Garg and Lavender A and Leandro Silva and Lee Bell and Lei Zhang and Liangpeng Guo and Licheng Yu and Liron Moshkovich and Luca Wehrstedt and Madian Khabsa and Manav Avalani and Manish Bhatt and Martynas Mankus and Matan Hasson and Matthew Lennie and Matthias Reso and Maxim Groshev and Maxim Naumov and Maya Lathi and Meghan Keneally and Miao Liu and Michael L. Seltzer and Michal Valko and Michelle Restrepo and Mihir Patel and Mik Vyatskov and Mikayel Samvelyan and Mike Clark and Mike Macey and Mike Wang and Miquel Jubert Hermoso and Mo Metanat and Mohammad Rastegari and Munish Bansal and Nandhini Santhanam and Natascha Parks and Natasha White and Navyata Bawa and Nayan Singhal and Nick Egebo and Nicolas Usunier and Nikhil Mehta and Nikolay Pavlovich Laptev and Ning Dong and Norman Cheng and Oleg Chernoguz and Olivia Hart and Omkar Salpekar and Ozlem Kalinli and Parkin Kent and Parth Parekh and Paul Saab and Pavan Balaji and Pedro Rittner and Philip Bontrager and Pierre Roux and Piotr Dollar and Polina Zvyagina and Prashant Ratanchandani and Pritish Yuvraj and Qian Liang and Rachad Alao and Rachel Rodriguez and Rafi Ayub and Raghotham Murthy and Raghu Nayani and Rahul Mitra and Rangaprabhu Parthasarathy and Raymond Li and Rebekkah Hogan and Robin Battey and Rocky Wang and Russ Howes and Ruty Rinott and Sachin Mehta and Sachin Siby and Sai Jayesh Bondu and Samyak Datta and Sara Chugh and Sara Hunt and Sargun Dhillon and Sasha Sidorov and Satadru Pan and Saurabh Mahajan and Saurabh Verma and Seiji Yamamoto and Sharadh Ramaswamy and Shaun Lindsay and Shaun Lindsay and Sheng Feng and Shenghao Lin and Shengxin Cindy Zha and Shishir Patil and Shiva Shankar and Shuqiang Zhang and Shuqiang Zhang and Sinong Wang and Sneha Agarwal and Soji Sajuyigbe and Soumith Chintala and Stephanie Max and Stephen Chen and Steve Kehoe and Steve Satterfield and Sudarshan Govindaprasad and Sumit Gupta and Summer Deng and Sungmin Cho and Sunny Virk and Suraj Subramanian and Sy Choudhury and Sydney Goldman and Tal Remez and Tamar Glaser and Tamara Best and Thilo Koehler and Thomas Robinson and Tianhe Li and Tianjun Zhang and Tim Matthews and Timothy Chou and Tzook Shaked and Varun Vontimitta and Victoria Ajayi and Victoria Montanez and Vijai Mohan and Vinay Satish Kumar and Vishal Mangla and Vlad Ionescu and Vlad Poenaru and Vlad Tiberiu Mihailescu and Vladimir Ivanov and Wei Li and Wenchen Wang and Wenwen Jiang and Wes Bouaziz and Will Constable and Xiaocheng Tang and Xiaojian Wu and Xiaolan Wang and Xilun Wu and Xinbo Gao and Yaniv Kleinman and Yanjun Chen and Ye Hu and Ye Jia and Ye Qi and Yenda Li and Yilin Zhang and Ying Zhang and Yossi Adi and Youngjin Nam and Yu and Wang and Yu Zhao and Yuchen Hao and Yundi Qian and Yunlu Li and Yuzi He and Zach Rait and Zachary DeVito and Zef Rosnbrick and Zhaoduo Wen and Zhenyu Yang and Zhiwei Zhao and Zhiyu Ma},
+      year={2024},
+      eprint={2407.21783},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2407.21783}, 
+}
+
+% Source: https://arxiv.org/bibtex/2306.00978
+@misc{lin-etal-2023-awq,
+      title={{AWQ}: Activation-aware Weight Quantization for {LLM} Compression and Acceleration}, 
+      author={Ji Lin and Jiaming Tang and Haotian Tang and Shang Yang and Wei-Ming Chen and Wei-Chen Wang and Guangxuan Xiao and Xingyu Dang and Chuang Gan and Song Han},
+      year={2023},
+      eprint={2306.00978},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2306.00978}, 
+}
+
+% Source: https://proceedings.iclr.cc (Bibtex-Conference.bib của bài)
+@inproceedings{joren-etal-2025-sufficient,
+ author = {Joren, Hailey and Zhang, Jianyi and Ferng, Chun-Sung and Juan, Da-Cheng and Taly, Ankur and Rashtchian, Cyrus},
+ booktitle = {International Conference on Learning Representations},
+ editor = {Y. Yue and A. Garg and N. Peng and F. Sha and R. Yu},
+ pages = {20310--20334},
+ title = {Sufficient Context: A New Lens on Retrieval Augmented Generation Systems},
+ url = {https://proceedings.iclr.cc/paper_files/paper/2025/file/33dffa2e3d2ab74a783d1a8c292f66d9-Paper-Conference.pdf},
+ volume = {2025},
+ year = {2025}
+}
+
+% Source: https://proceedings.neurips.cc (Bibtex-Datasets_and_Benchmarks.bib của bài)
+@inproceedings{zheng-etal-2023-judging,
+ author = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric and Zhang, Hao and Gonzalez, Joseph and Stoica, Ion},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine},
+ pages = {46595--46623},
+ publisher = {Curran Associates, Inc.},
+ title = {Judging {LLM}-as-a-Judge with {MT}-Bench and Chatbot Arena},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2023/file/91f18a1287b398d378ef22505bf41832-Paper-Datasets_and_Benchmarks.pdf},
+ volume = {36},
+ year = {2023}
+}
+
+% Source: CrossRef DOI 10.1007/978-981-92-0071-9_22 (arXiv 2602.07361)
+@inproceedings{nguyen-etal-2026-vihermes,
+    title = "{ViHERMES}: A Graph-Grounded Multihop Question Answering Benchmark and System for {V}ietnamese Healthcare Regulations",
+    author = "Nguyen, Long S. T. and Bui, Quan M. and Ngo, Tin T. and Vo, Quynh T. N. and Le, Dung N. H. and Quan, Tho T.",
+    booktitle = "Intelligent Information and Database Systems",
+    publisher = "Springer Nature Singapore",
+    year = "2026",
+    pages = "321--336",
+    url = {https://arxiv.org/abs/2602.07361},
+}
+
+@misc{huggingquants-2024-llama31,
+    title = "{Meta-Llama-3.1-8B-Instruct-AWQ-INT4}",
+    author = "{Hugging Quants}",
+    year = "2024",
+    howpublished = "Model card, Hugging Face, Llama 3.1 license",
+    url = "https://huggingface.co/hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4"
+}
+@misc{baai-2024-reranker,
+    title = "{bge-reranker-v2-m3}",
+    author = "{BAAI}",
+    year = "2024",
+    howpublished = "Model card, Hugging Face, Apache 2.0",
+    url = "https://huggingface.co/BAAI/bge-reranker-v2-m3"
+}
+% Source: trang model chính thức, tra 29/12/2026
+@misc{google-2026-flashlite,
+    title = "{Gemini 3.5 Flash-Lite}",
+    author = "{Google}",
+    year = "2026",
+    howpublished = "Gemini API model page",
+    url = "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite"
+}
+@misc{anthropic-2026-opus55,
+    title = "{Claude Opus 5.5}",
+    author = "{Anthropic}",
+    year = "2026",
+    howpublished = "Claude model page",
+    url = "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+}
+
+% Source: https://aclanthology.org/P02-1040.bib
+@inproceedings{papineni-etal-2002-bleu,
+    title = "{B}leu: a Method for Automatic Evaluation of Machine Translation",
+    author = "Papineni, Kishore  and
+      Roukos, Salim  and
+      Ward, Todd  and
+      Zhu, Wei-Jing",
+    editor = "Isabelle, Pierre  and
+      Charniak, Eugene  and
+      Lin, Dekang",
+    booktitle = "Proceedings of the 40th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics",
     month = jul,
+    year = "2002",
+    address = "Philadelphia, Pennsylvania, USA",
+    publisher = "Association for Computational Linguistics",
+    url = {https://aclanthology.org/P02-1040/},
+    pages = "311--318"
+}
+
+% Source: https://aclanthology.org/2025.emnlp-main.1656.bib
+@inproceedings{laitenberger-etal-2025-stronger,
+    title = "Stronger Baselines for Retrieval-Augmented Generation with Long-Context Language Models",
+    author = "Laitenberger, Alex  and
+      Manning, Christopher D  and
+      Liu, Nelson F.",
+    editor = "Christodoulopoulos, Christos  and
+      Chakraborty, Tanmoy  and
+      Rose, Carolyn  and
+      Peng, Violet",
+    booktitle = "Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing",
+    month = nov,
     year = "2025",
-    address = "Vienna, Austria",
+    address = "Suzhou, China",
     publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2025.acl-long.1381/",
-    doi = "10.18653/v1/2025.acl-long.1381",
-    pages = "28443--28467",
-    ISBN = "979-8-89176-251-0"
+    url = "https://aclanthology.org/2025.emnlp-main.1656/",
+    doi = "10.18653/v1/2025.emnlp-main.1656",
+    pages = "32559--32569",
+    ISBN = "979-8-89176-332-6"
 }
 
-% KGP (AAAI 2024) — Source: CrossRef AAAI DOI 10.1609/aaai.v38i17.29889
-@article{wang-etal-2024-kgp,
-    title = "Knowledge Graph Prompting for Multi-Document Question Answering",
-    author = "Wang, Yu and Lipka, Nedim and Rossi, Ryan A. and Siu, Alexa and Zhang, Ruiyi and Derr, Tyler",
-    journal = "Proceedings of the {AAAI} Conference on Artificial Intelligence",
-    volume = "38",
-    number = "17",
-    pages = "19206--19214",
-    year = "2024",
-    month = mar,
-    publisher = "Association for the Advancement of Artificial Intelligence (AAAI)",
-    issn = "2159-5399",
-    url = "https://doi.org/10.1609/aaai.v38i17.29889",
-    doi = "10.1609/aaai.v38i17.29889"
-}
-
-% SiReRAG (ICLR 2025) — Source: https://proceedings.iclr.cc/paper_files/paper/2025/file/f9668d223e713943634dce9c66e8f2c1-Bibtex-Conference.bib
-@inproceedings{zhang-etal-2025-sirerag,
-    author = "Zhang, Nan and Choubey, Prafulla Kumar and Fabbri, Alexander and Bernadett-Shapiro, Gabriel and Zhang, Rui and Mitra, Prasenjit and Xiong, Caiming and Wu, Chien-Sheng",
-    booktitle = "International Conference on Learning Representations",
-    editor = "Y. Yue and A. Garg and N. Peng and F. Sha and R. Yu",
-    pages = "100413--100432",
-    title = "{SiReRAG}: Indexing Similar and Related Information for Multihop Reasoning",
-    url = "https://proceedings.iclr.cc/paper_files/paper/2025/file/f9668d223e713943634dce9c66e8f2c1-Paper-Conference.pdf",
-    volume = "2025",
-    year = "2025"
-}
-
-% MedRAG (Findings of ACL 2024) — Source: https://aclanthology.org/2024.findings-acl.372.bib
-@inproceedings{xiong-etal-2024-benchmarking,
-    title = "Benchmarking Retrieval-Augmented Generation for Medicine",
-    author = "Xiong, Guangzhi  and
-      Jin, Qiao  and
-      Lu, Zhiyong  and
-      Zhang, Aidong",
-    editor = "Ku, Lun-Wei  and
-      Martins, Andre  and
-      Srikumar, Vivek",
-    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2024",
-    month = aug,
-    year = "2024",
-    address = "Bangkok, Thailand",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2024.findings-acl.372/",
-    doi = "10.18653/v1/2024.findings-acl.372",
-    pages = "6233--6251"
-}
-
-% Propositions / Dense X Retrieval (EMNLP 2024) — Source: https://aclanthology.org/2024.emnlp-main.845.bib
-@inproceedings{chen-etal-2024-dense,
-    title = "Dense {X} Retrieval: What Retrieval Granularity Should We Use?",
-    author = "Chen, Tong  and
-      Wang, Hongwei  and
-      Chen, Sihao  and
-      Yu, Wenhao  and
-      Ma, Kaixin  and
-      Zhao, Xinran  and
-      Zhang, Hongming  and
-      Yu, Dong",
-    editor = "Al-Onaizan, Yaser  and
-      Bansal, Mohit  and
-      Chen, Yun-Nung",
-    booktitle = "Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing",
+% Thư viện (Phụ lục D). Nguồn: aclanthology.org/D19-1410.bib, arxiv.org/bibtex/2407.03618, doi.org/10.1038/s41592-019-0686-2 (CrossRef)
+@inproceedings{reimers-gurevych-2019-sentence,
+    title = "Sentence-{BERT}: Sentence Embeddings using {S}iamese {BERT}-Networks",
+    author = "Reimers, Nils  and
+      Gurevych, Iryna",
+    editor = "Inui, Kentaro  and
+      Jiang, Jing  and
+      Ng, Vincent  and
+      Wan, Xiaojun",
+    booktitle = "Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing ({EMNLP}-{IJCNLP})",
     month = nov,
-    year = "2024",
-    address = "Miami, Florida, USA",
+    year = "2019",
+    address = "Hong Kong, China",
     publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2024.emnlp-main.845/",
-    doi = "10.18653/v1/2024.emnlp-main.845",
-    pages = "15159--15177"
+    url = {https://aclanthology.org/D19-1410/},
+    pages = "3982--3992"
 }
 
-@inproceedings{sarmah-etal-2024-hybridrag,
-    title = "{H}ybrid{RAG}: Integrating Knowledge Graphs and Vector Retrieval Augmented Generation for Efficient Information Extraction",
-    author = "Sarmah, Bhaskarjit  and
-      Mehta, Dhagash  and
-      Hall, Benika  and
-      Rao, Rohan  and
-      Patel, Sunil  and
-      Pasquali, Stefano",
-    booktitle = "Proceedings of the 5th ACM International Conference on AI in Finance (ICAIF 2024)",
-    month = nov,
-    year = "2024",
-    address = "Brooklyn, NY, USA",
-    publisher = "ACM",
-    pages = "608--616"
+@misc{lu-2024-bm25s,
+      title={{BM25S}: Orders of magnitude faster lexical search via eager sparse scoring}, 
+      author={L{\`u}, Xing Han},
+      year={2024},
+      eprint={2407.03618},
+      archivePrefix={arXiv},
+      primaryClass={cs.IR},
+      url={https://arxiv.org/abs/2407.03618}, 
+}
+
+@article{virtanen-etal-2020-scipy, title={{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {Python}}, volume={17}, ISSN={1548-7105}, url={https://arxiv.org/abs/1907.10121}, number={3}, journal={Nature Methods}, publisher={Springer Science and Business Media LLC}, author={Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and van der Walt, Stéfan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C J and Polat, İlhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Antônio H. and Pedregosa, Fabian and van Mulbregt, Paul and Vijaykumar, Aditya and Bardelli, Alessandro Pietro and Rothberg, Alex and Hilboll, Andreas and Kloeckner, Andreas and Scopatz, Anthony and Lee, Antony and Rokem, Ariel and Woods, C. Nathan and Fulton, Chad and Masson, Charles and Häggström, Christian and Fitzgerald, Clark and Nicholson, David A. and Hagen, David R. and Pasechnik, Dmitrii V. and Olivetti, Emanuele and Martin, Eric and Wieser, Eric and Silva, Fabrice and Lenders, Felix and Wilhelm, Florian and Young, G. and Price, Gavin A. and Ingold, Gert-Ludwig and Allen, Gregory E. and Lee, Gregory R. and Audren, Hervé and Probst, Irvin and Dietrich, Jörg P. and Silterra, Jacob and Webber, James T and Slavič, Janko and Nothman, Joel and Buchner, Johannes and Kulick, Johannes and Schönberger, Johannes L. and de Miranda Cardoso, José Vinícius and Reimer, Joscha and Harrington, Joseph and Rodríguez, Juan Luis Cano and Nunez-Iglesias, Juan and Kuczynski, Justin and Tritz, Kevin and Thoma, Martin and Newville, Matthew and Kümmerer, Matthias and Bolingbroke, Maximilian and Tartre, Michael and Pak, Mikhail and Smith, Nathaniel J. and Nowaczyk, Nikolai and Shebanov, Nikolay and Pavlyk, Oleksandr and Brodtkorb, Per A. and Lee, Perry and McGibbon, Robert T. and Feldbauer, Roman and Lewis, Sam and Tygier, Sam and Sievert, Scott and Vigna, Sebastiano and Peterson, Stefan and More, Surhud and Pudlik, Tadeusz and Oshima, Takuya and Pingel, Thomas J. and Robitaille, Thomas P. and Spura, Thomas and Jones, Thouis R. and Cera, Tim and Leslie, Tim and Zito, Tiziano and Krauss, Tom and Upadhyay, Utkarsh and Halchenko, Yaroslav O. and Vázquez-Baeza, Yoshiki}, year={2020}, month=Feb, pages={261–272} }
+
+% Source: https://www.jmlr.org/papers/v12/pedregosa11a.bib
+@article{pedregosa-etal-2011-sklearn,
+  author  = {Fabian Pedregosa and Ga{\"e}l Varoquaux and Alexandre Gramfort and Vincent Michel and Bertrand Thirion and Olivier Grisel and Mathieu Blondel and Peter Prettenhofer and Ron Weiss and Vincent Dubourg and Jake Vanderplas and Alexandre Passos and David Cournapeau and Matthieu Brucher and Matthieu Perrot and {\'E}douard Duchesnay},
+  title   = {Scikit-learn: Machine Learning in {Python}},
+  journal = {Journal of Machine Learning Research},
+  year    = {2011},
+  volume  = {12},
+  number  = {85},
+  pages   = {2825--2830},
+  url     = {http://jmlr.org/papers/v12/pedregosa11a.html}
+}
+
+% Kiểm định McNemar. Source: https://aclanthology.org/P18-1128.bib
+@inproceedings{dror-etal-2018-hitchhikers,
+    title = "The Hitchhiker{'}s Guide to Testing Statistical Significance in Natural Language Processing",
+    author = "Dror, Rotem  and
+      Baumer, Gili  and
+      Shlomov, Segev  and
+      Reichart, Roi",
+    booktitle = "Proceedings of the 56th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2018",
+    address = "Melbourne, Australia",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/P18-1128/",
+    pages = "1383--1392"
+}
+
+% Thủ tục Holm. Source: https://aclanthology.org/Q17-1033.bib
+@article{dror-etal-2017-replicability,
+    title = "Replicability Analysis for Natural Language Processing: Testing Significance with Multiple Datasets",
+    author = "Dror, Rotem  and
+      Baumer, Gili  and
+      Bogomolov, Marina  and
+      Reichart, Roi",
+    journal = "Transactions of the Association for Computational Linguistics",
+    volume = "5",
+    year = "2017",
+    url = "https://aclanthology.org/Q17-1033/",
+    pages = "471--486"
 }
