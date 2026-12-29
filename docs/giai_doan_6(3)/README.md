@@ -231,3 +231,20 @@ P(đủ): CLAIMS 0,744, PassagesCut 0,713 (75/61, p 0,26). Phần hơn của đo
 | Không còn kém Passages có ý nghĩa | Dừng viết báo cáo, sửa kết luận chính trước |
 
 Nhãn mỗi câu gồm cả nhiễu của judge (chấm lại cùng câu trả lời: 45/600 nhãn đổi), nên số câu đổi nhãn là cận trên của dao động do pipeline.
+
+### 12.1 Kết quả (29/12): trúng hàng 1, số chính thức giữ nguyên
+
+`python -m scripts.analyze_rerun`, bản in `outputs/phan_tich/analyze_rerun_2912.txt`; đã tính lại bằng code riêng, khớp.
+
+| Test 400 | Lượt chính thức | Chạy lại | Chênh, mất/được, p |
+|---|---|---|---|
+| CLAIMS, ĐÚNG | 0,620 | 0,625 | +0,5 điểm [−4,3; +5,0], 47/49, 0,92 |
+| CLAIMS, P(đủ) | 0,678 | 0,660 | −1,8 điểm [−6,0; +2,5], 41/34, 0,49 |
+| Passages (0,810) − CLAIMS | 19,0 điểm | 18,5 điểm [13,5; 23,5] | 25/99, p < 0,0001 |
+| PassagesCut (0,803) − CLAIMS | 18,25 điểm | 17,75 điểm [12,7; 22,8] | 27/98, p < 0,0001 |
+| Ngữ cảnh đủ bị mất | 113/379 | 118/379 | chiếm 12,75 trong 18,5 điểm ở lượt chạy lại |
+
+- Tập sạch (316 câu): 0,687 → 0,671; Passages 0,889.
+- Trung bình ổn định, từng câu thì không: 10/400 bản tóm tắt và 45/400 câu trả lời trùng từng chữ; 96 câu đổi nhãn đúng, tất cả ở câu có câu trả lời khác chữ.
+- **Hệ quả cho ví dụ:** mọi ca định tính của test phải sai (hoặc đúng) cùng kiểu ở cả hai lượt. `drug_5630`, `medicine_5992`, `drug_2648` đạt; bỏ `drug_8906`, `drug_9595`, `medicine_3101`.
+- **Câu cho Appendix:** *"A full rerun of CLAIMS on the 400 test questions in reversed order gives 62.5% (vs. 62.0%), so the gap to passages does not depend on one run, although individual summaries vary."*

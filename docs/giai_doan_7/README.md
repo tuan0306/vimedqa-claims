@@ -183,7 +183,7 @@ Bản 5 đọc lại bài gốc từ đầu tới hết phụ lục, đọc kĩ 
 | Gong et al., 2026 (2611.25151) | Dùng cây tóm tắt để chọn nút, rồi đưa **văn bản gốc** của nút cho model đọc | Cùng khuyến nghị như trên |
 | Zarrinkia et al., 2026 (2603.14045) | Graph-RAG: 73–84% lỗi của model 8B xảy ra dù đáp án có trong ngữ cảnh | Ngữ cảnh của họ có cả đoạn thô. Khi tóm tắt **thay** đoạn thô, phần lớn khoảng cách nằm ở bằng chứng bị mất. Điểm đối thoại tốt |
 | Panthi & Abdelfattah, 2026 (2606.21807) | Nén vừa cứu vừa làm hỏng câu trả lời, tùy model đọc (HotpotQA: cứu 19,1% mọi cặp, hỏng 35,7% cặp vốn đúng); trung bình có thể **tăng** | Phải nêu là kết quả ngược chiều. Ở nhóm: hỏng 104/326 = 31,9%, cứu 26/400 = 6,5% |
-| Caruzzo et al., 2026 (2607.09349) | *Deceptive grounding*: gán bằng chứng của thuốc Y cho thuốc X mà vẫn qua phép kiểm faithfulness | `medicine_3101`: tóm tắt làm mất bằng chứng của X, còn lại của Y, model gán nhầm. Một ví dụ, không phải tỉ lệ |
+| Caruzzo et al., 2026 (2607.09349) | *Deceptive grounding*: gán bằng chứng của thuốc Y cho thuốc X mà vẫn qua phép kiểm faithfulness | `drug_2648`: tóm tắt gán triệu chứng quá liều của Ameflu cho Ampelop. Một ví dụ, không phải tỉ lệ |
 | Nourbakhsh et al., BioNLP 2026 (2606.04127) | RAG y sinh hơn không truy xuất thường chỉ 1–2 điểm | Cùng chiều với hàng HyDE của CLAIMS; khác dữ liệu của nhóm (1.3, ý 5) |
 | RAG vs. GraphRAG (2502.11371) | RAG hơn ở câu một bước, GraphRAG hơn ở câu multi-hop | Multi-hop của nhóm ngược chiều, nhưng khác câu hỏi: họ so cách **truy xuất**, nhóm giữ nguyên đoạn và so cách **biến đổi**. Họ cũng nhận xét tóm tắt cộng đồng làm rơi chi tiết |
 
@@ -256,6 +256,7 @@ Mục này dùng mã nội bộ của cấu hình (bảng ở 1.6). Số ở gi�
 | L37 | Có câu hỏi thì giữ thêm bằng chứng, nhưng model viết hay tự trả lời sai | P(đủ) 0,675 → 0,722 (74/102, p 0,04). Ngữ cảnh thiếu 178 → 105, ngữ cảnh **nói ngược** đáp án 4 → 60 trong 600 câu (tóm tắt phẳng 5 → 37) | Mô tả, theo bộ chấm tự động, chưa có người kiểm | như trên; đếm `loai` ở `outputs/sufficiency/` |
 | L39 | Có câu tóm tắt cứu được | CLAIMS đúng mà Passages không đúng: 38/600 câu; ở 31 câu trong đó cả hai ngữ cảnh đều đủ. `medicine_5992`: đoạn thô có câu "nguy cơ gây độc, phát triển khối u gan ở chuột" mà model trả lời triệu chứng quá liều; CLAIMS và PassagesCut đúng, FlatSum sai | Mô tả | `outputs/judge/`, `outputs/sufficiency/` |
 | L40 | Phân rã trên test, cùng một bản Passages với Bảng 1 | Khoảng cách 19,0 điểm (0,810 → 0,620): câu máy nói mất 11,75; câu người xác nhận (85) **11,0** (58%). Với bản Passages chính thức là 12,5 và 11,25 trong 19,5 (L4) | Khám phá | tính lại từ `outputs/judge/B2-gd6_test`, `Full-gd6_test`, phiếu người chấm |
+| L41 | Kết quả chính lặp lại khi chạy lại trọn pipeline | Test 400, thứ tự câu đảo ngược, cache trống: CLAIMS 0,620 → 0,625 (47/49, p 0,92); P(đủ) 0,678 → 0,660 (41/34, p 0,49). Vẫn kém Passages 18,5 điểm [13,5; 23,5] (25/99) và PassagesCut 17,75 điểm (27/98), cả hai p < 0,0001. Từng câu thì dao động: chỉ 10/400 bản tóm tắt trùng từng chữ, 96 câu đổi nhãn đúng | Mô tả, quy tắc đọc viết trước | `analyze_rerun_2912`, `docs/giai_doan_6(3)/README.md` mục 12 |
 | L38 | **Khi đoạn đúng ở hạng 2–5: đoạn đủ vẫn hơn CLAIMS, đoạn cắt thì không** | 464 câu mới, 464 bài. R1: CLAIMS 0,629 → Passages 0,703, **+7,3** [+2,4; +12,7], 59/93, p Holm 0,014. R2: CLAIMS → PassagesCut 0,610, −1,9 [−6,9; +3,0], 77/68, p Holm 0,51. R3: Passages → PassagesCut −9,3 [−13,1; −5,4], 69/26, p Holm < 0,0001. Mô tả: hạng 2 (299 câu) R1 +11,4; hạng 3–5 (165 câu) R1 0,0 (29/29), R2 −9,1 (34/19) | Đặt trước (R1–R3) | như trên, khối R |
 
 **Bản B2 nào:** trên test, B2 chính thức là 0,815, bản sinh lại cùng lượt với cấu hình GĐ6 là 0,810. Mọi số "600 câu" và mọi phép so với B2cut dùng bản sinh lại; L1 dùng bản chính thức; **Bảng 1 dùng bản sinh lại (từ bản 9)**. A1, A2 trên test là bản cũ. Phép so với Mention-Hop dùng bản sinh cùng lượt với nó: 0,818 trên test, 0,242 trên câu hai bài.
@@ -368,10 +369,9 @@ Chia khoảng 205 / 125 / 90 / 75 / 115 từ cho năm mục con. Mỗi đoạn m
 
 **6.4 Missing evidence must be fetched (RQ3).** Truy xuất thật. Mention-Hop 0,242 → 0,467 (120 câu hai bài, p Holm 0,0001), không đổi trên test (23 mất, 23 được). Không chỉ nhờ thêm chữ: mười đoạn xếp hạng thường, dài hơn, chỉ đạt 0,308 (L34 †). Không cần đồ thị: quét tên trong đoạn thô tìm ra bài ẩn ngang quét claim (114 so với 112 trên 120), khớp tên nút đồ thị chỉ 46. Cùng chiều với Jonah et al.: trích, không nhận là phát hiện mới.
 
-**6.5 Error analysis.** 152 câu CLAIMS không đúng trên test: lỗi dữ liệu 53, truy xuất 5, tóm tắt làm mất 53, sinh câu trả lời 41. Bốn ca, mỗi ca một, hai câu:
+**6.5 Error analysis.** 152 câu CLAIMS không đúng trên test: lỗi dữ liệu 53, truy xuất 5, tóm tắt làm mất 53, sinh câu trả lời 41. Ba ca, mỗi ca một, hai câu (ca mất bằng chứng đã có ở Hình 1):
 - **CLAIMS làm tốt (ca mới ở bản 9):** `medicine_5992`, khoản đông hoa dùng lâu, nồng độ cao. Passages trả lời triệu chứng quá liều; CLAIMS trả lời đúng nguy cơ u gan ở chuột. PassagesCut cũng đúng, nên không cần viết lại. Nền: CLAIMS đúng mà Passages sai ở 38/600 câu (L39).
-- **Tự mâu thuẫn, nguy hiểm:** `drug_9595`. Nguồn cho dùng Dentanalgi khi cho con bú; lời khuyên không dùng thuộc về Dexlacyl. Tóm tắt vừa viết "có thể được sử dụng", vừa viết "không được khuyến nghị", và câu trả lời lặp lại cả hai.
-- **Gán nhầm thực thể:** `medicine_3101`. Hỏi vỏ rễ cải trời, tóm tắt chỉ còn vỏ rễ núc nác, model trả lời thành phần của núc nác.
+- **Gán nhầm thực thể, tự mâu thuẫn:** `drug_2648`. Nguồn ghi "chưa ghi nhận triệu chứng quá liều Ampelop"; đoạn kế bên liệt kê triệu chứng quá liều của Ameflu. Tóm tắt giữ câu đúng, rồi viết ngay sau đó các triệu chứng của Ameflu như của Ampelop, và câu trả lời lặp lại. (Thay `drug_9595` và `medicine_3101` ngày 29/12: hai ca cũ không lặp lại đúng kiểu lỗi khi chạy lại; ca này sai cùng kiểu ở cả hai lượt, L41.)
 - **Ca khó, mất câu nối:** `mhf_127`. Quá liều Natrilix SR → suy hô hấp. Tóm tắt giữ "buồn ngủ là triệu chứng của suy hô hấp mạn tính" nhưng mất câu nối với quá liều.
 - **Mention-Hop thất bại** (`disease_15617`, đoạn thêm làm lệch trọng tâm): Appendix.
 
@@ -461,7 +461,7 @@ Chú thích phải ghi: ví dụ được **chọn**, trong 4 câu sạch có c�
 | CLAIMS+Top1 | 0,477 | 0,798 | – | – |
 | Mention-Hop | 0,496 | 0,818 | – | – |
 
-**Chú thích phải có:** NoRerank là 5 đoạn chưa xếp lại; CLAIMS+Top1 là bản tóm tắt kèm đoạn hạng 1; "–" là không chạy trên 200 câu mới, hoặc không chấm sufficiency; PassagesCut-Q cắt theo độ dài bản tóm tắt có câu hỏi; Passages dao động 0,810–0,818 trên test giữa các lượt chạy lại.
+**Chú thích phải có:** NoRerank là 5 đoạn chưa xếp lại; CLAIMS+Top1 là bản tóm tắt kèm đoạn hạng 1; "–" là không chạy trên 200 câu mới, hoặc không chấm sufficiency; PassagesCut-Q cắt theo độ dài bản tóm tắt có câu hỏi; Passages dao động 0,810–0,818 và CLAIMS 0,620–0,625 trên test giữa các lượt chạy lại.
 
 **Các cột chuyển xuống Appendix B** (tỉ lệ ĐÚNG)
 
@@ -568,7 +568,7 @@ Nguồn: `docs/LM-code_requirements.md`, phần I và III. Mọi yêu cầu bắ
 | Độ đo tự động phổ biến | ROUGE-L trong Bảng 1 và nhắc ở 6.1; BLEU-4, BERTScore ở Appendix |
 | LLM-as-a-judge, chấm tay: tiêu chí và quy trình | Mục 5: tiêu chí ĐÚNG, định nghĩa đủ, tên model, có người chấm đối chiếu theo cùng tiêu chí, không thấy nhãn máy |
 | Phân tích định lượng, ablation | 6.1–6.4, Bảng 1, Hình 2 |
-| Phân tích định tính: làm tốt, sai, ca khó, error analysis | 6.5 (ca CLAIMS làm tốt, hai ca sai, một ca khó) và Hình 1 |
+| Phân tích định tính: làm tốt, sai, ca khó, error analysis | 6.5 (ca CLAIMS làm tốt, một ca gán nhầm, một ca khó) và Hình 1 (ca mất bằng chứng) |
 | Thảo luận nguyên nhân | Mỗi đoạn mục 6 có một câu nguyên nhân |
 | Hạn chế | Mục 7, bốn ý |
 | Hướng phát triển xuất phát từ kết quả | Mục 7, mỗi ý trỏ một kết quả |
