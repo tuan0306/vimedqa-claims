@@ -90,6 +90,8 @@ On all 180 questions with real retrieval, accuracy is 12.8\% without context, 23
 
 \textbf{Graph.} Entity names are embedded with bge-m3; names that are mostly digits are not merged, as in the original. When the summaries fed into one layer exceed 2,000 tokens, they are first grouped by k-means in scikit-learn \citep{pedregosa-etal-2011-sklearn} and summarized by group, also as in the original. This happens on 10 of 600 questions with Qwen2.5-7B and 125 of 200 with Llama.
 
+\textbf{Smaller changes to CLAIMS.} The original embeds with bge-large-en-v1.5, reranks with bge-reranker-v2-gemma, and adds a generated answer to the query; we use bge-m3, bge-reranker-v2-m3 and the question alone. Our claim extraction also sees the article title. Our summary prompts ask for brevity: 2--4 sentences for a trial summary and one concise paragraph for a layer summary. We merge near-identical claims (cosine above 0.95) across passages, not only within a document. We form one k-means cluster per 1,500 tokens, a number the original leaves open. If triple extraction keeps failing (12 of 23,336 test claims), we attach the claim to the main entity of its article; the original uses SciSpaCy, an English tool.
+
 \textbf{Length limits.} For the 600 questions, the limit of a \emph{Cut} context is the shorter of FlatSum and CLAIMS, and that of PassagesCut-Q the shorter of FlatSum+Q and CLAIMS+Q. In all other settings (the 464 questions, ViHERMES, gold pairs, Llama and the 14B writer), it is the length of CLAIMS.
 
 \textbf{Mention-Hop.} It considers at most ten articles and ignores entities named in the question.
