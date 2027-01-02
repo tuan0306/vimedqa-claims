@@ -1,5 +1,5 @@
 % Phụ trách: Điền (Đ1, Đ2). Lấy BibTeX từ nguồn chính thức (ACL Anthology, CrossRef/DOI, arXiv, Proceedings/Model Card gốc), không tự gõ tay.
-% Trường url/doi trỏ tới bản đọc được toàn văn miễn phí (kiểm 29/12); DOI của nhà xuất bản, nếu bỏ khỏi mục, ghi ở dòng Source.
+% Trường url/doi trỏ tới bản đọc được toàn văn miễn phí (kiểm 29/12/2026, kiểm lại 02/01/2027); DOI của nhà xuất bản, nếu bỏ khỏi mục, ghi ở dòng Source.
 % Mọi link nguồn kiểm chứng và ghi chú license ViMedAQA (Đ1) được đính kèm trong mô tả Pull Request d1-d2-references.
 
 % ==============================================================================
@@ -436,3 +436,114 @@
     url = "https://aclanthology.org/Q17-1033/",
     pages = "471--486"
 }
+
+% Model của BERTScore. Source: https://aclanthology.org/2020.acl-main.747.bib
+@inproceedings{conneau-etal-2020-unsupervised,
+    title = "Unsupervised Cross-lingual Representation Learning at Scale",
+    author = "Conneau, Alexis  and
+      Khandelwal, Kartikay  and
+      Goyal, Naman  and
+      Chaudhary, Vishrav  and
+      Wenzek, Guillaume  and
+      Guzm{\'a}n, Francisco  and
+      Grave, Edouard  and
+      Ott, Myle  and
+      Zettlemoyer, Luke  and
+      Stoyanov, Veselin",
+    editor = "Jurafsky, Dan  and
+      Chai, Joyce  and
+      Schluter, Natalie  and
+      Tetreault, Joel",
+    booktitle = "Proceedings of the 58th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics",
+    month = jul,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.acl-main.747/",
+    pages = "8440--8451"
+}
+
+% Thư viện (Phụ lục D). Source: aclanthology.org/2020.emnlp-demos.6.bib, aclanthology.org/2021.emnlp-demo.21.bib, doi.org/10.1038/s41586-020-2649-2 (CrossRef; toàn văn miễn phí ở arXiv 2006.10256)
+@inproceedings{wolf-etal-2020-transformers,
+    title = "Transformers: State-of-the-Art Natural Language Processing",
+    author = "Wolf, Thomas  and
+      Debut, Lysandre  and
+      Sanh, Victor  and
+      Chaumond, Julien  and
+      Delangue, Clement  and
+      Moi, Anthony  and
+      Cistac, Pierric  and
+      Rault, Tim  and
+      Louf, Remi  and
+      Funtowicz, Morgan  and
+      Davison, Joe  and
+      Shleifer, Sam  and
+      von Platen, Patrick  and
+      Ma, Clara  and
+      Jernite, Yacine  and
+      Plu, Julien  and
+      Xu, Canwen  and
+      Le Scao, Teven  and
+      Gugger, Sylvain  and
+      Drame, Mariama  and
+      Lhoest, Quentin  and
+      Rush, Alexander",
+    editor = "Liu, Qun  and
+      Schlangen, David",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = oct,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-demos.6/",
+    doi = "10.18653/v1/2020.emnlp-demos.6",
+    pages = "38--45"
+}
+
+@inproceedings{lhoest-etal-2021-datasets,
+    title = "Datasets: A Community Library for Natural Language Processing",
+    author = "Lhoest, Quentin  and
+      Villanova del Moral, Albert  and
+      Jernite, Yacine  and
+      Thakur, Abhishek  and
+      von Platen, Patrick  and
+      Patil, Suraj  and
+      Chaumond, Julien  and
+      Drame, Mariama  and
+      Plu, Julien  and
+      Tunstall, Lewis  and
+      Davison, Joe  and
+      {\v{S}}a{\v{s}}ko, Mario  and
+      Chhablani, Gunjan  and
+      Malik, Bhavitvya  and
+      Brandeis, Simon  and
+      Le Scao, Teven  and
+      Sanh, Victor  and
+      Xu, Canwen  and
+      Patry, Nicolas  and
+      McMillan-Major, Angelina  and
+      Schmid, Philipp  and
+      Gugger, Sylvain  and
+      Delangue, Cl{\'e}ment  and
+      Matussi{\`e}re, Th{\'e}o  and
+      Debut, Lysandre  and
+      Bekman, Stas  and
+      Cistac, Pierric  and
+      Goehringer, Thibault  and
+      Mustar, Victor  and
+      Lagunas, Fran{\c{c}}ois  and
+      Rush, Alexander  and
+      Wolf, Thomas",
+    editor = "Adel, Heike  and
+      Shi, Shuming",
+    booktitle = "Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = nov,
+    year = "2021",
+    address = "Online and Punta Cana, Dominican Republic",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2021.emnlp-demo.21/",
+    doi = "10.18653/v1/2021.emnlp-demo.21",
+    pages = "175--184"
+}
+
+@article{harris-etal-2020-numpy, title={Array programming with {NumPy}}, volume={585}, ISSN={1476-4687}, url={https://arxiv.org/abs/2006.10256}, number={7825}, journal={Nature}, publisher={Springer Science and Business Media LLC}, author={Harris, Charles R. and Millman, K. Jarrod and van der Walt, Stéfan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del Río, Jaime Fernández and Wiebe, Mark and Peterson, Pearu and Gérard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.}, year={2020}, month=sep, pages={357--362} }

@@ -50,11 +50,14 @@
   \end{tabular} \AND
   \mdseries University of Science, Vietnam National University Ho Chi Minh City}
 
+% Không ngắt tên cấu hình và tên riêng giữa dòng.
+\hyphenation{PassagesCut ClaimsCut GraphCut LayerCut FlatSum NoContext NoRerank GoldContext RAPTOR Ameflu}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-CLAIMS answers biomedical questions from multi-level summaries of a local knowledge graph instead of the retrieved passages, but its evaluation does not ask whether the summaries still contain the evidence. We re-implement it for open-ended Vietnamese medical question answering (QA) and keep an evidence ledger: we split the pipeline into six operations and, after each one, label whether the context is still sufficient and whether the answer is correct. On 600 ViMedAQA questions, summaries lower accuracy from 83.5\% to 61.5\%, while passages truncated to at most the summary length keep 82.2\%. Most of the gap falls on questions whose evidence was lost. The gap recurs with a second large language model (LLM) and on Vietnamese healthcare regulations, and neither a 14B summarizer nor a question-aware prompt closes it. Truncation loses its advantage when the gold passage is not ranked first. When retrieval misses evidence, graph-free fetching of mentioned articles raises accuracy from 24.2\% to 46.7\% on 120 two-article questions.
+CLAIMS answers biomedical questions from multi-level summaries of a local knowledge graph instead of the retrieved passages, but its evaluation does not ask whether the summaries still contain the evidence. We re-implement it for open-ended Vietnamese medical question answering (QA) and keep an evidence ledger: we split the pipeline into six operations and, after each one, label whether the context is still sufficient and whether the answer is correct. On 600 ViMedAQA questions, replacing passages with summaries lowers accuracy from 83.5\% to 61.5\%, while passages truncated to at most the summary length keep 82.2\%. Most of the gap falls on questions whose evidence was lost. The gap recurs with a second large language model (LLM) and on Vietnamese healthcare regulations, and neither a 14B model nor a question-aware prompt closes it. Truncation loses its advantage when the answer passage is not ranked first. When retrieval misses evidence, graph-free fetching of mentioned articles raises accuracy from 24.2\% to 46.7\% on 120 two-article questions.
 \end{abstract}
 
 \input{sections/01_introduction}

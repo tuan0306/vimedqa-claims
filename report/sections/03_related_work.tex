@@ -1,8 +1,8 @@
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Summaries and graphs.} Like CLAIMS, RAPTOR \citep{sarthi-etal-2024-raptor} and GraphRAG \citep{edge-etal-2024-graphrag} give the reader generated summaries. At matched token budgets, original passages match or beat RAPTOR \citep{laitenberger-etal-2025-stronger}. That comparison is end to end; we ask which operation loses what.
+\textbf{Summaries and graphs.} RAPTOR \citep{sarthi-etal-2024-raptor} and GraphRAG \citep{edge-etal-2024-graphrag} also use generated summaries. At equal token budgets, original passages match or beat RAPTOR \citep{laitenberger-etal-2025-stronger}.
 
 \textbf{What transformations lose.} Closest to our work, \citet{ross-etal-2026-representations} apply one transformation at a time and find that answer retention largely determines accuracy. Compressors under 10B parameters keep all evidence in under 30\% of KEEP-Bench cases \citep{man-etal-2026-keepbench}. Two results point the other way: compression can rescue answers \citep{panthi-abdelfattah-2026-compression}, and claims can beat documents for long answers \citep{wang-2026-biolab}.
 
-\textbf{Context or reader?} \citet{joren-etal-2025-sufficient} separate insufficient contexts from reader errors; we tie their notion of sufficiency to the gold answer. \citet{jonah-etal-2026-controlled} find that a graph helps by retrieving missing evidence, not by restating what is there. We follow both evidence and accuracy through every operation of a multi-step pipeline.
+\textbf{Context or reader?} \citet{joren-etal-2025-sufficient} separate insufficient contexts from errors of the \emph{reader}, the model that answers; we tie their notion of sufficiency to the gold answer. \citet{jonah-etal-2026-controlled} find that a graph helps by retrieving missing evidence, not by restating what is there. We follow evidence and accuracy through each step of one pipeline.

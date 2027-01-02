@@ -1,12 +1,12 @@
 \section{Method}
 \label{sec:method}
 
-\textbf{CLAIMS, re-implemented.} An LLM extracts claims from each passage in two passes and turns each into one subject--predicate--object triple. Entities are nodes, with similar ones merged (average linkage, threshold 0.8), and claims are edges, so claims that share an entity are neighbors. A reranker keeps ten claims and reorders them by trial summaries of their neighborhoods. Claims next to a higher-ranked \emph{root} stay in the graph as neighbors; the others become roots. The LLM then summarizes layer by layer, farthest from the root first, without seeing the question, as in the original; CLAIMS+Q adds it.
+\textbf{CLAIMS, re-implemented.} An LLM extracts claims from each passage and turns each into one subject--predicate--object triple. Entities are nodes, with similar names merged (average linkage, threshold 0.8); claims are edges, and claims that share an entity are neighbors. A reranker keeps the ten claims closest to the question and reorders them by scoring a trial summary of each with its neighbors. In that order, a claim becomes a \emph{root} unless it neighbors an earlier root. Around each root, the LLM summarizes the graph layer by layer, farthest claims first, without seeing the question, as in the original; CLAIMS+Q adds it. The final summaries form the context.
 
-\textbf{Differences from the original.} The code link in the paper was unreachable, so we rebuilt the pipeline, with Vietnamese prompts, open-ended questions, one corpus instead of four, and Qwen2.5-7B, which supports Vietnamese, instead of Mistral-7B. We skip query rewriting, as article-level Recall@10 is already 98.2\%.
+\textbf{Differences from the original.} The code link in the paper was unreachable, so we rebuilt the pipeline with Vietnamese prompts, open-ended questions, one corpus instead of four, and Qwen2.5-7B, which supports Vietnamese, instead of Mistral-7B. We skip query rewriting, as article-level Recall@10 is already 98.2\%.
 
 \textbf{Six operations.} Intermediate contexts lead from Passages to CLAIMS one change at a time. \emph{Extract} yields Claims. \emph{Trim} keeps the top-ranked claims up to the summary length (ClaimsCut). \emph{Select by graph} admits only claims connected to a root (GraphCut), and \emph{order by layer} sorts them by distance from it (LayerCut). \emph{Rewrite} summarizes around each root in one pass (FlatSum), and \emph{summarize by layer} gives CLAIMS.
 
-\textbf{Truncation control.} \emph{Cut} contexts only select and reorder existing text and are no longer than the summaries of the same question. \textbf{PassagesCut}, the main control, truncates the ranked passages.
+\textbf{Truncation control.} \emph{Cut} contexts only select and reorder passages or claims, never exceeding the summaries in length. \textbf{PassagesCut}, the main control, truncates the ranked passages.
 
-\textbf{Mention-Hop.} For every question, we scan the claims for entities with an article in $D$ and append the three best-reranked passages of these articles.
+\textbf{Mention-Hop.} We always scan the claims for entities with an article in $D$ and add the three best-reranked passages of these articles to $P(q)$.

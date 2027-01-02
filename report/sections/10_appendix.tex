@@ -3,15 +3,15 @@
 
 \input{sections/tab_full}
 
-Table~\ref{tab:full} lists every configuration. It adds BLEU-4 \citep{papineni-etal-2002-bleu} and BERTScore with xlm-roberta-large \citep{zhang-etal-2020-bertscore}. Some contexts do not appear in Table~\ref{tab:main}. NoRerank skips the reranker. CLAIMS+Top1 adds the top passage to the summary; it only matches PassagesCut\expl. Passages-10 gives the reader ten ranked passages. GoldContext gives it the source context annotated in ViMedAQA. FlatSum+Q is FlatSum with the question in the prompt, and PassagesCut-Q is Passages cut to the length of the question-aware summaries. CLAIMS-QRoot ranks root candidates by their relevance to the question.
+Table~\ref{tab:full} lists every configuration. It adds \mbox{BLEU-4} \citep{papineni-etal-2002-bleu} and BERTScore \citep{zhang-etal-2020-bertscore} with XLM-R large \citep{conneau-etal-2020-unsupervised}. Some contexts are defined only here. NoRerank skips the reranker. CLAIMS+Top1 adds the top passage to the summary; it only matches PassagesCut\expl. Passages-10 gives the reader ten ranked passages. GoldContext gives it the source context annotated in ViMedAQA. FlatSum+Q is FlatSum with the question in the prompt, and PassagesCut-Q is Passages cut to the length of the question-aware summaries. CLAIMS-QRoot ranks root candidates by question relevance.
 
 \textbf{Clean questions.} On the 316 clean test questions, PassagesCut leads CLAIMS by 19.0 points, against 18.3 on all 400. Sufficiency falls at every step, as on the full set. Rewriting loses more of it on clean questions ($-$7.6 points, uncorrected $p=.002$), so its null result in Section~\ref{sec:steps} is not evidence of no loss.
 
-\textbf{Stability.} We reran CLAIMS on the 400 test questions from an empty cache and in reversed order. Accuracy was 62.5\%, against 62.0\% in the main run, and remained 18.5 points below Passages [13.5, 23.5]. Individual summaries do vary, since greedy decoding in vLLM can still change with the order and batching of requests: only 10 of 400 were identical word for word. The three CLAIMS examples from the test set (Betmiga, coltsfoot, Ampelop) come out the same in both runs.
+\textbf{Stability.} We reran CLAIMS on the 400 test questions from an empty cache and in reversed order. Accuracy was 62.5\%, against 62.0\% in the main run, and remained 18.5 points below Passages [13.5, 23.5]. Individual summaries do vary, since greedy decoding in vLLM can still change with the order and batching of requests: only 10 of 400 were identical word for word. The three test examples discussed in the paper hold in both runs: the Betmiga summary and answer are identical word for word, the coltsfoot answer is correct again, and the Ampelop answer again lists overdose symptoms of other drugs.
 
-\textbf{Question-aware prompt.} CLAIMS+Q differs from CLAIMS by $-$4.3 points on the 400 test questions and by +10.0 on the 200 new ones. The signs disagree, so we draw no conclusion from either subset and report the pooled result, as pre-specified. PassagesCut-Q leads CLAIMS+Q by 16.7 points on all 600 (\pv{<}{.0001}) and on both subsets (+18.8 and +12.5). With the question in the prompt, flat summaries beat layered ones (69.3 vs.\ 62.0)\expl.
+\textbf{Question-aware prompt.} CLAIMS+Q differs from CLAIMS by $-$4.3 points on the 400 test questions and by +10.0 on the 200 new ones. The signs disagree, so we draw no conclusion from either subset and report the pooled result, as pre-specified. PassagesCut-Q leads CLAIMS+Q by 16.7 points on all 600 (\pv{<}{.0001}) and on both subsets (+18.8 and +12.5). With this prompt, flat summaries beat layered ones (69.3 vs.\ 62.0)\expl.
 
-\textbf{Rank of the gold passage.} Table~\ref{tab:rank} splits the 464 questions of Section~\ref{sec:rq1} by the rank of their gold passage.
+\textbf{Rank of the gold passage.} Table~\ref{tab:rank} splits the 464 questions of Section~\ref{sec:rq1} by this rank.
 
 \begin{table}[h]
 \centering
@@ -36,7 +36,7 @@ CLAIMS & 62.9 & 62.5 & 63.6 \\
 \section{Sufficiency Analysis}
 \label{app:suff}
 
-\textbf{Breakdown.} Table~\ref{tab:breakdown} splits the gap between Passages and CLAIMS by how sufficiency changes. Contributions add up to the total because each question belongs to exactly one row. The split is arithmetic and does not identify causes.
+\textbf{Breakdown.} Table~\ref{tab:breakdown} splits the gap between Passages and CLAIMS by whether the context is sufficient before (Passages) and after (CLAIMS) the pipeline. Contributions add up to the total because each question belongs to exactly one row. The split is arithmetic and does not identify causes.
 
 \begin{table}[h]
 \centering
@@ -58,13 +58,15 @@ Total & 600 & $-$22.0 & 120 & $-$35.0 \\
 \label{tab:breakdown}
 \end{table}
 
+\textbf{Error causes.} Section~\ref{sec:errors} assigns each wrong answer to the first cause that applies: an error found in our manual data review, insufficient Passages, an insufficient CLAIMS summary, and otherwise generation.
+
 \textbf{Both contexts sufficient.} PassagesCut and CLAIMS are both labeled sufficient on 375 questions, where machine labels give 91.5\% against 78.4\% accuracy, a gap of 13.1 points. Humans then rechecked a random sample of the questions that only PassagesCut answered correctly. They judged some summaries insufficient and some CLAIMS answers correct. Applying these rates shrinks the gap to 5.0 points [0.0, 10.2], the number we report. The estimate is conservative, since questions that only CLAIMS answered correctly were kept without rechecking. In most of the confirmed reader errors, the reader took a similar item (another dose, disease or patient group).
 
 \textbf{Reliability of the grader.} At extraction, humans confirmed only about half of the losses that the grader reported; correcting for this lowers the estimate from 62 lost questions to about 29 of 600 [19, 40]. The drop at extraction in Figure~\ref{fig:ledger} is therefore an upper estimate. The trimming step was not checked separately. On ViHERMES the sufficiency labels agreed less well with humans, so we report accuracy only.
 
-\textbf{Judge errors.} Humans accepted some CLAIMS answers that the judge had rejected. If we restore answers at that rate to all 160 questions that only PassagesCut answered correctly, and correct nothing in the other direction, PassagesCut still leads by 11.5 points\expl. Gemini generated the ViMedAQA questions and also serves as our judge; the reader and writer models come from other families.
+\textbf{Judge errors.} Humans accepted some answers of CLAIMS that the judge had rejected. If we restore answers at that rate to all 160 questions that only PassagesCut answered correctly, and correct nothing in the other direction, PassagesCut still leads by 11.5 points\expl. Gemini generated the ViMedAQA questions and is also our judge; the reader and writer models are from other families.
 
-\textbf{Power and a rejected hypothesis.} With 600 paired questions, the sufficiency tests can detect effects of about 5 points, so smaller losses at graph selection or rewriting remain possible. We also pre-specified that a summary without the evidence would do worse than no context. On the test questions with insufficient summaries, it did not (31.8\% vs.\ 23.3\% in the run used for this test, $p=.071$).
+\textbf{Power and a rejected hypothesis.} With 600 paired questions, the sufficiency tests can detect effects of about 5 points, so smaller losses at graph selection or rewriting remain possible. We also pre-specified that a summary without the evidence would do worse than no context. On the test questions with insufficient summaries, it did not (31.8\% vs.\ 23.3\% in the run used here, $p=.071$).
 
 \section{Two-Article Questions}
 \label{app:two}
@@ -77,12 +79,22 @@ On all 180 questions with real retrieval, accuracy is 12.8\% without context, 23
 
 \input{figures/fig3}
 
-\textbf{Depth.} With gold pairs, evidence survives more often the closer its claim sits to a root\expl. Among questions whose passages are sufficient, the summary stays sufficient for 88\% when the claim is a root (16 questions), 70\% one layer away (20), 19\% two or more layers away (26), and 15\% when it lies outside the tree (54). On the single-article test set, too few claims lie that deep to repeat the comparison.
+\textbf{Depth.} With gold pairs, evidence survives more often the closer its claim sits to a root\expl. Among questions whose passages are sufficient, the summary stays sufficient for 88\% when the claim is a root (16 questions), 70\% one layer away (20), 19\% two or more layers away (26), and 15\% when it lies outside the tree (54). On test, too few claims lie that deep to repeat the comparison.
 
 \section{Implementation Details}
 \label{app:impl}
 
-BM25 and bge-m3 rankings are fused with \mbox{$k$ = 60}; the top 20 are reranked and five are kept. Qwen2.5 runs from its official AWQ checkpoints and Llama 3.1 from a public one \citep{huggingquants-2024-llama31}. BM25 runs in bm25s \citep{lu-2024-bm25s}, embedding and reranking in Sentence Transformers \citep{reimers-gurevych-2019-sentence}, clustering and exact tests in SciPy \citep{virtanen-etal-2020-scipy}. BM25, ROUGE-L and BLEU split text into Vietnamese syllables. Decoding is greedy with seed 42. Output limits are 768 and 512 tokens for the two extraction passes, 96 for a triple, 256 for a trial summary, 384 for a layer summary and 256 for an answer. Entity names are embedded with bge-m3; names that are mostly digits are not merged, as in the original. When the summaries fed into one layer exceed 2,000 tokens, they are first grouped by k-means in scikit-learn \citep{pedregosa-etal-2011-sklearn} and summarized by group, also as in the original. This happens on 10 of the 600 questions with Qwen2.5-7B and on 125 of the 200 with Llama. Mention-Hop considers at most ten mentioned articles and ignores entities named in the question. The 464 questions of Section~\ref{sec:rq1} are unused ones from the validation and test splits. For the 600 questions, the length limit of a \emph{Cut} context is the shorter of FlatSum and CLAIMS, and that of PassagesCut-Q the shorter of FlatSum+Q and CLAIMS+Q. In all other settings (the 464 questions, ViHERMES, gold pairs, Llama and the 14B writer), it is the length of CLAIMS. ViHERMES comes with its own contexts, so we do not retrieve there. In the gold-pair setting the two gold passages come first, so PassagesCut there does not test the reranker.
+\textbf{Retrieval.} BM25 and bge-m3 rankings are fused with \mbox{$k$ = 60}; the top 20 are reranked and five are kept. ViHERMES comes with its own contexts, so we do not retrieve there. In the gold-pair setting the two gold passages come first, so PassagesCut there does not test the reranker.
+
+\textbf{Models and libraries.} Qwen2.5 runs from its official AWQ checkpoints and Llama 3.1 from a public one \citep{huggingquants-2024-llama31}. BM25 runs in bm25s \citep{lu-2024-bm25s}, embedding and passage reranking in Sentence Transformers \citep{reimers-gurevych-2019-sentence}, claim reranking in Transformers \citep{wolf-etal-2020-transformers}, clustering and exact tests in SciPy \citep{virtanen-etal-2020-scipy}. We also use NumPy \citep{harris-etal-2020-numpy} and, to load the data, Datasets \citep{lhoest-etal-2021-datasets}. BM25, ROUGE-L and BLEU split text into Vietnamese syllables. Decoding is greedy with seed 42. Output limits are 768 and 512 tokens for the two extraction passes, 96 for a triple, 256 for a trial summary, 384 for a layer summary and 256 for an answer.
+
+\textbf{Graph.} Entity names are embedded with bge-m3; names that are mostly digits are not merged, as in the original. When the summaries fed into one layer exceed 2,000 tokens, they are first grouped by k-means in scikit-learn \citep{pedregosa-etal-2011-sklearn} and summarized by group, also as in the original. This happens on 10 of 600 questions with Qwen2.5-7B and 125 of 200 with Llama.
+
+\textbf{Length limits.} For the 600 questions, the limit of a \emph{Cut} context is the shorter of FlatSum and CLAIMS, and that of PassagesCut-Q the shorter of FlatSum+Q and CLAIMS+Q. In all other settings (the 464 questions, ViHERMES, gold pairs, Llama and the 14B writer), it is the length of CLAIMS.
+
+\textbf{Mention-Hop.} It considers at most ten articles and ignores entities named in the question.
+
+\textbf{Question sampling.} The 464 questions of Section~\ref{sec:rq1} are unused ones from the validation and test splits, one per article.
 
 \section{Grading Criteria}
 \label{app:criteria}
@@ -92,7 +104,7 @@ Both graders are Gemini 3.5 Flash-Lite, used as an LLM judge \citep{zheng-etal-2
 \textbf{Accuracy.} The judge sees the question, the gold answer and the model answer, but not the context.
 \begin{itemize}
 \item \emph{Correct}: the answer contains the main point of the gold answer and nothing that contradicts it. For a list of $n$ items, at least $n/2$ must match.
-\item \emph{Partly correct}: some main point is present but another is missing or contradicted, or the right item is given together with wrong alternatives.
+\item \emph{Partly correct}: some main point is present but another is missing or contradicted, or the right item comes with wrong alternatives.
 \item \emph{Wrong}: no main point is present, or the answer says that no information is available.
 \end{itemize}
 The gold answer is the standard even when the grader disagrees with it. Paraphrases, synonyms and more specific statements count. Length, style and extra information do not. For two-article questions, the judge also checks the hidden entity; naming the wrong entity makes the answer wrong.
@@ -104,7 +116,7 @@ The gold answer is the standard even when the grader disagrees with it. Paraphra
 \section{Prompts}
 \label{app:prompts}
 
-All prompts are in Vietnamese; the exact text is in \texttt{src/prompts.py}. We give condensed translations.
+All prompts are in Vietnamese; the exact text is in \texttt{src/prompts.py}. Condensed translations follow.
 
 \textbf{Answer.} ``Based on the documents below, answer the medical question in Vietnamese. [documents] [question] Answer briefly in 1--3 sentences and address what is asked. Do not add generic advice unless asked. Prefer information in the documents; if they are not enough, answer from your own knowledge. Do not mention the documents.'' For ViHERMES, the length rule becomes ``answer every part of the question''.
 
@@ -116,7 +128,7 @@ All prompts are in Vietnamese; the exact text is in \texttt{src/prompts.py}. We 
 
 \textbf{Layer summary.} ``Enrich the current claims with the summaries from the layer below. (1) Preserve every exact detail of the current claims. (2) Integrate relevant supporting information. (3) Make implicit links explicit, using only the given data. (4) Remove duplicates and off-topic text; when unsure, keep the detail. (5) Write one concise Vietnamese paragraph.'' FlatSum uses the same rules with all connected claims as input.
 
-\textbf{Question-aware rule (CLAIMS+Q).} ``(6) Keep verbatim every detail that helps answer the question; do not answer it, and add no outside knowledge.'' The question is appended to the prompt.
+\textbf{Question-aware rule (CLAIMS+Q).} ``(6) Keep verbatim every detail that helps answer the question; do not answer it, and add no outside knowledge.'' The question is appended.
 
 \section{Examples in Vietnamese}
 \label{app:examples}
@@ -125,7 +137,7 @@ All prompts are in Vietnamese; the exact text is in \texttt{src/prompts.py}. We 
 
 \textbf{Coltsfoot (Section~\ref{sec:errors}).} Question: \vi{``Tác dụng phụ nào có thể xảy ra khi sử dụng Khoản đông hoa lâu dài, nồng độ cao?''} Answer from passages: \vi{``\dots\ có thể gây ra cảm giác kích thích, bứt rứt, bồn chồn và tăng cường hô hấp.''} Answer from CLAIMS: \vi{``\dots\ có thể gây độc và phát triển khối u gan ở chuột, mặc dù chưa có báo cáo cụ thể về tác dụng phụ này ở người.''}
 
-\textbf{Ampelop (Section~\ref{sec:errors}).} Question: \vi{``Có các triệu chứng gì khi sử dụng quá liều Ampelop không?''} CLAIMS summary: \vi{``Hiện chưa ghi nhận các triệu chứng của việc sử dụng quá liều Ampelop, nhưng \dots\ Các triệu chứng có thể bao gồm mệt mỏi cực độ, nhầm lẫn, kích động, mất phương hướng, hôn mê, co giật \dots''} In the retrieved passages, these symptoms belong to Ameflu and ibuprofen.
+\textbf{Ampelop (Section~\ref{sec:errors}).} Question: \vi{``Có các triệu chứng gì khi sử dụng quá liều Ampelop không?''} CLAIMS summary: \vi{``Hiện chưa ghi nhận các triệu chứng của việc sử dụng quá liều Ampelop, nhưng \dots\ Các triệu chứng có thể bao gồm mệt mỏi cực độ, nhầm lẫn, kích động, mất phương hướng, hôn mê, co giật \dots''} In the retrieved passages, these belong to Ameflu and ibuprofen.
 
 \textbf{Natrilix SR (Section~\ref{sec:errors}, gold pair).} Gold: \vi{``Đó là suy hô hấp; khi tiến triển từ từ gọi là suy hô hấp mạn tính \dots''} CLAIMS summary: \vi{``Buồn ngủ, một triệu chứng của suy hô hấp mạn tính, cũng có thể xuất hiện \dots''} Answer: \vi{``Triệu chứng cuối cùng được nêu là buồn ngủ \dots''}
 
@@ -134,6 +146,6 @@ All prompts are in Vietnamese; the exact text is in \texttt{src/prompts.py}. We 
 \section{Data Licenses and Use of AI}
 \label{app:ai}
 
-ViMedAQA is released under CC BY-NC 4.0, and our derived data follow the same terms. ViHERMES questions were also generated by an LLM. Its repository carries an MIT license for code but states none for the data, so we link to it and do not redistribute it.
+ViMedAQA is released under CC BY-NC 4.0, and our derived data follow the same terms. ViHERMES questions were also generated by an LLM. Its repository carries an MIT license for code but states none for the data, so we only link to it.
 
 Besides the models under study, LLMs supported the experiments in three ways. Claude Opus 5.5 wrote the two-article questions, and Gemini 3.5 Flash-Lite graded answers and contexts. Claude also assisted with coding and with adjudication of data-error labels. The authors are responsible for all content.
